@@ -1,15 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Copy,
-  Check,
-  ExternalLink,
-  Plus,
-  Import,
-  Loader2,
-  AlertTriangle,
-} from 'lucide-react';
+import { Copy, Check, ExternalLink, Plus, Import, Loader2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -28,7 +20,7 @@ export interface NetworkConfig {
   v1Id: string;
   v2Id: string;
   name: string;
-  type: 'evm' | 'solana' | 'stacks';
+  type: 'evm' | 'solana' | 'stacks' | 'casper';
   chainId?: number;
   testnet: boolean;
 }
@@ -166,6 +158,22 @@ export const SUPPORTED_NETWORKS: NetworkConfig[] = [
     type: 'stacks',
     testnet: true,
   },
+
+  // ============ Casper ============
+  {
+    v1Id: 'casper',
+    v2Id: 'casper:casper',
+    name: 'Casper',
+    type: 'casper',
+    testnet: false,
+  },
+  {
+    v1Id: 'casper-testnet',
+    v2Id: 'casper:casper-test',
+    name: 'Casper Testnet',
+    type: 'casper',
+    testnet: true,
+  },
 ];
 
 // Helper functions
@@ -174,6 +182,7 @@ export const getTestnets = () => SUPPORTED_NETWORKS.filter(n => n.testnet);
 export const getEvmNetworks = () => SUPPORTED_NETWORKS.filter(n => n.type === 'evm');
 export const getSolanaNetworks = () => SUPPORTED_NETWORKS.filter(n => n.type === 'solana');
 export const getStacksNetworks = () => SUPPORTED_NETWORKS.filter(n => n.type === 'stacks');
+export const getCasperNetworks = () => SUPPORTED_NETWORKS.filter(n => n.type === 'casper');
 
 // Explorer URLs
 const EXPLORER_URLS: Record<string, string> = {
@@ -197,39 +206,63 @@ const EXPLORER_URLS: Record<string, string> = {
   // Stacks
   stacks: 'https://explorer.hiro.so',
   'stacks-testnet': 'https://explorer.hiro.so/?chain=testnet',
+  // Casper
+  casper: 'https://cspr.live',
+  'casper-testnet': 'https://testnet.cspr.live',
 };
 
-export function getExplorerAddressUrl(type: 'evm' | 'solana' | 'stacks', address: string): string {
+export function getExplorerAddressUrl(
+  type: 'evm' | 'solana' | 'stacks' | 'casper',
+  address: string
+): string {
   if (type === 'solana') {
     return `https://solscan.io/account/${address}`;
   }
   if (type === 'stacks') {
     return `https://explorer.hiro.so/address/${address}?chain=mainnet`;
   }
+  if (type === 'casper') {
+    return `https://cspr.live/account/${address}`;
+  }
   return `https://basescan.org/address/${address}`;
 }
 
 // Balance thresholds for warnings
 const LOW_BALANCE_THRESHOLDS = {
-  evm: 0.01,    // ETH
+  evm: 0.01, // ETH
   solana: 0.05, // SOL
-  stacks: 0.5,  // STX
+  stacks: 0.5, // STX
+  casper: 3, // CSPR
 } as const;
 
 // Per-type display constants
-const NETWORK_ICONS = { evm: '🔷', solana: '🟣', stacks: '🟠' } as const;
-const NATIVE_SYMBOLS = { evm: 'ETH', solana: 'SOL', stacks: 'STX' } as const;
-const SETTLEMENT_LABELS = { evm: 'EVM chain', solana: 'Solana', stacks: 'Stacks' } as const;
+const NETWORK_ICONS = { evm: '🔷', solana: '🟣', stacks: '🟠', casper: '🟥' } as const;
+const NATIVE_SYMBOLS = { evm: 'ETH', solana: 'SOL', stacks: 'STX', casper: 'CSPR' } as const;
+const SETTLEMENT_LABELS = {
+  evm: 'EVM chain',
+  solana: 'Solana',
+  stacks: 'Stacks',
+  casper: 'Casper',
+} as const;
 const IMPORT_DESCRIPTIONS = {
   evm: 'Enter your private key (0x-prefixed hex). It will be encrypted and stored securely.',
-  solana: 'Enter your Solana private key (base58 encoded). It will be encrypted and stored securely.',
-  stacks: 'Enter your Stacks private key (64 hex characters). It will be encrypted and stored securely.',
+  solana:
+    'Enter your Solana private key (base58 encoded). It will be encrypted and stored securely.',
+  stacks:
+    'Enter your Stacks private key (64 hex characters). It will be encrypted and stored securely.',
+  casper: 'Enter your Casper private key. It will be encrypted and stored securely.',
 } as const;
-const IMPORT_PLACEHOLDERS = { evm: '0x...', solana: 'base58 encoded key...', stacks: '64 hex characters...' } as const;
+const IMPORT_PLACEHOLDERS = {
+  evm: '0x...',
+  solana: 'base58 encoded key...',
+  stacks: '64 hex characters...',
+  casper: 'casper private key...',
+} as const;
 const IMPORT_HELP = {
   evm: 'Must be 0x-prefixed 64 hex characters',
   solana: '64-byte base58-encoded Solana keypair',
   stacks: '64 hex characters (no 0x prefix)',
+  casper: 'Casper account private key format (integration-specific)',
 } as const;
 
 export interface WalletInfo {
@@ -262,15 +295,13 @@ export function NetworkPill({ network, active }: NetworkPillProps) {
   }
 
   return (
-    <span className="px-2 py-1 bg-primary/10 text-primary rounded text-xs">
-      {network.name}
-    </span>
+    <span className="px-2 py-1 bg-primary/10 text-primary rounded text-xs">{network.name}</span>
   );
 }
 
 // Wallet Type Card Component
 interface WalletTypeCardProps {
-  type: 'evm' | 'solana' | 'stacks';
+  type: 'evm' | 'solana' | 'stacks' | 'casper';
   title: string;
   subtitle: string;
   wallet: WalletInfo | null;
@@ -303,10 +334,14 @@ export function WalletTypeCard({
   const [importKey, setImportKey] = useState('');
 
   const hasWallet = wallet?.address != null;
-  const displayNetworks = showTestnets ? networks : networks.filter(n => !n.testnet);
+  const displayNetworks = showTestnets ? networks : networks.filter((n) => !n.testnet);
   const balance = wallet?.balanceFormatted ? parseFloat(wallet.balanceFormatted) : 0;
   const balanceStatus = hasWallet
-    ? balance === 0 ? 'empty' : balance < LOW_BALANCE_THRESHOLDS[type] ? 'low' : 'ok'
+    ? balance === 0
+      ? 'empty'
+      : balance < LOW_BALANCE_THRESHOLDS[type]
+        ? 'low'
+        : 'ok'
     : null;
 
   const handleCopy = async () => {
@@ -397,7 +432,9 @@ export function WalletTypeCard({
               variant="outline"
               size="sm"
               onClick={() => {
-                if (confirm(`Remove ${title}? This will stop ${SETTLEMENT_LABELS[type]} settlements.`)) {
+                if (
+                  confirm(`Remove ${title}? This will stop ${SETTLEMENT_LABELS[type]} settlements.`)
+                ) {
                   onDelete();
                 }
               }}
@@ -411,14 +448,11 @@ export function WalletTypeCard({
           /* Not configured state */
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              A wallet is required to submit settlement transactions. You can generate a new wallet or import an existing one.
+              A wallet is required to submit settlement transactions. You can generate a new wallet
+              or import an existing one.
             </p>
             <div className="flex gap-2">
-              <Button
-                onClick={onGenerate}
-                disabled={isGenerating}
-                className="flex-1"
-              >
+              <Button onClick={onGenerate} disabled={isGenerating} className="flex-1">
                 {isGenerating ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                 ) : (
@@ -436,9 +470,7 @@ export function WalletTypeCard({
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Import {title.replace(' Wallet', '')} Private Key</DialogTitle>
-                    <DialogDescription>
-                      {IMPORT_DESCRIPTIONS[type]}
-                    </DialogDescription>
+                    <DialogDescription>{IMPORT_DESCRIPTIONS[type]}</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
                     <div>
@@ -450,9 +482,7 @@ export function WalletTypeCard({
                         value={importKey}
                         onChange={(e) => setImportKey(e.target.value)}
                       />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {IMPORT_HELP[type]}
-                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">{IMPORT_HELP[type]}</p>
                     </div>
                     <Button
                       onClick={handleImport}
@@ -473,12 +503,8 @@ export function WalletTypeCard({
         <div className="mt-4 pt-4 border-t">
           <p className="text-xs text-muted-foreground mb-2">Enabled Networks:</p>
           <div className="flex flex-wrap gap-1.5">
-            {displayNetworks.map(network => (
-              <NetworkPill
-                key={network.v1Id}
-                network={network}
-                active={hasWallet}
-              />
+            {displayNetworks.map((network) => (
+              <NetworkPill key={network.v1Id} network={network} active={hasWallet} />
             ))}
           </div>
         </div>

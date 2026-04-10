@@ -214,7 +214,7 @@ export interface PaymentKind {
 
 // ============ Network Types ============
 
-export type NetworkType = 'evm' | 'solana' | 'stacks';
+export type NetworkType = 'evm' | 'solana' | 'stacks' | 'casper';
 
 export interface NetworkInfo {
   /** v1 identifier (e.g., "base") */

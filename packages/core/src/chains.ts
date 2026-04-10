@@ -6,7 +6,7 @@ import type { ChainConfig, ChainId } from './types.js';
  */
 export const defaultChains: Record<string, ChainConfig> = {
   // ===== MAINNETS =====
-  
+
   // Avalanche C-Chain
   '43114': {
     chainId: 43114,
@@ -97,9 +97,18 @@ export const defaultChains: Record<string, ChainConfig> = {
     blockExplorerUrl: 'https://explorer.hiro.so',
     isEVM: false,
   },
+  // Casper Mainnet
+  casper: {
+    chainId: 'casper',
+    name: 'Casper',
+    network: 'casper',
+    rpcUrl: process.env.CASPER_RPC_URL || 'https://node.mainnet.casper.network/rpc',
+    blockExplorerUrl: 'https://cspr.live',
+    isEVM: false,
+  },
 
   // ===== TESTNETS =====
-  
+
   // Avalanche Fuji Testnet
   '43113': {
     chainId: 43113,
@@ -172,6 +181,15 @@ export const defaultChains: Record<string, ChainConfig> = {
     blockExplorerUrl: 'https://explorer.hiro.so/?chain=testnet',
     isEVM: false,
   },
+  // Casper Testnet
+  'casper-testnet': {
+    chainId: 'casper-testnet',
+    name: 'Casper Testnet',
+    network: 'casper-testnet',
+    rpcUrl: process.env.CASPER_TESTNET_RPC_URL || 'https://node.testnet.casper.network/rpc',
+    blockExplorerUrl: 'https://testnet.cspr.live',
+    isEVM: false,
+  },
 };
 
 /**
@@ -212,6 +230,8 @@ export const networkToChainId: Record<string, number | string> = {
   solana: 'solana',
   'solana-mainnet': 'solana', // Alias for compatibility
   stacks: 'stacks',
+  casper: 'casper',
+  'casper-mainnet': 'casper', // Alias for compatibility
   // Testnets
   'avalanche-fuji': 43113,
   'base-sepolia': 84532,
@@ -221,6 +241,7 @@ export const networkToChainId: Record<string, number | string> = {
   'xlayer-testnet': 195,
   'solana-devnet': 'solana-devnet',
   'stacks-testnet': 'stacks-testnet',
+  'casper-testnet': 'casper-testnet',
 };
 
 /**
@@ -239,6 +260,8 @@ export const chainIdToNetwork: Record<string | number, string> = {
   solana: 'solana',
   'solana-mainnet': 'solana', // Alias
   stacks: 'stacks',
+  casper: 'casper',
+  'casper-mainnet': 'casper', // Alias
   // Testnets
   43113: 'avalanche-fuji',
   84532: 'base-sepolia',
@@ -248,6 +271,7 @@ export const chainIdToNetwork: Record<string | number, string> = {
   195: 'xlayer-testnet',
   'solana-devnet': 'solana-devnet',
   'stacks-testnet': 'stacks-testnet',
+  'casper-testnet': 'casper-testnet',
 };
 
 /**
@@ -290,6 +314,17 @@ export function getChainIdFromNetwork(network: string): number | string | undefi
     }
   }
 
+  // Try Casper CAIP-2 format
+  if (network.startsWith('casper:')) {
+    const chainRef = network.slice(7); // Remove 'casper:' prefix
+    if (chainRef === casperChainspecNames.mainnet) {
+      return 'casper';
+    }
+    if (chainRef === casperChainspecNames.testnet) {
+      return 'casper-testnet';
+    }
+  }
+
   return undefined;
 }
 
@@ -314,6 +349,7 @@ export const productionChains = [
   196,   // XLayer
   'solana',
   'stacks',
+  'casper',
 ] as const;
 
 /**
@@ -328,6 +364,7 @@ export const testChains = [
   195,      // XLayer Testnet
   'solana-devnet',
   'stacks-testnet',
+  'casper-testnet',
 ] as const;
 
 // ===== CAIP-2 Network Identifiers =====
@@ -353,6 +390,15 @@ export const stacksChainRefs = {
 } as const;
 
 /**
+ * Casper chainspec names for CAIP-2
+ * CAIP-2 format: casper:{chainspec_name}
+ */
+export const casperChainspecNames = {
+  mainnet: 'casper',
+  testnet: 'casper-test',
+} as const;
+
+/**
  * Network name to CAIP-2 identifier mapping
  */
 export const networkToCaip2: Record<string, string> = {
@@ -369,6 +415,8 @@ export const networkToCaip2: Record<string, string> = {
   solana: `solana:${solanaGenesisHashes.mainnet}`,
   // Stacks
   stacks: `stacks:${stacksChainRefs.mainnet}`,
+  // Casper
+  casper: `casper:${casperChainspecNames.mainnet}`,
   // EVM Testnets
   'avalanche-fuji': 'eip155:43113',
   'base-sepolia': 'eip155:84532',
@@ -378,6 +426,7 @@ export const networkToCaip2: Record<string, string> = {
   'xlayer-testnet': 'eip155:195',
   'solana-devnet': `solana:${solanaGenesisHashes.devnet}`,
   'stacks-testnet': `stacks:${stacksChainRefs.testnet}`,
+  'casper-testnet': `casper:${casperChainspecNames.testnet}`,
 };
 
 /**
@@ -397,6 +446,8 @@ export const caip2ToNetwork: Record<string, string> = {
   [`solana:${solanaGenesisHashes.mainnet}`]: 'solana',
   // Stacks
   [`stacks:${stacksChainRefs.mainnet}`]: 'stacks',
+  // Casper
+  [`casper:${casperChainspecNames.mainnet}`]: 'casper',
   // EVM Testnets
   'eip155:43113': 'avalanche-fuji',
   'eip155:84532': 'base-sepolia',
@@ -406,6 +457,7 @@ export const caip2ToNetwork: Record<string, string> = {
   'eip155:195': 'xlayer-testnet',
   [`solana:${solanaGenesisHashes.devnet}`]: 'solana-devnet',
   [`stacks:${stacksChainRefs.testnet}`]: 'stacks-testnet',
+  [`casper:${casperChainspecNames.testnet}`]: 'casper-testnet',
 };
 
 /**
@@ -430,7 +482,8 @@ export function getCaip2Namespace(network: string): string {
   if (!config) return 'eip155:*';
   if (config.isEVM) return 'eip155:*';
   if (isStacksChain(config.chainId)) return 'stacks:*';
-  // Non-EVM, non-Stacks assumed Solana
+  if (isCasperChain(config.chainId)) return 'casper:*';
+  // Non-EVM, non-Stacks, non-Casper assumed Solana
   return 'solana:*';
 }
 
@@ -438,7 +491,13 @@ export function getCaip2Namespace(network: string): string {
  * Check if a network identifier is CAIP-2 format
  */
 export function isCaip2Format(identifier: string): boolean {
-  return identifier.includes(':') && (identifier.startsWith('eip155:') || identifier.startsWith('solana:') || identifier.startsWith('stacks:'));
+  return (
+    identifier.includes(':') &&
+    (identifier.startsWith('eip155:') ||
+      identifier.startsWith('solana:') ||
+      identifier.startsWith('stacks:') ||
+      identifier.startsWith('casper:'))
+  );
 }
 
 /**
@@ -454,4 +513,19 @@ export function isStacksChain(chainId: ChainId): boolean {
 export function isStacksNetwork(network: string): boolean {
   const lower = network.toLowerCase();
   return lower === 'stacks' || lower === 'stacks-testnet' || lower.startsWith('stacks:');
+}
+
+/**
+ * Check if a chain ID belongs to a Casper chain
+ */
+export function isCasperChain(chainId: ChainId): boolean {
+  return chainId === 'casper' || chainId === 'casper-testnet';
+}
+
+/**
+ * Check if a network identifier refers to Casper
+ */
+export function isCasperNetwork(network: string): boolean {
+  const lower = network.toLowerCase();
+  return lower === 'casper' || lower === 'casper-testnet' || lower.startsWith('casper:');
 }
