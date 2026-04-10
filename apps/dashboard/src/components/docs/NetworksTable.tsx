@@ -71,11 +71,27 @@ const networks = [
   },
   { name: 'Stacks', v1: 'stacks', v2: 'stacks:1', chainId: null, type: 'Stacks', testnet: false },
   {
+    name: 'Casper',
+    v1: 'casper',
+    v2: 'casper:casper',
+    chainId: null,
+    type: 'Casper',
+    testnet: false,
+  },
+  {
     name: 'Stacks Testnet',
     v1: 'stacks-testnet',
     v2: 'stacks:2147483648',
     chainId: null,
     type: 'Stacks',
+    testnet: true,
+  },
+  {
+    name: 'Casper Testnet',
+    v1: 'casper-testnet',
+    v2: 'casper:casper-test',
+    chainId: null,
+    type: 'Casper',
     testnet: true,
   },
 ];

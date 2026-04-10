@@ -6,6 +6,7 @@ export * from './erc3009.js';
 export * from './solana.js';
 export * from './solana-validation.js';
 export * from './stacks.js';
+export * from './casper.js';
 
 // Re-export multi-settle specific types for convenience
 export type {

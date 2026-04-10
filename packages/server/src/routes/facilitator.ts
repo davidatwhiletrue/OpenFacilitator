@@ -6,6 +6,7 @@ import {
   getSolanaPublicKey,
   networkToCaip2,
   isStacksNetwork,
+  isCasperNetwork,
 } from '@openfacilitator/core';
 import { z } from 'zod';
 import crypto from 'crypto';
@@ -535,6 +536,7 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
     // Determine which private key to use based on network (supports both v1 and CAIP-2 formats)
     const isSolana = isSolanaNetwork(paymentRequirements.network);
     const isStacks = isStacksNetwork(paymentRequirements.network);
+    const isCasper = isCasperNetwork(paymentRequirements.network);
 
     let privateKey: string | undefined;
 
@@ -592,6 +594,33 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
         });
         return;
       }
+    } else if (isCasper) {
+      // Use Casper wallet for Casper networks
+      if (record.encrypted_casper_private_key) {
+        try {
+          privateKey = decryptPrivateKey(record.encrypted_casper_private_key);
+        } catch (e) {
+          console.error('Failed to decrypt Casper private key:', e);
+          res.status(500).json({
+            success: false,
+            transaction: '',
+            payer: '',
+            network: paymentRequirements.network,
+            errorReason: 'Failed to decrypt Casper wallet',
+          });
+          return;
+        }
+      } else {
+        res.status(400).json({
+          success: false,
+          transaction: '',
+          payer: '',
+          network: paymentRequirements.network,
+          errorReason:
+            'Casper wallet not configured. Please set up a Casper wallet in the dashboard.',
+        });
+        return;
+      }
     } else {
       // Use EVM wallet for EVM networks (Base, Ethereum, etc.)
       if (record.encrypted_private_key) {
@@ -634,6 +663,9 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
       // In x402, the payer signs the transaction, we don't have direct access to their address
       // Use the configured feePayer or payTo as identifier
       fromAddress = paymentRequirements.payTo || 'solana-payer';
+    } else if (isCasper) {
+      const authorization = parsedPayload.authorization || parsedPayload.payload?.authorization;
+      fromAddress = authorization?.from || 'casper-payer';
     } else {
       // For EVM, use authorization.from - handle both nested and flat formats
       // Format 1: { authorization: { from: ... } }
