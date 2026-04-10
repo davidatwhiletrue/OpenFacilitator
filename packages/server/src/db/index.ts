@@ -49,6 +49,13 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
       console.log('✅ Added encrypted_stacks_private_key column to facilitators table');
     }
 
+    // Add encrypted_casper_private_key column if it doesn't exist
+    const hasCasperColumn = columns.some((col) => col.name === 'encrypted_casper_private_key');
+    if (!hasCasperColumn) {
+      db.exec('ALTER TABLE facilitators ADD COLUMN encrypted_casper_private_key TEXT');
+      console.log('✅ Added encrypted_casper_private_key column to facilitators table');
+    }
+
     // Add additional_domains column if it doesn't exist
     const hasAdditionalDomainsColumn = columns.some((col) => col.name === 'additional_domains');
     if (!hasAdditionalDomainsColumn) {
@@ -303,6 +310,7 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
       encrypted_private_key TEXT,
       encrypted_solana_private_key TEXT,
       encrypted_stacks_private_key TEXT,
+      encrypted_casper_private_key TEXT,
       favicon TEXT,
       webhook_url TEXT,
       webhook_secret TEXT,

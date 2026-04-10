@@ -20,7 +20,7 @@ export interface NetworkConfig {
   v1Id: string;
   v2Id: string;
   name: string;
-  type: 'evm' | 'solana' | 'stacks';
+  type: 'evm' | 'solana' | 'stacks' | 'casper';
   chainId?: number;
   testnet: boolean;
 }
@@ -158,6 +158,22 @@ export const SUPPORTED_NETWORKS: NetworkConfig[] = [
     type: 'stacks',
     testnet: true,
   },
+
+  // ============ Casper ============
+  {
+    v1Id: 'casper',
+    v2Id: 'casper:casper',
+    name: 'Casper',
+    type: 'casper',
+    testnet: false,
+  },
+  {
+    v1Id: 'casper-testnet',
+    v2Id: 'casper:casper-test',
+    name: 'Casper Testnet',
+    type: 'casper',
+    testnet: true,
+  },
 ];
 
 // Helper functions
@@ -166,6 +182,7 @@ export const getTestnets = () => SUPPORTED_NETWORKS.filter((n) => n.testnet);
 export const getEvmNetworks = () => SUPPORTED_NETWORKS.filter((n) => n.type === 'evm');
 export const getSolanaNetworks = () => SUPPORTED_NETWORKS.filter((n) => n.type === 'solana');
 export const getStacksNetworks = () => SUPPORTED_NETWORKS.filter((n) => n.type === 'stacks');
+export const getCasperNetworks = () => SUPPORTED_NETWORKS.filter((n) => n.type === 'casper');
 
 // Explorer URLs
 const EXPLORER_URLS: Record<string, string> = {
@@ -189,14 +206,23 @@ const EXPLORER_URLS: Record<string, string> = {
   // Stacks
   stacks: 'https://explorer.hiro.so',
   'stacks-testnet': 'https://explorer.hiro.so/?chain=testnet',
+  // Casper
+  casper: 'https://cspr.live',
+  'casper-testnet': 'https://testnet.cspr.live',
 };
 
-export function getExplorerAddressUrl(type: 'evm' | 'solana' | 'stacks', address: string): string {
+export function getExplorerAddressUrl(
+  type: 'evm' | 'solana' | 'stacks' | 'casper',
+  address: string
+): string {
   if (type === 'solana') {
     return `https://solscan.io/account/${address}`;
   }
   if (type === 'stacks') {
     return `https://explorer.hiro.so/address/${address}?chain=mainnet`;
+  }
+  if (type === 'casper') {
+    return `https://cspr.live/account/${address}`;
   }
   return `https://basescan.org/address/${address}`;
 }
@@ -206,28 +232,37 @@ const LOW_BALANCE_THRESHOLDS = {
   evm: 0.01, // ETH
   solana: 0.05, // SOL
   stacks: 0.5, // STX
+  casper: 3, // CSPR
 } as const;
 
 // Per-type display constants
-const NETWORK_ICONS = { evm: '🔷', solana: '🟣', stacks: '🟠' } as const;
-const NATIVE_SYMBOLS = { evm: 'ETH', solana: 'SOL', stacks: 'STX' } as const;
-const SETTLEMENT_LABELS = { evm: 'EVM chain', solana: 'Solana', stacks: 'Stacks' } as const;
+const NETWORK_ICONS = { evm: '🔷', solana: '🟣', stacks: '🟠', casper: '🟥' } as const;
+const NATIVE_SYMBOLS = { evm: 'ETH', solana: 'SOL', stacks: 'STX', casper: 'CSPR' } as const;
+const SETTLEMENT_LABELS = {
+  evm: 'EVM chain',
+  solana: 'Solana',
+  stacks: 'Stacks',
+  casper: 'Casper',
+} as const;
 const IMPORT_DESCRIPTIONS = {
   evm: 'Enter your private key (0x-prefixed hex). It will be encrypted and stored securely.',
   solana:
     'Enter your Solana private key (base58 encoded). It will be encrypted and stored securely.',
   stacks:
     'Enter your Stacks private key (64 hex characters). It will be encrypted and stored securely.',
+  casper: 'Enter your Casper private key. It will be encrypted and stored securely.',
 } as const;
 const IMPORT_PLACEHOLDERS = {
   evm: '0x...',
   solana: 'base58 encoded key...',
   stacks: '64 hex characters...',
+  casper: 'casper private key...',
 } as const;
 const IMPORT_HELP = {
   evm: 'Must be 0x-prefixed 64 hex characters',
   solana: '64-byte base58-encoded Solana keypair',
   stacks: '64 hex characters (no 0x prefix)',
+  casper: 'Casper account private key format (integration-specific)',
 } as const;
 
 export interface WalletInfo {
@@ -266,7 +301,7 @@ export function NetworkPill({ network, active }: NetworkPillProps) {
 
 // Wallet Type Card Component
 interface WalletTypeCardProps {
-  type: 'evm' | 'solana' | 'stacks';
+  type: 'evm' | 'solana' | 'stacks' | 'casper';
   title: string;
   subtitle: string;
   wallet: WalletInfo | null;

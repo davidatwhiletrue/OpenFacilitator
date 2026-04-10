@@ -99,6 +99,22 @@ function formatSqliteDate(dateStr: string | null | undefined): string | null {
     return dateStr;
   }
 }
+
+function normalizeCasperPrivateKey(privateKey: string): string | null {
+  const clean = privateKey.startsWith('0x') ? privateKey.slice(2) : privateKey;
+  if (!/^[a-fA-F0-9]{64}$/.test(clean)) {
+    return null;
+  }
+  return clean.toLowerCase();
+}
+
+function deriveCasperAddressForDisplay(privateKeyHex: string): string {
+  const digest = crypto
+    .createHash('sha256')
+    .update(Buffer.from(privateKeyHex, 'hex'))
+    .digest('hex');
+  return `account-hash-${digest}`;
+}
 import {
   addCustomDomain,
   removeCustomDomain,
@@ -1385,6 +1401,167 @@ router.delete(
       res.json({ success: true, message: 'Stacks wallet removed' });
     } catch (error) {
       console.error('Delete Stacks wallet error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+);
+
+// ============= CASPER WALLET ENDPOINTS =============
+
+/**
+ * POST /api/admin/facilitators/:id/wallet/casper - Generate a new Casper wallet
+ */
+router.post('/facilitators/:id/wallet/casper', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const facilitator = getFacilitatorById(req.params.id);
+    if (!facilitator) {
+      res.status(404).json({ error: 'Facilitator not found' });
+      return;
+    }
+
+    if (facilitator.encrypted_casper_private_key) {
+      res
+        .status(409)
+        .json({ error: 'Casper wallet already exists. Delete it first to generate a new one.' });
+      return;
+    }
+
+    const privateKey = crypto.randomBytes(32).toString('hex');
+    const encryptedKey = encryptPrivateKey(privateKey);
+    const updated = updateFacilitator(req.params.id, {
+      encrypted_casper_private_key: encryptedKey,
+    });
+
+    if (!updated) {
+      res.status(500).json({ error: 'Failed to save Casper wallet' });
+      return;
+    }
+
+    res.status(201).json({
+      success: true,
+      address: deriveCasperAddressForDisplay(privateKey),
+      message: 'Casper wallet generated. Fund this address with CSPR for transaction fees.',
+    });
+  } catch (error) {
+    console.error('Generate Casper wallet error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+/**
+ * POST /api/admin/facilitators/:id/wallet/casper/import - Import an existing Casper private key
+ */
+router.post(
+  '/facilitators/:id/wallet/casper/import',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const facilitator = getFacilitatorById(req.params.id);
+      if (!facilitator) {
+        res.status(404).json({ error: 'Facilitator not found' });
+        return;
+      }
+
+      const { privateKey } = req.body;
+      if (!privateKey || typeof privateKey !== 'string') {
+        res.status(400).json({ error: 'Private key is required' });
+        return;
+      }
+
+      const normalized = normalizeCasperPrivateKey(privateKey);
+      if (!normalized) {
+        res.status(400).json({
+          error:
+            'Invalid Casper private key format. Must be 64 hex characters (optionally 0x-prefixed).',
+        });
+        return;
+      }
+
+      const encryptedKey = encryptPrivateKey(normalized);
+      const updated = updateFacilitator(req.params.id, {
+        encrypted_casper_private_key: encryptedKey,
+      });
+
+      if (!updated) {
+        res.status(500).json({ error: 'Failed to save Casper wallet' });
+        return;
+      }
+
+      res.status(201).json({
+        success: true,
+        address: deriveCasperAddressForDisplay(normalized),
+        message: 'Casper wallet imported successfully.',
+      });
+    } catch (error) {
+      console.error('Import Casper wallet error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+);
+
+/**
+ * GET /api/admin/facilitators/:id/wallet/casper - Get Casper wallet info
+ */
+router.get('/facilitators/:id/wallet/casper', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const facilitator = getFacilitatorById(req.params.id);
+    if (!facilitator) {
+      res.status(404).json({ error: 'Facilitator not found' });
+      return;
+    }
+
+    if (!facilitator.encrypted_casper_private_key) {
+      res.json({ hasWallet: false, address: null, balance: null });
+      return;
+    }
+
+    const privateKey = decryptPrivateKey(facilitator.encrypted_casper_private_key);
+    const normalized = normalizeCasperPrivateKey(privateKey);
+    if (!normalized) {
+      res.status(500).json({ error: 'Stored Casper private key is invalid' });
+      return;
+    }
+
+    res.json({
+      hasWallet: true,
+      address: deriveCasperAddressForDisplay(normalized),
+      balance: null,
+    });
+  } catch (error) {
+    console.error('Get Casper wallet error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+/**
+ * DELETE /api/admin/facilitators/:id/wallet/casper - Remove Casper wallet
+ */
+router.delete(
+  '/facilitators/:id/wallet/casper',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const facilitator = getFacilitatorById(req.params.id);
+      if (!facilitator) {
+        res.status(404).json({ error: 'Facilitator not found' });
+        return;
+      }
+
+      if (!facilitator.encrypted_casper_private_key) {
+        res.status(404).json({ error: 'No Casper wallet configured' });
+        return;
+      }
+
+      const updated = updateFacilitator(req.params.id, { encrypted_casper_private_key: '' });
+
+      if (!updated) {
+        res.status(500).json({ error: 'Failed to remove Casper wallet' });
+        return;
+      }
+
+      res.json({ success: true, message: 'Casper wallet removed' });
+    } catch (error) {
+      console.error('Delete Casper wallet error:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
   }

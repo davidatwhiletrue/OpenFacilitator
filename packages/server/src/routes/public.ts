@@ -6,6 +6,7 @@ import {
   getSolanaPublicKey,
   networkToCaip2,
   isStacksNetwork,
+  isCasperNetwork,
 } from '@openfacilitator/core';
 import {
   OpenFacilitator,
@@ -376,6 +377,7 @@ router.post('/free/settle', async (req: Request, res: Response) => {
     // Determine which private key to use based on network (supports both v1 and CAIP-2 formats)
     const isSolana = isSolanaNetwork(paymentRequirements.network);
     const isStacks = isStacksNetwork(paymentRequirements.network);
+    const isCasper = isCasperNetwork(paymentRequirements.network);
 
     let privateKey: string | undefined;
 
@@ -403,6 +405,15 @@ router.post('/free/settle', async (req: Request, res: Response) => {
         return;
       }
       privateKey = facilitatorData.stacksPrivateKey;
+    } else if (isCasper) {
+      res.status(503).json({
+        success: false,
+        transaction: '',
+        payer: '',
+        network: paymentRequirements.network,
+        errorReason: 'Casper not available on free facilitator',
+      });
+      return;
     } else {
       if (!facilitatorData.evmPrivateKey) {
         res.status(503).json({
@@ -427,6 +438,9 @@ router.post('/free/settle', async (req: Request, res: Response) => {
     let fromAddress = 'unknown';
     if (isSolana) {
       fromAddress = paymentRequirements.payTo || 'solana-payer';
+    } else if (isCasper) {
+      const authorization = parsedPayload.authorization || parsedPayload.payload?.authorization;
+      fromAddress = authorization?.from || 'casper-payer';
     } else {
       // For EVM, use authorization.from - handle both nested and flat formats
       const authorization = parsedPayload.authorization || parsedPayload.payload?.authorization;

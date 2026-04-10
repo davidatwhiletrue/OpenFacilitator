@@ -26,10 +26,16 @@ import {
   getCaip2FromNetwork,
   defaultChains,
   isStacksChain,
+  isCasperChain,
 } from './chains.js';
 import { executeERC3009Settlement } from './erc3009.js';
 import { executeSolanaSettlement } from './solana.js';
 import { executeStacksSettlement } from './stacks.js';
+import {
+  executeCasperSettlement,
+  parseCasperAuthorization,
+  verifyCasperAuthorization,
+} from './casper.js';
 import { deserializeSolanaTransaction, validateSolanaTransaction } from './solana-validation.js';
 import { PublicKey, Transaction, VersionedTransaction } from '@solana/web3.js';
 
@@ -312,6 +318,32 @@ export class Facilitator {
         };
       }
 
+      // Handle Casper verification
+      if (isCasperChain(chainId)) {
+        const casperPayload = payload.payload || payload;
+        const authorization = parseCasperAuthorization(casperPayload);
+
+        if (!authorization) {
+          return {
+            isValid: false,
+            invalidReason: 'Missing or invalid authorization in Casper payment payload',
+          };
+        }
+
+        const casperVerification = verifyCasperAuthorization(authorization, requirements);
+        if (!casperVerification.valid) {
+          return {
+            isValid: false,
+            invalidReason: casperVerification.error || 'Casper authorization validation failed',
+          };
+        }
+
+        return {
+          isValid: true,
+          payer: casperVerification.payer || 'casper-payer',
+        };
+      }
+
       // EVM verification
       if (isEVMChain(chainId)) {
         const client = this.clients.get(chainId);
@@ -496,6 +528,39 @@ export class Facilitator {
           success: result.success,
           transaction: result.transactionHash || '',
           payer: result.payer || verification.payer || 'stacks-payer',
+          network: requirements.network,
+          errorReason: result.errorMessage,
+        };
+      }
+
+      // Handle Casper chains
+      if (isCasperChain(chainId)) {
+        const casperPayload = payload.payload || payload;
+        const authorization = parseCasperAuthorization(casperPayload);
+
+        if (!authorization) {
+          return {
+            success: false,
+            transaction: '',
+            payer: verification.payer || 'casper-payer',
+            network: requirements.network,
+            errorReason: 'Missing or invalid authorization in Casper payment payload',
+          };
+        }
+
+        const result = await executeCasperSettlement({
+          network: chainId as 'casper' | 'casper-testnet',
+          authorization,
+          signature: authorization.rawSignature,
+          facilitatorPrivateKey: privateKey,
+          expectedRecipient: requirements.payTo,
+          expectedAmount: getRequiredAmount(requirements),
+        });
+
+        return {
+          success: result.success,
+          transaction: result.transactionHash || '',
+          payer: result.payer || verification.payer || authorization.from || 'casper-payer',
           network: requirements.network,
           errorReason: result.errorMessage,
         };
