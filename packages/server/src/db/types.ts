@@ -13,6 +13,7 @@ export interface FacilitatorRecord {
   encrypted_private_key: string | null; // EVM (Ethereum/Base) private key
   encrypted_solana_private_key: string | null; // Solana private key
   encrypted_stacks_private_key: string | null; // Stacks private key
+  encrypted_casper_private_key: string | null; // Casper private key
   favicon: string | null; // Base64-encoded favicon image
   webhook_url: string | null; // URL to POST settlement notifications
   webhook_secret: string | null; // Secret for HMAC signing webhook payloads
@@ -72,14 +73,14 @@ export interface MultiSettleSignatureRecord {
   network: string;
   asset: string;
   from_address: string;
-  cap_amount: string;          // Original spending cap
-  remaining_amount: string;    // Remaining balance
-  valid_until: number;         // Unix timestamp
-  nonce: string;               // Original signature nonce
-  signature: string;           // The signature
-  payment_payload: string;     // Full payment payload for settlements
+  cap_amount: string; // Original spending cap
+  remaining_amount: string; // Remaining balance
+  valid_until: number; // Unix timestamp
+  nonce: string; // Original signature nonce
+  signature: string; // The signature
+  payment_payload: string; // Full payment payload for settlements
   status: 'active' | 'exhausted' | 'expired' | 'revoked';
-  deposited: number;           // 0 = not yet deposited, 1 = funds deposited to facilitator
+  deposited: number; // 0 = not yet deposited, 1 = funds deposited to facilitator
   created_at: string;
 }
 
@@ -89,10 +90,10 @@ export interface MultiSettleSignatureRecord {
  */
 export interface MultiSettleSettlementRecord {
   id: string;
-  signature_id: string;        // Reference to multisettle_signatures
+  signature_id: string; // Reference to multisettle_signatures
   facilitator_id: string;
-  pay_to: string;              // Recipient address for this settlement
-  amount: string;              // Amount settled
+  pay_to: string; // Recipient address for this settlement
+  amount: string; // Amount settled
   transaction_hash: string | null;
   status: 'pending' | 'success' | 'failed';
   error_message: string | null;
@@ -106,9 +107,9 @@ export interface MultiSettleSettlementRecord {
 export interface RequiredFieldDefinition {
   name: string;
   type: 'text' | 'select' | 'address' | 'email' | 'number';
-  label?: string;              // Display label (defaults to name)
-  options?: string[];          // For select type
-  required?: boolean;          // Defaults to true
+  label?: string; // Display label (defaults to name)
+  options?: string[]; // For select type
+  required?: boolean; // Defaults to true
   placeholder?: string;
 }
 
@@ -122,23 +123,23 @@ export interface ProductRecord {
   facilitator_id: string;
   name: string;
   description: string | null;
-  image_url: string | null;    // Product image for storefront display
-  slug: string | null;         // URL slug (e.g., /pay/my-product)
-  link_type: 'payment' | 'redirect' | 'proxy';  // What happens after payment
-  amount: string;              // Atomic units (e.g., "1000000" for $1 USDC)
-  asset: string;               // Token contract address
-  network: string;             // e.g., 'base', 'base-sepolia', 'solana'
-  pay_to_address: string;      // Wallet address to receive payments
-  success_redirect_url: string | null;  // Target URL (redirect or proxy target)
-  method: string;              // HTTP method for proxy type (GET, POST, etc.)
-  headers_forward: string;     // JSON array of headers to forward for proxy type
-  access_ttl: number;          // Seconds of access after payment (0 = pay per visit)
-  required_fields: string;     // JSON array of RequiredFieldDefinition
-  group_name: string | null;   // Group name for variant products (e.g., "mountain-art")
-  webhook_id: string | null;   // Reference to webhooks table
-  webhook_url: string | null;  // (deprecated, use webhook_id)
+  image_url: string | null; // Product image for storefront display
+  slug: string | null; // URL slug (e.g., /pay/my-product)
+  link_type: 'payment' | 'redirect' | 'proxy'; // What happens after payment
+  amount: string; // Atomic units (e.g., "1000000" for $1 USDC)
+  asset: string; // Token contract address
+  network: string; // e.g., 'base', 'base-sepolia', 'solana'
+  pay_to_address: string; // Wallet address to receive payments
+  success_redirect_url: string | null; // Target URL (redirect or proxy target)
+  method: string; // HTTP method for proxy type (GET, POST, etc.)
+  headers_forward: string; // JSON array of headers to forward for proxy type
+  access_ttl: number; // Seconds of access after payment (0 = pay per visit)
+  required_fields: string; // JSON array of RequiredFieldDefinition
+  group_name: string | null; // Group name for variant products (e.g., "mountain-art")
+  webhook_id: string | null; // Reference to webhooks table
+  webhook_url: string | null; // (deprecated, use webhook_id)
   webhook_secret: string | null; // (deprecated, use webhook_id)
-  active: number;              // 0 = inactive, 1 = active
+  active: number; // 0 = inactive, 1 = active
   created_at: string;
   updated_at: string;
 }
@@ -155,7 +156,7 @@ export interface ProductPaymentRecord {
   transaction_hash: string | null;
   status: 'pending' | 'success' | 'failed';
   error_message: string | null;
-  metadata: string;            // JSON object with submitted field values
+  metadata: string; // JSON object with submitted field values
   created_at: string;
 }
 
@@ -170,7 +171,7 @@ export interface StorefrontRecord {
   slug: string;
   description: string | null;
   image_url: string | null;
-  active: number;              // 0 = inactive, 1 = active
+  active: number; // 0 = inactive, 1 = active
   created_at: string;
   updated_at: string;
 }
@@ -181,7 +182,7 @@ export interface StorefrontRecord {
 export interface StorefrontProductRecord {
   storefront_id: string;
   product_id: string;
-  position: number;            // For ordering products in storefront
+  position: number; // For ordering products in storefront
   created_at: string;
 }
 
@@ -201,9 +202,9 @@ export interface WebhookRecord {
   name: string;
   url: string;
   secret: string;
-  events: string;                // JSON array of event types
-  action_type: string | null;    // e.g., 'activate_subscription' | null
-  active: number;                // 0 = inactive, 1 = active
+  events: string; // JSON array of event types
+  action_type: string | null; // e.g., 'activate_subscription' | null
+  active: number; // 0 = inactive, 1 = active
   created_at: string;
   updated_at: string;
 }
@@ -214,7 +215,7 @@ export interface WebhookRecord {
 export interface RefundConfigRecord {
   id: string;
   facilitator_id: string;
-  enabled: number;               // 0 = disabled, 1 = enabled
+  enabled: number; // 0 = disabled, 1 = enabled
   created_at: string;
   updated_at: string;
 }
@@ -237,7 +238,7 @@ export interface ResourceOwnerRecord {
 export interface RefundWalletRecord {
   id: string;
   resource_owner_id: string;
-  network: string;               // e.g., 'base', 'solana'
+  network: string; // e.g., 'base', 'solana'
   wallet_address: string;
   encrypted_private_key: string;
   created_at: string;
@@ -249,10 +250,10 @@ export interface RefundWalletRecord {
 export interface RegisteredServerRecord {
   id: string;
   resource_owner_id: string;
-  url: string;                   // Server URL (empty string if not provided)
-  name: string | null;           // Label for identifying the key
+  url: string; // Server URL (empty string if not provided)
+  name: string | null; // Label for identifying the key
   api_key_hash: string;
-  active: number;                // 0 = revoked, 1 = active
+  active: number; // 0 = revoked, 1 = active
   created_at: string;
 }
 
@@ -262,7 +263,7 @@ export interface RegisteredServerRecord {
 export interface ClaimRecord {
   id: string;
   resource_owner_id: string;
-  server_id: string | null;      // Null if API key was revoked
+  server_id: string | null; // Null if API key was revoked
   original_tx_hash: string;
   user_wallet: string;
   amount: string;
@@ -354,4 +355,3 @@ export interface VolumeSnapshotRecord {
   unique_payers: number;
   created_at: string;
 }
-

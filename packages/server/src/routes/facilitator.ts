@@ -1,5 +1,13 @@
 import { Router, type Request, type Response, type IRouter } from 'express';
-import { createFacilitator, type FacilitatorConfig, type TokenConfig, getSolanaPublicKey, networkToCaip2, isStacksNetwork } from '@openfacilitator/core';
+import {
+  createFacilitator,
+  type FacilitatorConfig,
+  type TokenConfig,
+  getSolanaPublicKey,
+  networkToCaip2,
+  isStacksNetwork,
+  isCasperNetwork,
+} from '@openfacilitator/core';
 import { z } from 'zod';
 import crypto from 'crypto';
 import { requireFacilitator } from '../middleware/tenant.js';
@@ -13,13 +21,15 @@ import {
   createProductPayment,
   updateProductPaymentStatus,
 } from '../db/products.js';
-import {
-  getStorefrontBySlug,
-  getStorefrontProducts,
-} from '../db/storefronts.js';
+import { getStorefrontBySlug, getStorefrontProducts } from '../db/storefronts.js';
 import type { RequiredFieldDefinition } from '../db/types.js';
 import { decryptPrivateKey } from '../utils/crypto.js';
-import { sendSettlementWebhook, deliverWebhook, generateWebhookSecret, type ProductWebhookPayload } from '../services/webhook.js';
+import {
+  sendSettlementWebhook,
+  deliverWebhook,
+  generateWebhookSecret,
+  type ProductWebhookPayload,
+} from '../services/webhook.js';
 import { executeAction, type ActionResult } from '../services/actions.js';
 import { getWebhookById } from '../db/webhooks.js';
 import { getProxyUrlBySlug } from '../db/proxy-urls.js';
@@ -28,15 +38,22 @@ import type { Hex } from 'viem';
 const router: IRouter = Router();
 
 // Access token secret (use env var or fallback to a derived key)
-const ACCESS_TOKEN_SECRET = process.env.ACCESS_TOKEN_SECRET ||
-  crypto.createHash('sha256').update(process.env.ENCRYPTION_KEY || 'openfacilitator-access-default').digest('hex');
+const ACCESS_TOKEN_SECRET =
+  process.env.ACCESS_TOKEN_SECRET ||
+  crypto
+    .createHash('sha256')
+    .update(process.env.ENCRYPTION_KEY || 'openfacilitator-access-default')
+    .digest('hex');
 
 /**
  * Create a signed access token for a product
  */
 function createAccessToken(productId: string, expiresAt: number): string {
   const payload = JSON.stringify({ productId, exp: expiresAt });
-  const signature = crypto.createHmac('sha256', ACCESS_TOKEN_SECRET).update(payload).digest('base64url');
+  const signature = crypto
+    .createHmac('sha256', ACCESS_TOKEN_SECRET)
+    .update(payload)
+    .digest('base64url');
   return Buffer.from(payload).toString('base64url') + '.' + signature;
 }
 
@@ -49,7 +66,10 @@ function verifyAccessToken(token: string, expectedProductId: string): boolean {
     if (!payloadB64 || !signature) return false;
 
     const payload = Buffer.from(payloadB64, 'base64url').toString('utf-8');
-    const expectedSig = crypto.createHmac('sha256', ACCESS_TOKEN_SECRET).update(payload).digest('base64url');
+    const expectedSig = crypto
+      .createHmac('sha256', ACCESS_TOKEN_SECRET)
+      .update(payload)
+      .digest('base64url');
 
     if (signature !== expectedSig) return false;
 
@@ -82,25 +102,27 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
 
 // Payment requirements schema (shared) - supports both v1 and v2 formats
 // v1 uses maxAmountRequired, v2 uses amount
-const paymentRequirementsSchema = z.object({
-  scheme: z.string(),
-  network: z.string(),
-  // v1 field (optional for v2 compatibility)
-  maxAmountRequired: z.string().optional(),
-  // v2 field (optional for v1 compatibility)
-  amount: z.string().optional(),
-  resource: z.string().default(''),
-  asset: z.string(), // Token contract address
-  payTo: z.string().optional(),
-  description: z.string().optional(),
-  mimeType: z.string().optional(),
-  maxTimeoutSeconds: z.number().optional(),
-  outputSchema: z.record(z.unknown()).optional(),
-  extra: z.record(z.unknown()).optional(),
-}).refine(
-  (data) => data.maxAmountRequired !== undefined || data.amount !== undefined,
-  { message: 'Either maxAmountRequired (v1) or amount (v2) must be provided', path: ['amount'] }
-);
+const paymentRequirementsSchema = z
+  .object({
+    scheme: z.string(),
+    network: z.string(),
+    // v1 field (optional for v2 compatibility)
+    maxAmountRequired: z.string().optional(),
+    // v2 field (optional for v1 compatibility)
+    amount: z.string().optional(),
+    resource: z.string().default(''),
+    asset: z.string(), // Token contract address
+    payTo: z.string().optional(),
+    description: z.string().optional(),
+    mimeType: z.string().optional(),
+    maxTimeoutSeconds: z.number().optional(),
+    outputSchema: z.record(z.unknown()).optional(),
+    extra: z.record(z.unknown()).optional(),
+  })
+  .refine((data) => data.maxAmountRequired !== undefined || data.amount !== undefined, {
+    message: 'Either maxAmountRequired (v1) or amount (v2) must be provided',
+    path: ['amount'],
+  });
 
 /**
  * Get the amount from payment requirements, supporting both v1 and v2 formats.
@@ -131,7 +153,8 @@ const paymentMetadataHeaderSchema = z.string().transform((val, ctx) => {
     } catch {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'Invalid X-Payment-Metadata header encoding (expected base64-encoded JSON or plain JSON)',
+        message:
+          'Invalid X-Payment-Metadata header encoding (expected base64-encoded JSON or plain JSON)',
       });
       return z.NEVER;
     }
@@ -141,7 +164,9 @@ const paymentMetadataHeaderSchema = z.string().transform((val, ctx) => {
 /**
  * Build a dynamic Zod schema for validating payment metadata against required fields
  */
-function buildMetadataSchema(requiredFields: RequiredFieldDefinition[]): z.ZodObject<z.ZodRawShape> {
+function buildMetadataSchema(
+  requiredFields: RequiredFieldDefinition[]
+): z.ZodObject<z.ZodRawShape> {
   const shape: z.ZodRawShape = {};
 
   for (const field of requiredFields) {
@@ -202,10 +227,12 @@ function normalizePaymentPayload(payload: string | object): string {
  * Check if a network identifier is a Solana network
  */
 function isSolanaNetwork(network: string): boolean {
-  return network === 'solana' ||
-         network === 'solana-mainnet' ||
-         network === 'solana-devnet' ||
-         network.startsWith('solana:');
+  return (
+    network === 'solana' ||
+    network === 'solana-mainnet' ||
+    network === 'solana-devnet' ||
+    network.startsWith('solana:')
+  );
 }
 
 /**
@@ -278,7 +305,10 @@ async function deliverProductWebhook(ctx: ProductWebhookContext): Promise<void> 
   }
 
   // Build webhook payload
-  const webhookPayload: ProductWebhookPayload & { action?: { type: string; status: string; result?: Record<string, unknown> }; metadata?: Record<string, string> } = {
+  const webhookPayload: ProductWebhookPayload & {
+    action?: { type: string; status: string; result?: Record<string, unknown> };
+    metadata?: Record<string, string>;
+  } = {
     event: 'product.payment',
     productId: product.id,
     productName: product.name,
@@ -382,7 +412,7 @@ router.get('/supported', requireFacilitator, (req: Request, res: Response) => {
       signers['solana:*'] = [solanaFeePayer];
 
       // Add feePayer to Solana kinds (both v1 human-readable and v2 CAIP-2 formats)
-      supported.kinds = supported.kinds.map(kind => {
+      supported.kinds = supported.kinds.map((kind) => {
         if (isSolanaNetwork(kind.network)) {
           return {
             ...kind,
@@ -506,6 +536,7 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
     // Determine which private key to use based on network (supports both v1 and CAIP-2 formats)
     const isSolana = isSolanaNetwork(paymentRequirements.network);
     const isStacks = isStacksNetwork(paymentRequirements.network);
+    const isCasper = isCasperNetwork(paymentRequirements.network);
 
     let privateKey: string | undefined;
 
@@ -531,7 +562,8 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
           transaction: '',
           payer: '',
           network: paymentRequirements.network,
-          errorReason: 'Solana wallet not configured. Please set up a Solana wallet in the dashboard.',
+          errorReason:
+            'Solana wallet not configured. Please set up a Solana wallet in the dashboard.',
         });
         return;
       }
@@ -557,7 +589,35 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
           transaction: '',
           payer: '',
           network: paymentRequirements.network,
-          errorReason: 'Stacks wallet not configured. Please set up a Stacks wallet in the dashboard.',
+          errorReason:
+            'Stacks wallet not configured. Please set up a Stacks wallet in the dashboard.',
+        });
+        return;
+      }
+    } else if (isCasper) {
+      // Use Casper wallet for Casper networks
+      if (record.encrypted_casper_private_key) {
+        try {
+          privateKey = decryptPrivateKey(record.encrypted_casper_private_key);
+        } catch (e) {
+          console.error('Failed to decrypt Casper private key:', e);
+          res.status(500).json({
+            success: false,
+            transaction: '',
+            payer: '',
+            network: paymentRequirements.network,
+            errorReason: 'Failed to decrypt Casper wallet',
+          });
+          return;
+        }
+      } else {
+        res.status(400).json({
+          success: false,
+          transaction: '',
+          payer: '',
+          network: paymentRequirements.network,
+          errorReason:
+            'Casper wallet not configured. Please set up a Casper wallet in the dashboard.',
         });
         return;
       }
@@ -594,7 +654,7 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
     // Parse payload to get from address
     const decoded = Buffer.from(paymentPayload, 'base64').toString('utf-8');
     const parsedPayload = JSON.parse(decoded);
-    
+
     // Extract from_address based on network type
     // Handle both flat and nested payload structures
     let fromAddress = 'unknown';
@@ -603,6 +663,9 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
       // In x402, the payer signs the transaction, we don't have direct access to their address
       // Use the configured feePayer or payTo as identifier
       fromAddress = paymentRequirements.payTo || 'solana-payer';
+    } else if (isCasper) {
+      const authorization = parsedPayload.authorization || parsedPayload.payload?.authorization;
+      fromAddress = authorization?.from || 'casper-payer';
     } else {
       // For EVM, use authorization.from - handle both nested and flat formats
       // Format 1: { authorization: { from: ... } }
@@ -610,7 +673,7 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
       const authorization = parsedPayload.authorization || parsedPayload.payload?.authorization;
       fromAddress = authorization?.from || 'unknown';
     }
-    
+
     // Log the settlement attempt
     const txRecord = createTransaction({
       facilitator_id: record.id,
@@ -632,20 +695,15 @@ router.post('/settle', requireFacilitator, async (req: Request, res: Response) =
 
       // Send webhook notification (fire and forget)
       if (record.webhook_url && record.webhook_secret) {
-        sendSettlementWebhook(
-          record.webhook_url,
-          record.webhook_secret,
-          record.id,
-          {
-            id: txRecord.id,
-            fromAddress: fromAddress,
-            toAddress: record.owner_address,
-            amount: getRequiredAmount(paymentRequirements),
-            asset: paymentRequirements.asset,
-            network: paymentRequirements.network,
-            transactionHash: result.transaction || null,
-          }
-        );
+        sendSettlementWebhook(record.webhook_url, record.webhook_secret, record.id, {
+          id: txRecord.id,
+          fromAddress: fromAddress,
+          toAddress: record.owner_address,
+          amount: getRequiredAmount(paymentRequirements),
+          asset: paymentRequirements.asset,
+          network: paymentRequirements.network,
+          transactionHash: result.transaction || null,
+        });
       }
     }
 
@@ -744,7 +802,8 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
   // === Check for valid access cookie (if access_ttl is set) ===
   const cookies = parseCookies(req.get('Cookie'));
   const accessToken = cookies[`x402_access_${product.id}`];
-  const hasValidAccess = accessToken && product.access_ttl > 0 && verifyAccessToken(accessToken, product.id);
+  const hasValidAccess =
+    accessToken && product.access_ttl > 0 && verifyAccessToken(accessToken, product.id);
 
   // === x402 Protocol Handler ===
   if (wantsJson) {
@@ -754,10 +813,11 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
       : `https://${record.subdomain}.openfacilitator.io`;
 
     // Check if this is a Solana network
-    const isSolanaNet = product.network === 'solana' ||
-                        product.network === 'solana-mainnet' ||
-                        product.network === 'solana-devnet' ||
-                        product.network.startsWith('solana:');
+    const isSolanaNet =
+      product.network === 'solana' ||
+      product.network === 'solana-mainnet' ||
+      product.network === 'solana-devnet' ||
+      product.network.startsWith('solana:');
 
     // Build payment requirements (x402 v2 with CAIP-2 network identifier)
     const caip2Network = networkToCaip2[product.network] || product.network;
@@ -806,7 +866,8 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
               method: product.method || 'GET',
               headers: forwardHeaders,
             });
-            const targetContentType = targetResponse.headers.get('Content-Type') || 'application/json';
+            const targetContentType =
+              targetResponse.headers.get('Content-Type') || 'application/json';
             const targetBody = await targetResponse.text();
             res.setHeader('Content-Type', targetContentType);
             res.setHeader('X-Access-Granted', 'cookie');
@@ -820,16 +881,26 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
         }
         // For redirect type: return the redirect URL
         if (product.link_type === 'redirect' && product.success_redirect_url) {
-          res.json({ success: true, redirectUrl: product.success_redirect_url, accessGranted: 'cookie' });
+          res.json({
+            success: true,
+            redirectUrl: product.success_redirect_url,
+            accessGranted: 'cookie',
+          });
           return;
         }
         // For payment type with valid access: just confirm access
-        res.json({ success: true, accessGranted: 'cookie', message: 'Access granted via previous payment' });
+        res.json({
+          success: true,
+          accessGranted: 'cookie',
+          message: 'Access granted via previous payment',
+        });
         return;
       }
 
       // Parse required fields for the response
-      const productRequiredFields: RequiredFieldDefinition[] = JSON.parse(product.required_fields || '[]');
+      const productRequiredFields: RequiredFieldDefinition[] = JSON.parse(
+        product.required_fields || '[]'
+      );
 
       res.status(402).json({
         x402Version: 2,
@@ -845,7 +916,9 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
     // Payment provided - verify and settle
     try {
       // Parse required fields for validation
-      const productRequiredFields: RequiredFieldDefinition[] = JSON.parse(product.required_fields || '[]');
+      const productRequiredFields: RequiredFieldDefinition[] = JSON.parse(
+        product.required_fields || '[]'
+      );
 
       // Parse and validate payment metadata from header
       let paymentMetadata: Record<string, unknown> = {};
@@ -871,7 +944,7 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
         if (!validationResult.success) {
           res.status(400).json({
             error: 'Invalid or missing required fields',
-            details: validationResult.error.issues.map(issue => ({
+            details: validationResult.error.issues.map((issue) => ({
               field: issue.path.join('.'),
               message: issue.message,
             })),
@@ -964,7 +1037,10 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
       if (product.access_ttl > 0) {
         const expiresAt = Math.floor(Date.now() / 1000) + product.access_ttl;
         const token = createAccessToken(product.id, expiresAt);
-        res.setHeader('Set-Cookie', `x402_access_${product.id}=${token}; Path=/; Max-Age=${product.access_ttl}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
+        res.setHeader(
+          'Set-Cookie',
+          `x402_access_${product.id}=${token}; Path=/; Max-Age=${product.access_ttl}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
+        );
       }
 
       // Fire webhook and execute actions if configured
@@ -1012,10 +1088,13 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
           const targetResponse = await fetch(product.success_redirect_url, {
             method: product.method || 'GET',
             headers: forwardHeaders,
-            body: ['GET', 'HEAD'].includes(product.method || 'GET') ? undefined : JSON.stringify(req.body),
+            body: ['GET', 'HEAD'].includes(product.method || 'GET')
+              ? undefined
+              : JSON.stringify(req.body),
           });
 
-          const targetContentType = targetResponse.headers.get('Content-Type') || 'application/json';
+          const targetContentType =
+            targetResponse.headers.get('Content-Type') || 'application/json';
           const targetBody = await targetResponse.text();
 
           res.setHeader('Content-Type', targetContentType);
@@ -1048,7 +1127,6 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
 
       res.json(response);
       return;
-
     } catch (error) {
       console.error('[x402 Payment] Error:', error);
       res.status(500).json({
@@ -1060,15 +1138,25 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
   }
 
   // === Check for valid access cookie (browser flow) ===
-  console.log('[Browser Flow] Checking access:', { productId: product.id, linkType: product.link_type, accessTtl: product.access_ttl, hasValidAccess, cookieName: `x402_access_${product.id}`, hasCookie: !!accessToken });
+  console.log('[Browser Flow] Checking access:', {
+    productId: product.id,
+    linkType: product.link_type,
+    accessTtl: product.access_ttl,
+    hasValidAccess,
+    cookieName: `x402_access_${product.id}`,
+    hasCookie: !!accessToken,
+  });
   if (hasValidAccess) {
-    console.log('[Browser Flow] Valid access cookie found, handling product type:', product.link_type);
+    console.log(
+      '[Browser Flow] Valid access cookie found, handling product type:',
+      product.link_type
+    );
     // For proxy type: fetch and return the content directly
     if (product.link_type === 'proxy' && product.success_redirect_url) {
       try {
         const targetResponse = await fetch(product.success_redirect_url, {
           method: 'GET',
-          headers: { 'Accept': '*/*' },
+          headers: { Accept: '*/*' },
         });
         const targetContentType = targetResponse.headers.get('Content-Type') || 'text/html';
         const targetBody = await targetResponse.text();
@@ -1108,7 +1196,10 @@ router.get('/pay/:productId', async (req: Request, res: Response) => {
 
   // Format amount for display
   const amountNum = parseFloat(product.amount) / 1e6;
-  const formattedAmount = amountNum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formattedAmount = amountNum.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   // Generate the payment page HTML (Stripe-like two-column layout)
   const html = `<!DOCTYPE html>
@@ -1971,10 +2062,11 @@ router.get('/pay/:productId/requirements', async (req: Request, res: Response) =
     : `https://${record.subdomain}.openfacilitator.io`;
 
   // Check if this is a Solana network
-  const isSolanaNet = product.network === 'solana' ||
-                      product.network === 'solana-mainnet' ||
-                      product.network === 'solana-devnet' ||
-                      product.network.startsWith('solana:');
+  const isSolanaNet =
+    product.network === 'solana' ||
+    product.network === 'solana-mainnet' ||
+    product.network === 'solana-devnet' ||
+    product.network.startsWith('solana:');
 
   // Build payment requirements (x402 v2 with CAIP-2 network identifier)
   const caip2Network = networkToCaip2[product.network] || product.network;
@@ -1997,9 +2089,10 @@ router.get('/pay/:productId/requirements', async (req: Request, res: Response) =
       paymentRequirements.extra = { feePayer: solanaFeePayer };
 
       // Provide RPC URL for frontend
-      solanaRpcUrl = product.network === 'solana-devnet'
-        ? (process.env.SOLANA_DEVNET_RPC_URL || 'https://api.devnet.solana.com')
-        : (process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com');
+      solanaRpcUrl =
+        product.network === 'solana-devnet'
+          ? process.env.SOLANA_DEVNET_RPC_URL || 'https://api.devnet.solana.com'
+          : process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
     } catch (e) {
       console.error('Failed to get Solana fee payer:', e);
       res.status(500).json({ error: 'Solana wallet not configured properly' });
@@ -2059,12 +2152,20 @@ router.post('/pay/:productId/complete', async (req: Request, res: Response) => {
   });
 
   // Set access cookie if access_ttl is configured and payment was successful
-  console.log('[Complete] Checking cookie:', { productId: product.id, hasTransactionHash: !!transactionHash, accessTtl: product.access_ttl });
+  console.log('[Complete] Checking cookie:', {
+    productId: product.id,
+    hasTransactionHash: !!transactionHash,
+    accessTtl: product.access_ttl,
+  });
   if (transactionHash && product.access_ttl > 0) {
     const expiresAt = Math.floor(Date.now() / 1000) + product.access_ttl;
     const token = createAccessToken(product.id, expiresAt);
     const cookieValue = `x402_access_${product.id}=${token}; Path=/; Max-Age=${product.access_ttl}; HttpOnly; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`;
-    console.log('[Complete] Setting cookie:', { cookieName: `x402_access_${product.id}`, maxAge: product.access_ttl, expiresAt });
+    console.log('[Complete] Setting cookie:', {
+      cookieName: `x402_access_${product.id}`,
+      maxAge: product.access_ttl,
+      expiresAt,
+    });
     res.setHeader('Set-Cookie', cookieValue);
   }
 
@@ -2109,17 +2210,29 @@ router.post('/pay/:productId/complete', async (req: Request, res: Response) => {
  * Helper to build proxy URL payment requirements
  */
 function buildProxyUrlPaymentRequirements(
-  proxyUrl: { price_network: string; price_amount: string; price_asset: string; pay_to_address: string; name: string; slug: string },
-  record: { encrypted_solana_private_key: string | null; custom_domain: string | null; subdomain: string }
+  proxyUrl: {
+    price_network: string;
+    price_amount: string;
+    price_asset: string;
+    pay_to_address: string;
+    name: string;
+    slug: string;
+  },
+  record: {
+    encrypted_solana_private_key: string | null;
+    custom_domain: string | null;
+    subdomain: string;
+  }
 ): { requirements: Record<string, unknown>; error?: string } {
   const facilitatorUrl = record.custom_domain
     ? `https://${record.custom_domain}`
     : `https://${record.subdomain}.openfacilitator.io`;
 
-  const isSolana = proxyUrl.price_network === 'solana' ||
-                   proxyUrl.price_network === 'solana-mainnet' ||
-                   proxyUrl.price_network === 'solana-devnet' ||
-                   proxyUrl.price_network.startsWith('solana:');
+  const isSolana =
+    proxyUrl.price_network === 'solana' ||
+    proxyUrl.price_network === 'solana-mainnet' ||
+    proxyUrl.price_network === 'solana-devnet' ||
+    proxyUrl.price_network.startsWith('solana:');
 
   // Convert to CAIP-2 network identifier for x402 v2
   const caip2Network = networkToCaip2[proxyUrl.price_network] || proxyUrl.price_network;
@@ -2151,12 +2264,24 @@ function buildProxyUrlPaymentRequirements(
  * Generate the proxy URL payment page HTML
  */
 function generateProxyUrlPaymentPage(
-  proxyUrl: { id: string; name: string; slug: string; target_url: string; price_amount: string; price_asset: string; price_network: string },
+  proxyUrl: {
+    id: string;
+    name: string;
+    slug: string;
+    target_url: string;
+    price_amount: string;
+    price_asset: string;
+    price_network: string;
+  },
   record: { name: string; subdomain: string; custom_domain: string | null }
 ): string {
   const amountNum = parseFloat(proxyUrl.price_amount) / 1e6;
-  const formattedAmount = amountNum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const networkDisplay = proxyUrl.price_network.charAt(0).toUpperCase() + proxyUrl.price_network.slice(1);
+  const formattedAmount = amountNum.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const networkDisplay =
+    proxyUrl.price_network.charAt(0).toUpperCase() + proxyUrl.price_network.slice(1);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -2888,7 +3013,9 @@ router.all('/u/:slug', async (req: Request, res: Response) => {
 
   // Check method if not ANY (only for API requests, browsers always GET)
   if (wantsJson && proxyUrl.method !== 'ANY' && req.method !== proxyUrl.method) {
-    res.status(405).json({ error: `Method ${req.method} not allowed. Expected ${proxyUrl.method}` });
+    res
+      .status(405)
+      .json({ error: `Method ${req.method} not allowed. Expected ${proxyUrl.method}` });
     return;
   }
 
@@ -2896,7 +3023,10 @@ router.all('/u/:slug', async (req: Request, res: Response) => {
     ? `https://${record.custom_domain}`
     : `https://${record.subdomain}.openfacilitator.io`;
 
-  const { requirements: paymentRequirements, error: reqError } = buildProxyUrlPaymentRequirements(proxyUrl, record);
+  const { requirements: paymentRequirements, error: reqError } = buildProxyUrlPaymentRequirements(
+    proxyUrl,
+    record
+  );
   if (reqError) {
     if (wantsJson) {
       res.status(500).json({ error: reqError });
@@ -3020,7 +3150,6 @@ router.all('/u/:slug', async (req: Request, res: Response) => {
     res.setHeader('X-Payment-TxHash', settleResult.transaction || '');
 
     res.status(targetResponse.status).send(targetBody);
-
   } catch (error) {
     console.error('[Proxy URL] Error:', error);
     res.status(500).json({
@@ -3050,11 +3179,12 @@ router.get('/store/:slug', requireFacilitator, (req: Request, res: Response) => 
   const products = getStorefrontProducts(storefront.id);
 
   // Build base URL for products
-  const baseUrl = process.env.NODE_ENV === 'development'
-    ? `http://localhost:5002`
-    : facilitator.custom_domain
-      ? `https://${facilitator.custom_domain}`
-      : `https://${facilitator.subdomain}.openfacilitator.io`;
+  const baseUrl =
+    process.env.NODE_ENV === 'development'
+      ? `http://localhost:5002`
+      : facilitator.custom_domain
+        ? `https://${facilitator.custom_domain}`
+        : `https://${facilitator.subdomain}.openfacilitator.io`;
 
   // Check if client wants JSON (agent/API request)
   const acceptHeader = req.headers.accept || '';
@@ -3068,7 +3198,7 @@ router.get('/store/:slug', requireFacilitator, (req: Request, res: Response) => 
       slug: storefront.slug,
       description: storefront.description,
       imageUrl: storefront.image_url,
-      products: products.map(p => {
+      products: products.map((p) => {
         const productUrl = p.slug ? `${baseUrl}/pay/${p.slug}` : `${baseUrl}/pay/${p.id}`;
         const requiredFields: RequiredFieldDefinition[] = JSON.parse(p.required_fields || '[]');
         return {
@@ -3102,13 +3232,20 @@ router.get('/store/:slug', requireFacilitator, (req: Request, res: Response) => 
     return 0;
   });
 
-  const productCards = sortedProducts.map(product => {
-    const price = formatPrice(product.amount);
-    const imageUrl = product.image_url || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"%3E%3Crect fill="%23f3f4f6" width="400" height="300"/%3E%3C/svg%3E';
-    const productUrl = product.slug ? `${baseUrl}/pay/${product.slug}` : `${baseUrl}/pay/${product.id}`;
-    const groupBadge = product.group_name ? `<span class="group-badge">${product.group_name}</span>` : '';
+  const productCards = sortedProducts
+    .map((product) => {
+      const price = formatPrice(product.amount);
+      const imageUrl =
+        product.image_url ||
+        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"%3E%3Crect fill="%23f3f4f6" width="400" height="300"/%3E%3C/svg%3E';
+      const productUrl = product.slug
+        ? `${baseUrl}/pay/${product.slug}`
+        : `${baseUrl}/pay/${product.id}`;
+      const groupBadge = product.group_name
+        ? `<span class="group-badge">${product.group_name}</span>`
+        : '';
 
-    return `
+      return `
       <a href="${productUrl}" class="product-card">
         <div class="product-image">
           ${groupBadge}
@@ -3121,7 +3258,8 @@ router.get('/store/:slug', requireFacilitator, (req: Request, res: Response) => 
         </div>
       </a>
     `;
-  }).join('');
+    })
+    .join('');
 
   const html = `
 <!DOCTYPE html>
@@ -3212,13 +3350,20 @@ router.get('/store', requireFacilitator, (req: Request, res: Response) => {
   });
 
   // Generate product cards HTML
-  const productCards = sortedProducts.map(product => {
-    const price = formatPrice(product.amount);
-    const imageUrl = product.image_url || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"%3E%3Crect fill="%23f3f4f6" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-family="system-ui" font-size="48"%3E%3C/text%3E%3C/svg%3E';
-    const productUrl = product.slug ? `${baseUrl}/pay/${product.slug}` : `${baseUrl}/pay/${product.id}`;
-    const groupBadge = product.group_name ? `<span class="group-badge">${product.group_name}</span>` : '';
+  const productCards = sortedProducts
+    .map((product) => {
+      const price = formatPrice(product.amount);
+      const imageUrl =
+        product.image_url ||
+        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"%3E%3Crect fill="%23f3f4f6" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%239ca3af" font-family="system-ui" font-size="48"%3E%3C/text%3E%3C/svg%3E';
+      const productUrl = product.slug
+        ? `${baseUrl}/pay/${product.slug}`
+        : `${baseUrl}/pay/${product.id}`;
+      const groupBadge = product.group_name
+        ? `<span class="group-badge">${product.group_name}</span>`
+        : '';
 
-    return `
+      return `
       <a href="${productUrl}" class="product-card">
         <div class="product-image">
           ${groupBadge}
@@ -3231,7 +3376,8 @@ router.get('/store', requireFacilitator, (req: Request, res: Response) => {
         </div>
       </a>
     `;
-  }).join('');
+    })
+    .join('');
 
   // Render storefront HTML
   const html = `
@@ -3416,16 +3562,20 @@ router.get('/store', requireFacilitator, (req: Request, res: Response) => {
   </header>
 
   <main class="container">
-    ${products.length > 0 ? `
+    ${
+      products.length > 0
+        ? `
       <div class="product-grid">
         ${productCards}
       </div>
-    ` : `
+    `
+        : `
       <div class="empty-state">
         <h2>No products available</h2>
         <p>Check back soon for new items!</p>
       </div>
-    `}
+    `
+    }
   </main>
 </body>
 </html>
@@ -3436,4 +3586,3 @@ router.get('/store', requireFacilitator, (req: Request, res: Response) => {
 });
 
 export { router as facilitatorRouter };
-

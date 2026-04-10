@@ -194,6 +194,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@casper-ecosystem/casper-eip-712':
+        specifier: ^1.0.1
+        version: 1.1.0
       '@solana/spl-token':
         specifier: ^0.4.14
         version: 0.4.14(@solana/web3.js@1.98.4(bufferutil@4.0.9)(typescript@5.9.3)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@5.0.10)
@@ -537,6 +540,9 @@ packages:
 
   '@better-fetch/fetch@1.1.21':
     resolution: {integrity: sha512-/ImESw0sskqlVR94jB+5+Pxjf+xBwDZF/N5+y2/q4EqD7IARUTSpPfIo8uf39SYpCxyOCtbyYpUrZ3F/k0zT4A==}
+
+  '@casper-ecosystem/casper-eip-712@1.1.0':
+    resolution: {integrity: sha512-q8111SXXmGeKtcg1gEEhdvUli+0g4szhMjufpDWFJ5WiLder9yo4vypAO1m8wa3bx50f2LnIvAhQJpoRsqaWqg==}
 
   '@coinbase/cdp-sdk@1.41.0':
     resolution: {integrity: sha512-9EhtD9XvnIYoS5LAQfVh3w9Rnp2gqh7tQvjwWwmPXLSeqYefS/13r6XzV+o/3M12LQIrQ4PaWmQ4+jXiFgQw2A==}
@@ -8481,6 +8487,11 @@ snapshots:
   '@better-auth/utils@0.3.0': {}
 
   '@better-fetch/fetch@1.1.21': {}
+
+  '@casper-ecosystem/casper-eip-712@1.1.0':
+    dependencies:
+      '@noble/curves': 1.9.7
+      '@noble/hashes': 1.8.0
 
   '@coinbase/cdp-sdk@1.41.0(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)(utf-8-validate@5.0.10)':
     dependencies:

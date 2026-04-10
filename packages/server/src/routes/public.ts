@@ -1,44 +1,91 @@
 import { Router, type Request, type Response, type IRouter } from 'express';
-import { createFacilitator, type FacilitatorConfig, type TokenConfig, getSolanaPublicKey, networkToCaip2, isStacksNetwork } from '@openfacilitator/core';
-import { OpenFacilitator, createPaymentMiddleware, type PaymentPayload, type PaymentRequirements } from '@openfacilitator/sdk';
+import {
+  createFacilitator,
+  type FacilitatorConfig,
+  type TokenConfig,
+  getSolanaPublicKey,
+  networkToCaip2,
+  isStacksNetwork,
+  isCasperNetwork,
+} from '@openfacilitator/core';
+import {
+  OpenFacilitator,
+  createPaymentMiddleware,
+  type PaymentPayload,
+  type PaymentRequirements,
+} from '@openfacilitator/sdk';
 import { privateKeyToAccount } from 'viem/accounts';
 
 // SDK client for demo endpoint (uses default facilitator)
 const demoFacilitator = new OpenFacilitator();
 import { z } from 'zod';
 import { createTransaction, updateTransactionStatus } from '../db/transactions.js';
-import { getClaimableByUserWallet, getClaimsByUserWallet, getClaimById, getClaimsByResourceOwner, getClaimStats } from '../db/claims.js';
+import {
+  getClaimableByUserWallet,
+  getClaimsByUserWallet,
+  getClaimById,
+  getClaimsByResourceOwner,
+  getClaimStats,
+} from '../db/claims.js';
 import { getFacilitatorById, getFacilitatorByDomainOrSubdomain } from '../db/facilitators.js';
-import { getOrCreateResourceOwner, getResourceOwnerById, getResourceOwnerByUserId, getResourceOwnersByFacilitator } from '../db/resource-owners.js';
-import { getRefundWalletsByResourceOwner, getRefundWallet, hasRefundWallet } from '../db/refund-wallets.js';
-import { createRegisteredServer, getRegisteredServersByResourceOwner, deleteRegisteredServer, regenerateServerApiKey, getRegisteredServerById, updateRegisteredServer } from '../db/registered-servers.js';
+import {
+  getOrCreateResourceOwner,
+  getResourceOwnerById,
+  getResourceOwnerByUserId,
+  getResourceOwnersByFacilitator,
+} from '../db/resource-owners.js';
+import {
+  getRefundWalletsByResourceOwner,
+  getRefundWallet,
+  hasRefundWallet,
+} from '../db/refund-wallets.js';
+import {
+  createRegisteredServer,
+  getRegisteredServersByResourceOwner,
+  deleteRegisteredServer,
+  regenerateServerApiKey,
+  getRegisteredServerById,
+  updateRegisteredServer,
+} from '../db/registered-servers.js';
 import { getOrCreateRefundConfig } from '../db/refund-configs.js';
-import { reportFailure, executeClaimPayout, approveClaim, rejectClaim } from '../services/claims.js';
-import { generateRefundWallet, getRefundWalletBalances, deleteRefundWallet, SUPPORTED_REFUND_NETWORKS } from '../services/refund-wallet.js';
+import {
+  reportFailure,
+  executeClaimPayout,
+  approveClaim,
+  rejectClaim,
+} from '../services/claims.js';
+import {
+  generateRefundWallet,
+  getRefundWalletBalances,
+  deleteRefundWallet,
+  SUPPORTED_REFUND_NETWORKS,
+} from '../services/refund-wallet.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router: IRouter = Router();
 
 // Payment requirements schema (shared) - supports both v1 and v2 formats
-const paymentRequirementsSchema = z.object({
-  scheme: z.string(),
-  network: z.string(),
-  // v1 field (optional for v2 compatibility)
-  maxAmountRequired: z.string().optional(),
-  // v2 field (optional for v1 compatibility)
-  amount: z.string().optional(),
-  resource: z.string().default(''),
-  asset: z.string(),
-  payTo: z.string().optional(),
-  description: z.string().optional(),
-  mimeType: z.string().optional(),
-  maxTimeoutSeconds: z.number().optional(),
-  outputSchema: z.record(z.unknown()).optional(),
-  extra: z.record(z.unknown()).optional(),
-}).refine(
-  (data) => data.maxAmountRequired !== undefined || data.amount !== undefined,
-  { message: 'Either maxAmountRequired (v1) or amount (v2) must be provided', path: ['amount'] }
-);
+const paymentRequirementsSchema = z
+  .object({
+    scheme: z.string(),
+    network: z.string(),
+    // v1 field (optional for v2 compatibility)
+    maxAmountRequired: z.string().optional(),
+    // v2 field (optional for v1 compatibility)
+    amount: z.string().optional(),
+    resource: z.string().default(''),
+    asset: z.string(),
+    payTo: z.string().optional(),
+    description: z.string().optional(),
+    mimeType: z.string().optional(),
+    maxTimeoutSeconds: z.number().optional(),
+    outputSchema: z.record(z.unknown()).optional(),
+    extra: z.record(z.unknown()).optional(),
+  })
+  .refine((data) => data.maxAmountRequired !== undefined || data.amount !== undefined, {
+    message: 'Either maxAmountRequired (v1) or amount (v2) must be provided',
+    path: ['amount'],
+  });
 
 /** Get the amount from payment requirements (v1 or v2 format) */
 function getRequiredAmount(requirements: { maxAmountRequired?: string; amount?: string }): string {
@@ -66,7 +113,13 @@ function normalizePaymentPayload(payload: string | object): string {
 /**
  * Get free facilitator configuration from environment
  */
-function getFreeFacilitatorConfig(): { config: FacilitatorConfig; evmPrivateKey?: string; solanaPrivateKey?: string; stacksPrivateKey?: string; evmAddress?: string } | null {
+function getFreeFacilitatorConfig(): {
+  config: FacilitatorConfig;
+  evmPrivateKey?: string;
+  solanaPrivateKey?: string;
+  stacksPrivateKey?: string;
+  evmAddress?: string;
+} | null {
   const evmPrivateKey = process.env.FREE_FACILITATOR_EVM_KEY;
   const solanaPrivateKey = process.env.FREE_FACILITATOR_SOLANA_KEY;
   const stacksPrivateKey = process.env.FREE_FACILITATOR_STACKS_KEY;
@@ -143,10 +196,12 @@ function getFreeFacilitatorConfig(): { config: FacilitatorConfig; evmPrivateKey?
  * Check if a network identifier is a Solana network
  */
 function isSolanaNetwork(network: string): boolean {
-  return network === 'solana' ||
-         network === 'solana-mainnet' ||
-         network === 'solana-devnet' ||
-         network.startsWith('solana:');
+  return (
+    network === 'solana' ||
+    network === 'solana-mainnet' ||
+    network === 'solana-devnet' ||
+    network.startsWith('solana:')
+  );
 }
 
 // isStacksNetwork is imported from @openfacilitator/core
@@ -177,7 +232,7 @@ router.get('/free/supported', (_req: Request, res: Response) => {
     signers['eip155:*'] = [evmAddress];
 
     // Add feePayer to EVM kinds
-    supported.kinds = supported.kinds.map(kind => {
+    supported.kinds = supported.kinds.map((kind) => {
       if (kind.network.startsWith('eip155:')) {
         return {
           ...kind,
@@ -200,7 +255,7 @@ router.get('/free/supported', (_req: Request, res: Response) => {
       signers['solana:*'] = [solanaFeePayer];
 
       // Add feePayer to Solana kinds (both v1 human-readable and v2 CAIP-2 formats)
-      supported.kinds = supported.kinds.map(kind => {
+      supported.kinds = supported.kinds.map((kind) => {
         if (isSolanaNetwork(kind.network)) {
           return {
             ...kind,
@@ -322,6 +377,7 @@ router.post('/free/settle', async (req: Request, res: Response) => {
     // Determine which private key to use based on network (supports both v1 and CAIP-2 formats)
     const isSolana = isSolanaNetwork(paymentRequirements.network);
     const isStacks = isStacksNetwork(paymentRequirements.network);
+    const isCasper = isCasperNetwork(paymentRequirements.network);
 
     let privateKey: string | undefined;
 
@@ -349,6 +405,15 @@ router.post('/free/settle', async (req: Request, res: Response) => {
         return;
       }
       privateKey = facilitatorData.stacksPrivateKey;
+    } else if (isCasper) {
+      res.status(503).json({
+        success: false,
+        transaction: '',
+        payer: '',
+        network: paymentRequirements.network,
+        errorReason: 'Casper not available on free facilitator',
+      });
+      return;
     } else {
       if (!facilitatorData.evmPrivateKey) {
         res.status(503).json({
@@ -373,6 +438,9 @@ router.post('/free/settle', async (req: Request, res: Response) => {
     let fromAddress = 'unknown';
     if (isSolana) {
       fromAddress = paymentRequirements.payTo || 'solana-payer';
+    } else if (isCasper) {
+      const authorization = parsedPayload.authorization || parsedPayload.payload?.authorization;
+      fromAddress = authorization?.from || 'casper-payer';
     } else {
       // For EVM, use authorization.from - handle both nested and flat formats
       const authorization = parsedPayload.authorization || parsedPayload.payload?.authorization;
@@ -414,7 +482,7 @@ router.post('/free/settle', async (req: Request, res: Response) => {
  */
 router.get('/free/info', (_req: Request, res: Response) => {
   const facilitatorData = getFreeFacilitatorConfig();
-  
+
   const evmAddress = facilitatorData?.evmAddress || process.env.FREE_FACILITATOR_EVM_ADDRESS;
   // Always derive Solana address from the private key to prevent env var mismatch
   const solanaAddress = facilitatorData?.solanaPrivateKey
@@ -430,14 +498,18 @@ router.get('/free/info', (_req: Request, res: Response) => {
       settle: 'https://api.openfacilitator.io/free/settle',
     },
     networks: {
-      base: facilitatorData?.evmPrivateKey ? {
-        available: true,
-        feePayerAddress: evmAddress,
-      } : { available: false },
-      solana: facilitatorData?.solanaPrivateKey ? {
-        available: true,
-        feePayerAddress: solanaAddress,
-      } : { available: false },
+      base: facilitatorData?.evmPrivateKey
+        ? {
+            available: true,
+            feePayerAddress: evmAddress,
+          }
+        : { available: false },
+      solana: facilitatorData?.solanaPrivateKey
+        ? {
+            available: true,
+            feePayerAddress: solanaAddress,
+          }
+        : { available: false },
     },
     limits: {
       note: 'Fair use policy applies. For high-volume usage, please self-host or get a managed instance.',
@@ -510,10 +582,12 @@ const demoPaymentMiddleware = createPaymentMiddleware({
   getRequirements: getDemoRequirements,
   // Enable refundProtection so 402 includes supportsRefunds: true
   // But we'll handle the actual failure reporting manually for custom behavior
-  refundProtection: process.env.DEMO_REFUND_API_KEY ? {
-    apiKey: process.env.DEMO_REFUND_API_KEY,
-    facilitatorUrl: process.env.API_URL || 'https://api.openfacilitator.io',
-  } : undefined,
+  refundProtection: process.env.DEMO_REFUND_API_KEY
+    ? {
+        apiKey: process.env.DEMO_REFUND_API_KEY,
+        facilitatorUrl: process.env.API_URL || 'https://api.openfacilitator.io',
+      }
+    : undefined,
 });
 
 // GET just returns 402 (middleware handles it)
@@ -525,7 +599,17 @@ router.get('/demo/unreliable', demoPaymentMiddleware, (_req: Request, res: Respo
 // POST processes payment and randomly fails
 router.post('/demo/unreliable', demoPaymentMiddleware, async (req: Request, res: Response) => {
   // Payment was verified and settled by middleware
-  const paymentContext = (req as { paymentContext?: { transactionHash: string; userWallet: string; amount: string; asset: string; network: string } }).paymentContext;
+  const paymentContext = (
+    req as {
+      paymentContext?: {
+        transactionHash: string;
+        userWallet: string;
+        amount: string;
+        asset: string;
+        network: string;
+      };
+    }
+  ).paymentContext;
 
   if (!paymentContext) {
     res.status(500).json({ success: false, error: 'Payment context missing' });
@@ -814,7 +898,12 @@ router.post('/api/resource-owners/register', requireAuth, async (req: Request, r
   } catch (error) {
     console.error('Register resource owner error:', error);
     console.error('Error stack:', error instanceof Error ? error.stack : 'No stack');
-    res.status(500).json({ error: 'Internal server error', details: error instanceof Error ? error.message : String(error) });
+    res
+      .status(500)
+      .json({
+        error: 'Internal server error',
+        details: error instanceof Error ? error.message : String(error),
+      });
   }
 });
 
@@ -860,7 +949,10 @@ router.get('/api/resource-owners/me', requireAuth, async (req: Request, res: Res
 /**
  * Verify resource owner access - checks user owns the resource owner record
  */
-function verifyResourceOwnerAccess(req: Request, res: Response): { resourceOwnerId: string; userId: string } | null {
+function verifyResourceOwnerAccess(
+  req: Request,
+  res: Response
+): { resourceOwnerId: string; userId: string } | null {
   if (!req.user) {
     res.status(401).json({ error: 'Authentication required' });
     return null;
@@ -885,108 +977,124 @@ function verifyResourceOwnerAccess(req: Request, res: Response): { resourceOwner
 /**
  * GET /api/resource-owners/:resourceOwnerId/wallets - Get refund wallets with balances
  */
-router.get('/api/resource-owners/:resourceOwnerId/wallets', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.get(
+  '/api/resource-owners/:resourceOwnerId/wallets',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const wallets = await getRefundWalletBalances(access.resourceOwnerId);
+      const wallets = await getRefundWalletBalances(access.resourceOwnerId);
 
-    res.json({
-      wallets,
-      supportedNetworks: SUPPORTED_REFUND_NETWORKS,
-    });
-  } catch (error) {
-    console.error('Get wallets error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+      res.json({
+        wallets,
+        supportedNetworks: SUPPORTED_REFUND_NETWORKS,
+      });
+    } catch (error) {
+      console.error('Get wallets error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   }
-});
+);
 
 /**
  * POST /api/resource-owners/:resourceOwnerId/wallets - Generate refund wallet
  * Body: { network: string }
  */
-router.post('/api/resource-owners/:resourceOwnerId/wallets', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.post(
+  '/api/resource-owners/:resourceOwnerId/wallets',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { network } = req.body;
-    if (!network) {
-      res.status(400).json({ error: 'Missing network' });
-      return;
-    }
+      const { network } = req.body;
+      if (!network) {
+        res.status(400).json({ error: 'Missing network' });
+        return;
+      }
 
-    if (!SUPPORTED_REFUND_NETWORKS.includes(network)) {
-      res.status(400).json({
-        error: `Unsupported network: ${network}. Supported: ${SUPPORTED_REFUND_NETWORKS.join(', ')}`
+      if (!SUPPORTED_REFUND_NETWORKS.includes(network)) {
+        res.status(400).json({
+          error: `Unsupported network: ${network}. Supported: ${SUPPORTED_REFUND_NETWORKS.join(', ')}`,
+        });
+        return;
+      }
+
+      const result = await generateRefundWallet(access.resourceOwnerId, network);
+
+      res.status(result.created ? 201 : 200).json({
+        address: result.address,
+        network,
+        created: result.created,
+        message: result.created
+          ? `Wallet generated. Send USDC to ${result.address} to fund refunds.`
+          : 'Wallet already exists for this network.',
       });
-      return;
+    } catch (error) {
+      console.error('Generate wallet error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    const result = await generateRefundWallet(access.resourceOwnerId, network);
-
-    res.status(result.created ? 201 : 200).json({
-      address: result.address,
-      network,
-      created: result.created,
-      message: result.created
-        ? `Wallet generated. Send USDC to ${result.address} to fund refunds.`
-        : 'Wallet already exists for this network.',
-    });
-  } catch (error) {
-    console.error('Generate wallet error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * DELETE /api/resource-owners/:resourceOwnerId/wallets/:network - Delete refund wallet
  */
-router.delete('/api/resource-owners/:resourceOwnerId/wallets/:network', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.delete(
+  '/api/resource-owners/:resourceOwnerId/wallets/:network',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { network } = req.params;
-    const deleted = deleteRefundWallet(access.resourceOwnerId, network);
+      const { network } = req.params;
+      const deleted = deleteRefundWallet(access.resourceOwnerId, network);
 
-    if (!deleted) {
-      res.status(404).json({ error: 'Wallet not found' });
-      return;
+      if (!deleted) {
+        res.status(404).json({ error: 'Wallet not found' });
+        return;
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete wallet error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    res.json({ success: true });
-  } catch (error) {
-    console.error('Delete wallet error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * GET /api/resource-owners/:resourceOwnerId/servers - Get registered servers
  */
-router.get('/api/resource-owners/:resourceOwnerId/servers', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.get(
+  '/api/resource-owners/:resourceOwnerId/servers',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const servers = getRegisteredServersByResourceOwner(access.resourceOwnerId);
+      const servers = getRegisteredServersByResourceOwner(access.resourceOwnerId);
 
-    res.json({
-      servers: servers.map((s) => ({
-        id: s.id,
-        url: s.url,
-        name: s.name,
-        active: s.active === 1,
-        createdAt: s.created_at,
-      })),
-    });
-  } catch (error) {
-    console.error('Get servers error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+      res.json({
+        servers: servers.map((s) => ({
+          id: s.id,
+          url: s.url,
+          name: s.name,
+          active: s.active === 1,
+          createdAt: s.created_at,
+        })),
+      });
+    } catch (error) {
+      console.error('Get servers error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   }
-});
+);
 
 /**
  * POST /api/resource-owners/:resourceOwnerId/servers - Create an API key
@@ -994,308 +1102,346 @@ router.get('/api/resource-owners/:resourceOwnerId/servers', requireAuth, async (
  * At least one of url or name is required for identification.
  * Returns the API key ONCE - store it securely!
  */
-router.post('/api/resource-owners/:resourceOwnerId/servers', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.post(
+  '/api/resource-owners/:resourceOwnerId/servers',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { url, name } = req.body;
-    if (!url && !name) {
-      res.status(400).json({ error: 'Provide a label or URL to identify this API key' });
-      return;
+      const { url, name } = req.body;
+      if (!url && !name) {
+        res.status(400).json({ error: 'Provide a label or URL to identify this API key' });
+        return;
+      }
+
+      const { server, apiKey } = createRegisteredServer({
+        resource_owner_id: access.resourceOwnerId,
+        url,
+        name,
+      });
+
+      res.status(201).json({
+        server: {
+          id: server.id,
+          url: server.url,
+          name: server.name,
+          active: server.active === 1,
+          createdAt: server.created_at,
+        },
+        apiKey,
+        warning: 'Store this API key securely! It will not be shown again.',
+      });
+    } catch (error) {
+      console.error('Register server error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    const { server, apiKey } = createRegisteredServer({
-      resource_owner_id: access.resourceOwnerId,
-      url,
-      name,
-    });
-
-    res.status(201).json({
-      server: {
-        id: server.id,
-        url: server.url,
-        name: server.name,
-        active: server.active === 1,
-        createdAt: server.created_at,
-      },
-      apiKey,
-      warning: 'Store this API key securely! It will not be shown again.',
-    });
-  } catch (error) {
-    console.error('Register server error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * DELETE /api/resource-owners/:resourceOwnerId/servers/:serverId - Delete a server
  */
-router.delete('/api/resource-owners/:resourceOwnerId/servers/:serverId', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.delete(
+  '/api/resource-owners/:resourceOwnerId/servers/:serverId',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { serverId } = req.params;
+      const { serverId } = req.params;
 
-    // Verify server belongs to this resource owner
-    const server = getRegisteredServerById(serverId);
-    if (!server || server.resource_owner_id !== access.resourceOwnerId) {
-      res.status(404).json({ error: 'Server not found' });
-      return;
+      // Verify server belongs to this resource owner
+      const server = getRegisteredServerById(serverId);
+      if (!server || server.resource_owner_id !== access.resourceOwnerId) {
+        res.status(404).json({ error: 'Server not found' });
+        return;
+      }
+
+      const deleted = deleteRegisteredServer(serverId);
+      if (!deleted) {
+        res.status(404).json({ error: 'Server not found' });
+        return;
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Delete server error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    const deleted = deleteRegisteredServer(serverId);
-    if (!deleted) {
-      res.status(404).json({ error: 'Server not found' });
-      return;
-    }
-
-    res.json({ success: true });
-  } catch (error) {
-    console.error('Delete server error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * PATCH /api/resource-owners/:resourceOwnerId/servers/:serverId - Update server/API key details
  */
-router.patch('/api/resource-owners/:resourceOwnerId/servers/:serverId', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.patch(
+  '/api/resource-owners/:resourceOwnerId/servers/:serverId',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { serverId } = req.params;
-    const { name, url } = req.body;
+      const { serverId } = req.params;
+      const { name, url } = req.body;
 
-    // Verify server belongs to this resource owner
-    const server = getRegisteredServerById(serverId);
-    if (!server || server.resource_owner_id !== access.resourceOwnerId) {
-      res.status(404).json({ error: 'API key not found' });
-      return;
+      // Verify server belongs to this resource owner
+      const server = getRegisteredServerById(serverId);
+      if (!server || server.resource_owner_id !== access.resourceOwnerId) {
+        res.status(404).json({ error: 'API key not found' });
+        return;
+      }
+
+      const updated = updateRegisteredServer(serverId, {
+        name: name !== undefined ? name : undefined,
+        url: url !== undefined ? url : undefined,
+      });
+
+      if (!updated) {
+        res.status(500).json({ error: 'Failed to update API key' });
+        return;
+      }
+
+      res.json({
+        id: updated.id,
+        url: updated.url,
+        name: updated.name,
+        active: updated.active === 1,
+        createdAt: updated.created_at,
+      });
+    } catch (error) {
+      console.error('Update server error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    const updated = updateRegisteredServer(serverId, {
-      name: name !== undefined ? name : undefined,
-      url: url !== undefined ? url : undefined,
-    });
-
-    if (!updated) {
-      res.status(500).json({ error: 'Failed to update API key' });
-      return;
-    }
-
-    res.json({
-      id: updated.id,
-      url: updated.url,
-      name: updated.name,
-      active: updated.active === 1,
-      createdAt: updated.created_at,
-    });
-  } catch (error) {
-    console.error('Update server error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * POST /api/resource-owners/:resourceOwnerId/servers/:serverId/regenerate-key - Regenerate API key
  */
-router.post('/api/resource-owners/:resourceOwnerId/servers/:serverId/regenerate-key', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.post(
+  '/api/resource-owners/:resourceOwnerId/servers/:serverId/regenerate-key',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { serverId } = req.params;
+      const { serverId } = req.params;
 
-    // Verify server belongs to this resource owner
-    const server = getRegisteredServerById(serverId);
-    if (!server || server.resource_owner_id !== access.resourceOwnerId) {
-      res.status(404).json({ error: 'Server not found' });
-      return;
+      // Verify server belongs to this resource owner
+      const server = getRegisteredServerById(serverId);
+      if (!server || server.resource_owner_id !== access.resourceOwnerId) {
+        res.status(404).json({ error: 'Server not found' });
+        return;
+      }
+
+      const result = regenerateServerApiKey(serverId);
+      if (!result) {
+        res.status(404).json({ error: 'Server not found' });
+        return;
+      }
+
+      res.json({
+        apiKey: result.apiKey,
+        warning: 'Store this API key securely! The old key is now invalid.',
+      });
+    } catch (error) {
+      console.error('Regenerate key error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    const result = regenerateServerApiKey(serverId);
-    if (!result) {
-      res.status(404).json({ error: 'Server not found' });
-      return;
-    }
-
-    res.json({
-      apiKey: result.apiKey,
-      warning: 'Store this API key securely! The old key is now invalid.',
-    });
-  } catch (error) {
-    console.error('Regenerate key error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * GET /api/resource-owners/:resourceOwnerId/claims - Get claims for resource owner
  * Query: status (optional filter)
  */
-router.get('/api/resource-owners/:resourceOwnerId/claims', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.get(
+  '/api/resource-owners/:resourceOwnerId/claims',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const status = req.query.status as string | undefined;
-    const claims = getClaimsByResourceOwner(access.resourceOwnerId, {
-      status: status as 'pending' | 'approved' | 'paid' | 'rejected' | 'expired' | undefined
-    });
-    const stats = getClaimStats(access.resourceOwnerId);
+      const status = req.query.status as string | undefined;
+      const claims = getClaimsByResourceOwner(access.resourceOwnerId, {
+        status: status as 'pending' | 'approved' | 'paid' | 'rejected' | 'expired' | undefined,
+      });
+      const stats = getClaimStats(access.resourceOwnerId);
 
-    res.json({
-      claims: claims.map((c) => ({
-        id: c.id,
-        serverId: c.server_id,
-        originalTxHash: c.original_tx_hash,
-        userWallet: c.user_wallet,
-        amount: c.amount,
-        asset: c.asset,
-        network: c.network,
-        reason: c.reason,
-        status: c.status,
-        payoutTxHash: c.payout_tx_hash,
-        reportedAt: c.reported_at,
-        paidAt: c.paid_at,
-        expiresAt: c.expires_at,
-      })),
-      stats,
-    });
-  } catch (error) {
-    console.error('Get claims error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+      res.json({
+        claims: claims.map((c) => ({
+          id: c.id,
+          serverId: c.server_id,
+          originalTxHash: c.original_tx_hash,
+          userWallet: c.user_wallet,
+          amount: c.amount,
+          asset: c.asset,
+          network: c.network,
+          reason: c.reason,
+          status: c.status,
+          payoutTxHash: c.payout_tx_hash,
+          reportedAt: c.reported_at,
+          paidAt: c.paid_at,
+          expiresAt: c.expires_at,
+        })),
+        stats,
+      });
+    } catch (error) {
+      console.error('Get claims error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   }
-});
+);
 
 /**
  * POST /api/resource-owners/:resourceOwnerId/claims/:claimId/approve - Approve a claim
  */
-router.post('/api/resource-owners/:resourceOwnerId/claims/:claimId/approve', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.post(
+  '/api/resource-owners/:resourceOwnerId/claims/:claimId/approve',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { claimId } = req.params;
-    const claim = getClaimById(claimId);
+      const { claimId } = req.params;
+      const claim = getClaimById(claimId);
 
-    if (!claim || claim.resource_owner_id !== access.resourceOwnerId) {
-      res.status(404).json({ error: 'Claim not found' });
-      return;
+      if (!claim || claim.resource_owner_id !== access.resourceOwnerId) {
+        res.status(404).json({ error: 'Claim not found' });
+        return;
+      }
+
+      const updated = approveClaim(claimId);
+      if (!updated) {
+        res.status(400).json({ error: 'Claim cannot be approved (may not be pending)' });
+        return;
+      }
+
+      res.json({
+        id: updated.id,
+        status: updated.status,
+      });
+    } catch (error) {
+      console.error('Approve claim error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    const updated = approveClaim(claimId);
-    if (!updated) {
-      res.status(400).json({ error: 'Claim cannot be approved (may not be pending)' });
-      return;
-    }
-
-    res.json({
-      id: updated.id,
-      status: updated.status,
-    });
-  } catch (error) {
-    console.error('Approve claim error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * POST /api/resource-owners/:resourceOwnerId/claims/:claimId/reject - Reject a claim
  */
-router.post('/api/resource-owners/:resourceOwnerId/claims/:claimId/reject', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.post(
+  '/api/resource-owners/:resourceOwnerId/claims/:claimId/reject',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { claimId } = req.params;
-    const claim = getClaimById(claimId);
+      const { claimId } = req.params;
+      const claim = getClaimById(claimId);
 
-    if (!claim || claim.resource_owner_id !== access.resourceOwnerId) {
-      res.status(404).json({ error: 'Claim not found' });
-      return;
+      if (!claim || claim.resource_owner_id !== access.resourceOwnerId) {
+        res.status(404).json({ error: 'Claim not found' });
+        return;
+      }
+
+      const updated = rejectClaim(claimId);
+      if (!updated) {
+        res.status(400).json({ error: 'Claim cannot be rejected' });
+        return;
+      }
+
+      res.json({
+        id: updated.id,
+        status: updated.status,
+      });
+    } catch (error) {
+      console.error('Reject claim error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    const updated = rejectClaim(claimId);
-    if (!updated) {
-      res.status(400).json({ error: 'Claim cannot be rejected' });
-      return;
-    }
-
-    res.json({
-      id: updated.id,
-      status: updated.status,
-    });
-  } catch (error) {
-    console.error('Reject claim error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * POST /api/resource-owners/:resourceOwnerId/claims/:claimId/payout - Execute payout
  */
-router.post('/api/resource-owners/:resourceOwnerId/claims/:claimId/payout', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.post(
+  '/api/resource-owners/:resourceOwnerId/claims/:claimId/payout',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const { claimId } = req.params;
-    const claim = getClaimById(claimId);
+      const { claimId } = req.params;
+      const claim = getClaimById(claimId);
 
-    if (!claim || claim.resource_owner_id !== access.resourceOwnerId) {
-      res.status(404).json({ error: 'Claim not found' });
-      return;
+      if (!claim || claim.resource_owner_id !== access.resourceOwnerId) {
+        res.status(404).json({ error: 'Claim not found' });
+        return;
+      }
+
+      if (claim.status !== 'approved') {
+        res
+          .status(400)
+          .json({ error: `Claim must be approved before payout (current: ${claim.status})` });
+        return;
+      }
+
+      const result = await executeClaimPayout(claimId);
+
+      if (!result.success) {
+        res.status(500).json({ error: result.error || 'Payout failed' });
+        return;
+      }
+
+      res.json({
+        success: true,
+        transactionHash: result.transactionHash,
+      });
+    } catch (error) {
+      console.error('Execute payout error:', error);
+      res.status(500).json({ error: 'Internal server error' });
     }
-
-    if (claim.status !== 'approved') {
-      res.status(400).json({ error: `Claim must be approved before payout (current: ${claim.status})` });
-      return;
-    }
-
-    const result = await executeClaimPayout(claimId);
-
-    if (!result.success) {
-      res.status(500).json({ error: result.error || 'Payout failed' });
-      return;
-    }
-
-    res.json({
-      success: true,
-      transactionHash: result.transactionHash,
-    });
-  } catch (error) {
-    console.error('Execute payout error:', error);
-    res.status(500).json({ error: 'Internal server error' });
   }
-});
+);
 
 /**
  * GET /api/resource-owners/:resourceOwnerId/stats - Get stats for resource owner
  */
-router.get('/api/resource-owners/:resourceOwnerId/stats', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const access = verifyResourceOwnerAccess(req, res);
-    if (!access) return;
+router.get(
+  '/api/resource-owners/:resourceOwnerId/stats',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const access = verifyResourceOwnerAccess(req, res);
+      if (!access) return;
 
-    const stats = getClaimStats(access.resourceOwnerId);
-    const wallets = await getRefundWalletBalances(access.resourceOwnerId);
-    const servers = getRegisteredServersByResourceOwner(access.resourceOwnerId);
+      const stats = getClaimStats(access.resourceOwnerId);
+      const wallets = await getRefundWalletBalances(access.resourceOwnerId);
+      const servers = getRegisteredServersByResourceOwner(access.resourceOwnerId);
 
-    res.json({
-      claims: stats,
-      wallets: wallets.length,
-      servers: servers.filter(s => s.active === 1).length,
-      totalWalletBalance: wallets.reduce((sum, w) => sum + parseFloat(w.balance), 0).toFixed(2),
-    });
-  } catch (error) {
-    console.error('Get stats error:', error);
-    res.status(500).json({ error: 'Internal server error' });
+      res.json({
+        claims: stats,
+        wallets: wallets.length,
+        servers: servers.filter((s) => s.active === 1).length,
+        totalWalletBalance: wallets.reduce((sum, w) => sum + parseFloat(w.balance), 0).toFixed(2),
+      });
+    } catch (error) {
+      console.error('Get stats error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
   }
-});
+);
 
 // ============================================
 // Verification API
@@ -1373,7 +1519,7 @@ router.get('/api/verify', async (req: Request, res: Response) => {
       const servers = getRegisteredServersByResourceOwner(resourceOwner.id);
 
       // Has refunds if: config enabled + at least one wallet + at least one API key
-      if (refundConfig.enabled === 1 && wallets.length > 0 && servers.some(s => s.active === 1)) {
+      if (refundConfig.enabled === 1 && wallets.length > 0 && servers.some((s) => s.active === 1)) {
         supportsRefunds = true;
         break;
       }
@@ -1385,9 +1531,7 @@ router.get('/api/verify', async (req: Request, res: Response) => {
       supportsRefunds,
       facilitator: facilitatorDomain,
       facilitatorName: facilitator.name,
-      badgeUrl: supportsRefunds
-        ? `${baseUrl}/badges/refund-protected.svg`
-        : null,
+      badgeUrl: supportsRefunds ? `${baseUrl}/badges/refund-protected.svg` : null,
       verifyUrl: `${baseUrl}/verify?facilitator=${facilitatorDomain}`,
     });
   } catch (error) {
@@ -1401,4 +1545,3 @@ router.get('/api/verify', async (req: Request, res: Response) => {
 });
 
 export { router as publicRouter };
-
