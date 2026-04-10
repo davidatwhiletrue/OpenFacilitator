@@ -7,6 +7,7 @@
 ## Executive Summary
 
 The @openfacilitator/sdk needs to handle both x402 v1 and v2 PaymentPayload formats. The key difference is:
+
 - **v1:** `scheme` and `network` at top level
 - **v2:** `scheme` and `network` nested in `accepted` object
 
@@ -19,8 +20,8 @@ This requires discriminated union types and version-aware extraction helpers.
 ```typescript
 interface PaymentPayloadV1 {
   x402Version: 1;
-  scheme: string;           // Top-level
-  network: string;          // Top-level (e.g., "base", "solana")
+  scheme: string; // Top-level
+  network: string; // Top-level (e.g., "base", "solana")
   payload: {
     signature: string;
     authorization: Authorization;
@@ -33,9 +34,10 @@ interface PaymentPayloadV1 {
 ```typescript
 interface PaymentPayloadV2 {
   x402Version: 2;
-  accepted: {               // Nested in accepted object
+  accepted: {
+    // Nested in accepted object
     scheme: string;
-    network: string;        // CAIP-2 format (e.g., "eip155:8453")
+    network: string; // CAIP-2 format (e.g., "eip155:8453")
     amount: string;
     asset: string;
   };
@@ -48,45 +50,45 @@ interface PaymentPayloadV2 {
 
 **Key Differences:**
 
-| Field | v1 Location | v2 Location |
-|-------|-------------|-------------|
-| scheme | Top level | accepted.scheme |
-| network | Top level | accepted.network |
+| Field          | v1 Location             | v2 Location            |
+| -------------- | ----------------------- | ---------------------- |
+| scheme         | Top level               | accepted.scheme        |
+| network        | Top level               | accepted.network       |
 | network format | Human-readable ("base") | CAIP-2 ("eip155:8453") |
 
 ## Table Stakes Features
 
 Features SDK consumers expect. Missing = SDK feels incomplete.
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| Type-safe version discrimination | SDK users need TypeScript to narrow types correctly | Low | Use discriminated union on x402Version |
-| Backward compatible verify() | Existing v1 code must not break | Low | Version check inside method |
-| Backward compatible settle() | Existing v1 code must not break | Low | Version check inside method |
-| Helper to extract scheme/network | Common operation, should be easy | Low | Single function |
-| Both type exports | Consumers need to type their code | Low | Export PaymentPayloadV1, PaymentPayloadV2, PaymentPayload |
+| Feature                          | Why Expected                                        | Complexity | Notes                                                     |
+| -------------------------------- | --------------------------------------------------- | ---------- | --------------------------------------------------------- |
+| Type-safe version discrimination | SDK users need TypeScript to narrow types correctly | Low        | Use discriminated union on x402Version                    |
+| Backward compatible verify()     | Existing v1 code must not break                     | Low        | Version check inside method                               |
+| Backward compatible settle()     | Existing v1 code must not break                     | Low        | Version check inside method                               |
+| Helper to extract scheme/network | Common operation, should be easy                    | Low        | Single function                                           |
+| Both type exports                | Consumers need to type their code                   | Low        | Export PaymentPayloadV1, PaymentPayloadV2, PaymentPayload |
 
 ## Differentiators
 
 Features that improve DX but aren't strictly required.
 
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| Type guards (isV1, isV2) | Enable consumers to discriminate manually | Low | Runtime + type narrowing |
-| Network normalization helpers | Convert between "base" and "eip155:8453" | Low | Already exists in SDK |
-| Version-specific type exports | Allow consumers to be explicit about version | Low | Export PaymentPayloadV1, PaymentPayloadV2 |
-| Automatic version detection | SDK detects version from payload structure | Medium | Useful for middleware |
+| Feature                       | Value Proposition                            | Complexity | Notes                                     |
+| ----------------------------- | -------------------------------------------- | ---------- | ----------------------------------------- |
+| Type guards (isV1, isV2)      | Enable consumers to discriminate manually    | Low        | Runtime + type narrowing                  |
+| Network normalization helpers | Convert between "base" and "eip155:8453"     | Low        | Already exists in SDK                     |
+| Version-specific type exports | Allow consumers to be explicit about version | Low        | Export PaymentPayloadV1, PaymentPayloadV2 |
+| Automatic version detection   | SDK detects version from payload structure   | Medium     | Useful for middleware                     |
 
 ## Anti-Features
 
 Features to explicitly NOT build.
 
-| Anti-Feature | Why Avoid | What to Do Instead |
-|--------------|-----------|-------------------|
-| Auto-migration of payloads | Creates hidden complexity, signatures would be invalid | Keep versions separate, extract data |
-| Deprecation warnings for v1 | v1 is still valid, don't spam users | Support both equally |
-| Breaking API changes | Would require major version bump | Keep verify()/settle() signatures identical |
-| Version-specific methods | verify1(), verify2() fragments API | Single method handles both |
+| Anti-Feature                | Why Avoid                                              | What to Do Instead                          |
+| --------------------------- | ------------------------------------------------------ | ------------------------------------------- |
+| Auto-migration of payloads  | Creates hidden complexity, signatures would be invalid | Keep versions separate, extract data        |
+| Deprecation warnings for v1 | v1 is still valid, don't spam users                    | Support both equally                        |
+| Breaking API changes        | Would require major version bump                       | Keep verify()/settle() signatures identical |
+| Version-specific methods    | verify1(), verify2() fragments API                     | Single method handles both                  |
 
 ## Recommended Type Pattern
 
@@ -131,15 +133,11 @@ type PaymentPayload = PaymentPayloadV1 | PaymentPayloadV2;
 Provide runtime type guards that also narrow TypeScript types:
 
 ```typescript
-export function isPaymentPayloadV1(
-  payload: PaymentPayload
-): payload is PaymentPayloadV1 {
+export function isPaymentPayloadV1(payload: PaymentPayload): payload is PaymentPayloadV1 {
   return payload.x402Version === 1;
 }
 
-export function isPaymentPayloadV2(
-  payload: PaymentPayload
-): payload is PaymentPayloadV2 {
+export function isPaymentPayloadV2(payload: PaymentPayload): payload is PaymentPayloadV2 {
   return payload.x402Version === 2;
 }
 ```
@@ -234,9 +232,7 @@ export function isPaymentPayload(value: unknown): value is PaymentPayload {
   // Version-specific validation
   if (obj.x402Version === 1) {
     return (
-      typeof obj.scheme === 'string' &&
-      typeof obj.network === 'string' &&
-      obj.payload !== undefined
+      typeof obj.scheme === 'string' && typeof obj.network === 'string' && obj.payload !== undefined
     );
   } else {
     // v2 has scheme/network in accepted
@@ -270,27 +266,28 @@ PaymentPayload types (v1/v2)
 
 **Goal:** Zero breaking changes for existing SDK consumers.
 
-| Current Usage | After Update |
-|---------------|--------------|
-| `verify(v1Payload, requirements)` | Works unchanged |
-| `settle(v1Payload, requirements)` | Works unchanged |
-| `isPaymentPayload(value)` | Works, now handles v2 too |
-| `type PaymentPayload` | Now union type, still compatible |
+| Current Usage                     | After Update                     |
+| --------------------------------- | -------------------------------- |
+| `verify(v1Payload, requirements)` | Works unchanged                  |
+| `settle(v1Payload, requirements)` | Works unchanged                  |
+| `isPaymentPayload(value)`         | Works, now handles v2 too        |
+| `type PaymentPayload`             | Now union type, still compatible |
 
 **No Breaking Changes:**
+
 - Existing v1 code continues to work
 - PaymentPayload type is union (v1 | v2), which accepts v1
 - verify() and settle() signatures unchanged
 
 ## Confidence Assessment
 
-| Area | Level | Reason |
-|------|-------|--------|
-| Discriminated union pattern | HIGH | Standard TypeScript, verified in official docs |
-| Type guard pattern | HIGH | Standard TypeScript pattern |
-| v2 accepted field structure | MEDIUM | From PRD, needs verification against live x402 v2 |
-| Export recommendations | HIGH | Non-breaking additions |
-| verify/settle changes | MEDIUM | Logic is sound, but v2 payload parsing needs testing |
+| Area                        | Level  | Reason                                               |
+| --------------------------- | ------ | ---------------------------------------------------- |
+| Discriminated union pattern | HIGH   | Standard TypeScript, verified in official docs       |
+| Type guard pattern          | HIGH   | Standard TypeScript pattern                          |
+| v2 accepted field structure | MEDIUM | From PRD, needs verification against live x402 v2    |
+| Export recommendations      | HIGH   | Non-breaking additions                               |
+| verify/settle changes       | MEDIUM | Logic is sound, but v2 payload parsing needs testing |
 
 ## Open Questions
 

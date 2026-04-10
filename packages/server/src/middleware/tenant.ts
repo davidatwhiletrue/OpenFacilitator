@@ -52,8 +52,9 @@ export function resolveFacilitator(req: Request, res: Response, next: NextFuncti
   }
 
   // Dev mode: allow X-Facilitator-Subdomain header or ?_subdomain= query param for local testing
-  const devSubdomain = req.headers['x-facilitator-subdomain'] as string | undefined
-    || req.query._subdomain as string | undefined;
+  const devSubdomain =
+    (req.headers['x-facilitator-subdomain'] as string | undefined) ||
+    (req.query._subdomain as string | undefined);
   if (devSubdomain) {
     const facilitator = getFacilitatorBySubdomain(devSubdomain);
     if (facilitator) {
@@ -103,4 +104,3 @@ export function requireFacilitator(req: Request, res: Response, next: NextFuncti
   }
   next();
 }
-

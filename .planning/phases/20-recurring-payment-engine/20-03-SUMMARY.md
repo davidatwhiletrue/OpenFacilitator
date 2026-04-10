@@ -39,13 +39,13 @@ key-files:
     - apps/dashboard/src/app/subscriptions/page.tsx
 
 key-decisions:
-  - "CSV export uses browser-side generation (no server endpoint) for simplicity"
-  - "Grace period urgency changes to red at 2 days remaining"
-  - "Payment attempts use SubscriptionPaymentAttempt type (distinct from SubscriptionPayment for subscription records)"
+  - 'CSV export uses browser-side generation (no server endpoint) for simplicity'
+  - 'Grace period urgency changes to red at 2 days remaining'
+  - 'Payment attempts use SubscriptionPaymentAttempt type (distinct from SubscriptionPayment for subscription records)'
 
 patterns-established:
-  - "Status badges: inline-flex with icon + text, color-coded by status"
-  - "CSV export: generate string, create blob, trigger download via temporary anchor element"
+  - 'Status badges: inline-flex with icon + text, color-coded by status'
+  - 'CSV export: generate string, create blob, trigger download via temporary anchor element'
 
 # Metrics
 duration: 5min 26s
@@ -65,6 +65,7 @@ completed: 2026-01-22
 - **Files modified:** 6
 
 ## Accomplishments
+
 - GET /api/subscriptions/payments endpoint returns all payment attempts with status
 - StatusCard displays grace period countdown with urgency colors (amber → red)
 - PaymentHistory shows status badges (success/failed/pending) with icons
@@ -82,6 +83,7 @@ Each task was committed atomically:
 **Note:** Tasks 2 and 3 were merged into plan 20-02's commit since both plans modified the same files concurrently (parallel execution). All changes are present in 9c29c46.
 
 ## Files Created/Modified
+
 - `packages/server/src/routes/subscriptions.ts` - Added GET /payments endpoint returning payment attempts from subscription_payments table
 - `apps/dashboard/src/lib/api.ts` - Added SubscriptionPaymentAttempt, SubscriptionStatusResponse types; getSubscriptionPayments() and reactivateSubscription() methods
 - `apps/dashboard/src/components/subscriptions/status-card.tsx` - Grace period countdown with urgency colors, reactivate button, state-based UI (active/pending/inactive/never)
@@ -90,6 +92,7 @@ Each task was committed atomically:
 - `apps/dashboard/src/app/subscriptions/page.tsx` - Wired up subscriptionPayments query, reactivate mutation, passed props to components
 
 ## Decisions Made
+
 - **CSV export client-side:** Generate CSV in browser rather than creating server endpoint - simpler for this use case, no server state
 - **Urgency threshold at 2 days:** Grace period changes from amber to red when 2 days or less remaining - industry standard for critical warnings
 - **Separate payment attempt type:** SubscriptionPaymentAttempt distinct from SubscriptionPayment (subscription records) - clearer separation between payment history and subscription history
@@ -109,12 +112,15 @@ None - no external service configuration required.
 ## Next Phase Readiness
 
 Grace period UI complete and ready for:
+
 - Phase 21: Email notifications for grace period warnings
 - Phase 21: Edge case handling (expired card, wallet deleted during grace, etc.)
 
 Blockers/Concerns:
+
 - Base chain payments not yet supported in x402-client (Solana only) - noted in STATE.md, doesn't block this phase
 
 ---
-*Phase: 20-recurring-payment-engine*
-*Completed: 2026-01-22*
+
+_Phase: 20-recurring-payment-engine_
+_Completed: 2026-01-22_

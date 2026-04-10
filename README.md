@@ -40,6 +40,7 @@ Your facilitator will be running at `http://localhost:3001`
 ### Managed Service
 
 Visit [openfacilitator.io](https://openfacilitator.io) to deploy your own facilitator:
+
 - **$5/mo**: Bring your own domain with auto-SSL
 
 ## 📦 Project Structure
@@ -71,7 +72,7 @@ import { betterAuth } from 'better-auth';
 
 export const auth = betterAuth({
   database: db,
-  emailAndPassword: { enabled: true }
+  emailAndPassword: { enabled: true },
 });
 ```
 
@@ -93,6 +94,7 @@ pnpm dev
 ```
 
 This starts:
+
 - Dashboard: http://localhost:3002
 - API Server: http://localhost:3001
 
@@ -110,34 +112,34 @@ pnpm turbo build --filter=@openfacilitator/server
 
 ### Facilitator Endpoints (x402-compatible)
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/supported` | GET | List supported payment networks and tokens |
-| `/verify` | POST | Verify a payment authorization |
-| `/settle` | POST | Execute a payment settlement |
-| `/discovery/resources` | GET | List available resources (products/links) |
-| `/health` | GET | Health check |
+| Endpoint               | Method | Description                                |
+| ---------------------- | ------ | ------------------------------------------ |
+| `/supported`           | GET    | List supported payment networks and tokens |
+| `/verify`              | POST   | Verify a payment authorization             |
+| `/settle`              | POST   | Execute a payment settlement               |
+| `/discovery/resources` | GET    | List available resources (products/links)  |
+| `/health`              | GET    | Health check                               |
 
 ### Auth Endpoints (Better Auth)
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/auth/sign-up/email` | POST | Create new account |
-| `/api/auth/sign-in/email` | POST | Sign in with email/password |
-| `/api/auth/sign-out` | POST | Sign out |
-| `/api/auth/session` | GET | Get current session |
+| Endpoint                  | Method | Description                 |
+| ------------------------- | ------ | --------------------------- |
+| `/api/auth/sign-up/email` | POST   | Create new account          |
+| `/api/auth/sign-in/email` | POST   | Sign in with email/password |
+| `/api/auth/sign-out`      | POST   | Sign out                    |
+| `/api/auth/session`       | GET    | Get current session         |
 
 ### Admin Endpoints (Protected)
 
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/admin/me` | GET | Get current user info |
-| `/api/admin/facilitators` | GET | List user's facilitators |
-| `/api/admin/facilitators` | POST | Create new facilitator |
-| `/api/admin/facilitators/:id` | GET | Get facilitator details |
-| `/api/admin/facilitators/:id` | PATCH | Update facilitator |
-| `/api/admin/facilitators/:id` | DELETE | Delete facilitator |
-| `/api/admin/facilitators/:id/export` | POST | Export self-host config |
+| Endpoint                             | Method | Description              |
+| ------------------------------------ | ------ | ------------------------ |
+| `/api/admin/me`                      | GET    | Get current user info    |
+| `/api/admin/facilitators`            | GET    | List user's facilitators |
+| `/api/admin/facilitators`            | POST   | Create new facilitator   |
+| `/api/admin/facilitators/:id`        | GET    | Get facilitator details  |
+| `/api/admin/facilitators/:id`        | PATCH  | Update facilitator       |
+| `/api/admin/facilitators/:id`        | DELETE | Delete facilitator       |
+| `/api/admin/facilitators/:id/export` | POST   | Export self-host config  |
 
 ### Example: Check Supported Networks
 
@@ -166,12 +168,12 @@ curl https://yourdomain.com/supported
 
 ### Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `PORT` | Server port | `3001` |
-| `HOST` | Server host | `0.0.0.0` |
+| Variable        | Description          | Default                     |
+| --------------- | -------------------- | --------------------------- |
+| `PORT`          | Server port          | `3001`                      |
+| `HOST`          | Server host          | `0.0.0.0`                   |
 | `DATABASE_PATH` | SQLite database path | `./data/openfacilitator.db` |
-| `NODE_ENV` | Environment | `development` |
+| `NODE_ENV`      | Environment          | `development`               |
 
 ### Custom RPC Endpoints
 
@@ -186,12 +188,14 @@ ETHEREUM_RPC_URL=https://eth.llamarpc.com
 ### Option 1: Vercel + Railway (Recommended for Production)
 
 **Dashboard on Vercel:**
+
 ```bash
 # Deploy from the apps/dashboard directory
 vercel --prod
 ```
 
 **API Server on Railway:**
+
 1. Connect your GitHub repo to Railway
 2. Set the root directory to the repo root
 3. Railway will detect the Dockerfile.server
@@ -199,6 +203,7 @@ vercel --prod
 5. Set environment variables (see below)
 
 **DNS Setup:**
+
 - `openfacilitator.io` → Vercel
 - `api.openfacilitator.io` → Railway
 - `*.openfacilitator.io` → Railway (wildcard for tenant subdomains)
@@ -233,6 +238,7 @@ docker run -d \
 ### Environment Variables
 
 **Server (.env):**
+
 ```env
 NODE_ENV=production
 PORT=3001
@@ -243,6 +249,7 @@ DASHBOARD_URL=https://dashboard.openfacilitator.io
 ```
 
 **Dashboard:**
+
 ```env
 NEXT_PUBLIC_API_URL=https://api.openfacilitator.io
 ```
@@ -306,4 +313,3 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 ---
 
 Built with ❤️ for the x402 ecosystem
-

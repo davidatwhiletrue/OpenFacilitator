@@ -33,7 +33,9 @@ const basePublicClient = createPublicClient({
  * Generate a new Solana billing wallet for a user
  * Returns existing wallet if one already exists on Solana
  */
-export async function generateWalletForUser(userId: string): Promise<{ address: string; created: boolean }> {
+export async function generateWalletForUser(
+  userId: string
+): Promise<{ address: string; created: boolean }> {
   // Check if Solana wallet already exists
   const existing = getUserWalletByUserIdAndNetwork(userId, 'solana');
   if (existing) {
@@ -54,7 +56,9 @@ export async function generateWalletForUser(userId: string): Promise<{ address: 
  * Generate a new Base billing wallet for a user
  * Returns existing wallet if one already exists on Base
  */
-export async function generateBaseWalletForUser(userId: string): Promise<{ address: string; created: boolean }> {
+export async function generateBaseWalletForUser(
+  userId: string
+): Promise<{ address: string; created: boolean }> {
   // Check if Base wallet already exists
   const existing = getUserWalletByUserIdAndNetwork(userId, 'base');
   if (existing) {
@@ -76,7 +80,9 @@ export async function generateBaseWalletForUser(userId: string): Promise<{ addre
  * Generate a new Stacks billing wallet for a user
  * Returns existing wallet if one already exists on Stacks
  */
-export async function generateStacksWalletForUser(userId: string): Promise<{ address: string; created: boolean }> {
+export async function generateStacksWalletForUser(
+  userId: string
+): Promise<{ address: string; created: boolean }> {
   // Check if Stacks wallet already exists
   const existing = getUserWalletByUserIdAndNetwork(userId, 'stacks');
   if (existing) {
@@ -118,7 +124,10 @@ export function getAllWalletsForUser(userId: string): Array<{ address: string; n
 /**
  * Get a specific wallet for a user by network
  */
-export function getWalletForUserByNetwork(userId: string, network: string): { address: string; network: string } | null {
+export function getWalletForUserByNetwork(
+  userId: string,
+  network: string
+): { address: string; network: string } | null {
   const wallet = getUserWalletByUserIdAndNetwork(userId, network);
   if (!wallet) return null;
   return { address: wallet.wallet_address, network: wallet.network };
@@ -139,7 +148,9 @@ export function decryptUserPrivateKey(userId: string, network: string = 'solana'
 /**
  * Get USDC balance for a Solana wallet
  */
-export async function getUSDCBalance(address: string): Promise<{ balance: bigint; formatted: string }> {
+export async function getUSDCBalance(
+  address: string
+): Promise<{ balance: bigint; formatted: string }> {
   return getSolanaUSDCBalance('solana', address);
 }
 
@@ -147,7 +158,9 @@ export async function getUSDCBalance(address: string): Promise<{ balance: bigint
  * Get USDC balance for a Base wallet
  * Base USDC has 6 decimals (same as Solana USDC)
  */
-export async function getBaseUSDCBalance(address: string): Promise<{ balance: bigint; formatted: string }> {
+export async function getBaseUSDCBalance(
+  address: string
+): Promise<{ balance: bigint; formatted: string }> {
   try {
     const balance = await basePublicClient.readContract({
       address: BASE_USDC_ADDRESS,
@@ -170,6 +183,8 @@ export async function getBaseUSDCBalance(address: string): Promise<{ balance: bi
 /**
  * Get STX balance for a Stacks wallet
  */
-export async function getStacksSTXBalance(address: string): Promise<{ balance: bigint; formatted: string }> {
+export async function getStacksSTXBalance(
+  address: string
+): Promise<{ balance: bigint; formatted: string }> {
   return getStacksBalance('stacks', address);
 }

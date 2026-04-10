@@ -80,7 +80,7 @@ if (result.success) {
 const supported = await facilitator.supported();
 
 console.log('Supported networks:');
-supported.kinds.forEach(kind => {
+supported.kinds.forEach((kind) => {
   console.log(`- ${kind.network} (v${kind.x402Version})`);
 });
 ```
@@ -88,12 +88,7 @@ supported.kinds.forEach(kind => {
 ### Network Utilities
 
 ```typescript
-import {
-  getNetwork,
-  getNetworkType,
-  toV2NetworkId,
-  NETWORKS,
-} from '@openfacilitator/sdk';
+import { getNetwork, getNetworkType, toV2NetworkId, NETWORKS } from '@openfacilitator/sdk';
 
 // Get network info
 const base = getNetwork('base');
@@ -103,17 +98,13 @@ console.log(base?.chainId); // 8453
 const v2Id = toV2NetworkId('base'); // 'eip155:8453'
 
 // Get all mainnets
-const mainnets = NETWORKS.filter(n => !n.testnet);
+const mainnets = NETWORKS.filter((n) => !n.testnet);
 ```
 
 ## Error Handling
 
 ```typescript
-import {
-  FacilitatorError,
-  VerificationError,
-  SettlementError,
-} from '@openfacilitator/sdk';
+import { FacilitatorError, VerificationError, SettlementError } from '@openfacilitator/sdk';
 
 try {
   await facilitator.settle(payment, requirements);
@@ -137,20 +128,20 @@ This SDK supports both x402 v1 and v2:
 
 ### EVM Mainnets
 
-| Network   | v1 ID       | v2 ID (CAIP-2)   | Chain ID |
-| --------- | ----------- | ---------------- | -------- |
-| Base      | `base`      | `eip155:8453`    | 8453     |
-| Polygon   | `polygon`   | `eip155:137`     | 137      |
-| Avalanche | `avalanche` | `eip155:43114`   | 43114    |
-| Sei       | `sei`       | `eip155:1329`    | 1329     |
-| IoTeX     | `iotex`     | `eip155:4689`    | 4689     |
-| Peaq      | `peaq`      | `eip155:3338`    | 3338     |
-| X Layer   | `xlayer`    | `eip155:196`     | 196      |
+| Network   | v1 ID       | v2 ID (CAIP-2) | Chain ID |
+| --------- | ----------- | -------------- | -------- |
+| Base      | `base`      | `eip155:8453`  | 8453     |
+| Polygon   | `polygon`   | `eip155:137`   | 137      |
+| Avalanche | `avalanche` | `eip155:43114` | 43114    |
+| Sei       | `sei`       | `eip155:1329`  | 1329     |
+| IoTeX     | `iotex`     | `eip155:4689`  | 4689     |
+| Peaq      | `peaq`      | `eip155:3338`  | 3338     |
+| X Layer   | `xlayer`    | `eip155:196`   | 196      |
 
 ### Solana
 
-| Network       | v1 ID           | v2 ID (CAIP-2)                           |
-| ------------- | --------------- | ---------------------------------------- |
+| Network       | v1 ID           | v2 ID (CAIP-2)                            |
+| ------------- | --------------- | ----------------------------------------- |
 | Solana        | `solana`        | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` |
 | Solana Devnet | `solana-devnet` | `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` |
 

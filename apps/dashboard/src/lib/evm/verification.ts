@@ -40,7 +40,11 @@ export async function signAndEnrollEVM(
   } catch (error) {
     if (error instanceof Error) {
       // Handle user rejection gracefully
-      if (error.message.includes('rejected') || error.message.includes('denied') || error.message.includes('User rejected')) {
+      if (
+        error.message.includes('rejected') ||
+        error.message.includes('denied') ||
+        error.message.includes('User rejected')
+      ) {
         return { success: false, error: 'Signature request was rejected' };
       }
       return { success: false, error: error.message };

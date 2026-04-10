@@ -30,15 +30,15 @@ key-files:
     - apps/dashboard/src/components/docs/Sidebar.tsx
 
 key-decisions:
-  - "Placed Refunds after Errors in sidebar (specialized topic following core SDK methods)"
-  - "Used 331-line comprehensive single-page format (not multi-page)"
-  - "Included both reportFailure and withRefundProtection approaches"
-  - "Added troubleshooting Q&A section for common scenarios"
+  - 'Placed Refunds after Errors in sidebar (specialized topic following core SDK methods)'
+  - 'Used 331-line comprehensive single-page format (not multi-page)'
+  - 'Included both reportFailure and withRefundProtection approaches'
+  - 'Added troubleshooting Q&A section for common scenarios'
 
 patterns-established:
-  - "Refund documentation follows settle/verify pattern: PageHeader → usage → parameters → example → errors"
-  - "Code examples include full TypeScript types, import statements, and inline comments"
-  - "Callouts used for warnings (partial failures) and tips (when to use each approach)"
+  - 'Refund documentation follows settle/verify pattern: PageHeader → usage → parameters → example → errors'
+  - 'Code examples include full TypeScript types, import statements, and inline comments'
+  - 'Callouts used for warnings (partial failures) and tips (when to use each approach)'
 
 # Metrics
 duration: 3m 1s
@@ -58,6 +58,7 @@ completed: 2026-01-21
 - **Files modified:** 2
 
 ## Accomplishments
+
 - Created comprehensive refund documentation page at /docs/sdk/refunds with 331 lines
 - Documented reportFailure API with complete parameter tables and response types
 - Documented withRefundProtection middleware with config options and PaymentContext
@@ -74,9 +75,11 @@ Each task was committed atomically:
 ## Files Created/Modified
 
 ### Created
+
 - `apps/dashboard/src/app/docs/sdk/refunds/page.mdx` - Comprehensive refund protection guide covering reportFailure and withRefundProtection with complete examples, error handling, and troubleshooting
 
 ### Modified
+
 - `apps/dashboard/src/components/docs/Sidebar.tsx` - Added Refunds entry to SDK children array linking to /docs/sdk/refunds
 
 ## Decisions Made
@@ -107,5 +110,6 @@ None - no external service configuration required. This is pure documentation.
 - Ready for merchant integration of refund protection features
 
 ---
-*Phase: 15-refund-documentation*
-*Completed: 2026-01-21*
+
+_Phase: 15-refund-documentation_
+_Completed: 2026-01-21_

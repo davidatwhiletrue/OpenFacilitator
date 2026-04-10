@@ -56,7 +56,9 @@ export function getWebhookById(id: string): WebhookRecord | null {
  */
 export function getWebhooksByFacilitator(facilitatorId: string): WebhookRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM webhooks WHERE facilitator_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM webhooks WHERE facilitator_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(facilitatorId) as WebhookRecord[];
 }
 
@@ -65,7 +67,9 @@ export function getWebhooksByFacilitator(facilitatorId: string): WebhookRecord[]
  */
 export function getActiveWebhooks(facilitatorId: string): WebhookRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM webhooks WHERE facilitator_id = ? AND active = 1 ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM webhooks WHERE facilitator_id = ? AND active = 1 ORDER BY created_at DESC'
+  );
   return stmt.all(facilitatorId) as WebhookRecord[];
 }
 
@@ -82,7 +86,7 @@ export function getWebhooksByEvent(facilitatorId: string, eventType: string): We
 
   // SQLite doesn't have great JSON array searching, so we'll filter in JS
   const allWebhooks = getActiveWebhooks(facilitatorId);
-  return allWebhooks.filter(webhook => {
+  return allWebhooks.filter((webhook) => {
     try {
       const events = JSON.parse(webhook.events);
       return Array.isArray(events) && events.includes(eventType);

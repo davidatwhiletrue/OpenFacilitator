@@ -29,9 +29,7 @@ function StatusBadge({ status }: { status: 'success' | 'failed' | 'pending' }) {
   };
 
   return (
-    <span className={`px-2 py-0.5 rounded text-xs font-medium ${styles[status]}`}>
-      {status}
-    </span>
+    <span className={`px-2 py-0.5 rounded text-xs font-medium ${styles[status]}`}>{status}</span>
   );
 }
 
@@ -139,9 +137,7 @@ export function TransactionsTable({ transactions, pageSize = 20 }: TransactionsT
                   <td className="py-3 px-4 font-mono text-xs text-muted-foreground">
                     {formatAddress(tx.fromAddress)} → {formatAddress(tx.toAddress)}
                   </td>
-                  <td className="py-3 px-4 text-right font-mono">
-                    {formatUSDC(tx.amount)}
-                  </td>
+                  <td className="py-3 px-4 text-right font-mono">{formatUSDC(tx.amount)}</td>
                   <td className="py-3 px-4 text-muted-foreground">
                     {formatRelativeTime(tx.createdAt)}
                   </td>

@@ -13,32 +13,36 @@ export default function DocsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Link href="/docs/quickstart" className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors">
+        <Link
+          href="/docs/quickstart"
+          className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors"
+        >
           <h3 className="font-semibold text-lg text-foreground">Quickstart</h3>
-          <p className="text-muted-foreground text-sm mt-1">
-            Get started in 5 minutes
-          </p>
+          <p className="text-muted-foreground text-sm mt-1">Get started in 5 minutes</p>
         </Link>
 
-        <Link href="/docs/sdk" className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors">
+        <Link
+          href="/docs/sdk"
+          className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors"
+        >
           <h3 className="font-semibold text-lg text-foreground">SDK Reference</h3>
-          <p className="text-muted-foreground text-sm mt-1">
-            TypeScript SDK documentation
-          </p>
+          <p className="text-muted-foreground text-sm mt-1">TypeScript SDK documentation</p>
         </Link>
 
-        <Link href="/docs/api" className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors">
+        <Link
+          href="/docs/api"
+          className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors"
+        >
           <h3 className="font-semibold text-lg text-foreground">HTTP API</h3>
-          <p className="text-muted-foreground text-sm mt-1">
-            Raw API endpoints
-          </p>
+          <p className="text-muted-foreground text-sm mt-1">Raw API endpoints</p>
         </Link>
 
-        <Link href="/docs/networks" className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors">
+        <Link
+          href="/docs/networks"
+          className="block p-6 border border-border rounded-lg hover:border-primary hover:bg-muted/50 transition-colors"
+        >
           <h3 className="font-semibold text-lg text-foreground">Networks</h3>
-          <p className="text-muted-foreground text-sm mt-1">
-            Supported chains and IDs
-          </p>
+          <p className="text-muted-foreground text-sm mt-1">Supported chains and IDs</p>
         </Link>
       </div>
     </div>

@@ -20,8 +20,8 @@ affects: [20-03, billing-system, payment-processing]
 tech-stack:
   added: []
   patterns:
-    - "Parallel x402 implementations for Solana (web3.js) and Base (viem)"
-    - "Chain-specific payment handlers with unified interface"
+    - 'Parallel x402 implementations for Solana (web3.js) and Base (viem)'
+    - 'Chain-specific payment handlers with unified interface'
 
 key-files:
   created: []
@@ -30,13 +30,13 @@ key-files:
     - packages/server/src/services/subscription-billing.ts
 
 key-decisions:
-  - "Separate makeBaseX402Payment function instead of unified handler (clear separation of Solana vs EVM logic)"
-  - "Transaction signing happens client-side before x402 payload submission"
-  - "Base USDC balance check uses viem readContract before payment"
+  - 'Separate makeBaseX402Payment function instead of unified handler (clear separation of Solana vs EVM logic)'
+  - 'Transaction signing happens client-side before x402 payload submission'
+  - 'Base USDC balance check uses viem readContract before payment'
 
 patterns-established:
-  - "x402 payment flow: 1) GET 402 response, 2) Check balance, 3) Sign transaction, 4) Submit with X-PAYMENT header"
-  - "EVM transaction handling via viem walletClient and privateKeyToAccount"
+  - 'x402 payment flow: 1) GET 402 response, 2) Check balance, 3) Sign transaction, 4) Submit with X-PAYMENT header'
+  - 'EVM transaction handling via viem walletClient and privateKeyToAccount'
 
 # Metrics
 duration: 4min
@@ -56,6 +56,7 @@ completed: 2026-01-22
 - **Files modified:** 2
 
 ## Accomplishments
+
 - Base chain x402 payment support added to x402-client.ts
 - Subscription billing now handles both Solana and Base payments
 - No more "not yet implemented" errors for Base chain
@@ -69,10 +70,12 @@ Each task was committed atomically:
 2. **Task 2: Integrate Base payments into subscription billing** - `492b0a8` (feat)
 
 ## Files Created/Modified
+
 - `packages/server/src/services/x402-client.ts` - Added Base chain support with makeBaseX402Payment function, getBaseUSDCBalance, and createBaseUSDCTransfer helpers
 - `packages/server/src/services/subscription-billing.ts` - Replaced "not yet implemented" block with actual Base payment integration using makeBaseX402Payment
 
 ## Decisions Made
+
 - **Separate payment functions:** Created distinct `makeBaseX402Payment` instead of overloading `makeX402Payment` - keeps Solana (web3.js) and Base (viem) logic clearly separated
 - **Viem for EVM:** Used existing viem infrastructure from wallet.ts for consistency
 - **Same x402 flow:** Base implementation mirrors Solana's 7-step x402 protocol flow for consistency
@@ -92,20 +95,24 @@ None - no external service configuration required.
 ## Next Phase Readiness
 
 **Ready for production:**
+
 - Base payments functional via x402 protocol
 - Multi-chain fallback works (Solana insufficient → Base attempted, vice versa)
 - Payment attempts logged to subscription_payments table for both chains
 - Subscription extension works for both chains
 
 **Blockers removed:**
+
 - Base chain "not yet implemented" gap closed
 - All Phase 20 infrastructure complete
 
 **Next steps:**
+
 - Phase 21: Notifications & Edge Cases (email alerts, grace period warnings)
 - Testing with live Base USDC transactions
 - External cron scheduler setup for daily billing (midnight UTC)
 
 ---
-*Phase: 20-recurring-payment-engine*
-*Completed: 2026-01-22*
+
+_Phase: 20-recurring-payment-engine_
+_Completed: 2026-01-22_

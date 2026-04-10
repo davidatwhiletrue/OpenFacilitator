@@ -17,10 +17,7 @@ import {
   extendSubscription,
 } from '../db/subscriptions.js';
 import { createSubscriptionPayment } from '../db/subscription-payments.js';
-import {
-  createNotification,
-  hasRecentNotificationOfType,
-} from '../db/notifications.js';
+import { createNotification, hasRecentNotificationOfType } from '../db/notifications.js';
 import { getFacilitatorsByOwner } from '../db/facilitators.js';
 
 // x402jobs payment endpoint
@@ -81,7 +78,9 @@ export async function processSubscriptionPayment(userId: string): Promise<Paymen
   }
 
   const requiredAmount = facilitatorCount * SUBSCRIPTION_PRICING.starter;
-  console.log(`[SubscriptionBilling] Required amount: ${requiredAmount} (${requiredAmount / 1e6} USDC) for ${facilitatorCount} facilitator(s)`);
+  console.log(
+    `[SubscriptionBilling] Required amount: ${requiredAmount} (${requiredAmount / 1e6} USDC) for ${facilitatorCount} facilitator(s)`
+  );
 
   // Try preferred chain first (if wallet exists)
   if (preferredWallet) {
@@ -102,7 +101,9 @@ export async function processSubscriptionPayment(userId: string): Promise<Paymen
 
     console.log(`[SubscriptionBilling] Insufficient balance on preferred chain, trying fallback`);
   } else {
-    console.log(`[SubscriptionBilling] No wallet on preferred chain ${preferredChain}, trying alternate`);
+    console.log(
+      `[SubscriptionBilling] No wallet on preferred chain ${preferredChain}, trying alternate`
+    );
   }
 
   // Try alternate chain if available
@@ -205,19 +206,20 @@ async function attemptPayment(
     const privateKey = decryptUserPrivateKey(userId, chain);
 
     // Make x402 payment on the appropriate chain
-    const paymentResult = chain === 'base'
-      ? await makeBaseX402Payment(
-          X402_JOBS_PAYMENT_URL,
-          { userId }, // Payment metadata
-          privateKey,
-          wallet.address
-        )
-      : await makeX402Payment(
-          X402_JOBS_PAYMENT_URL,
-          { userId }, // Payment metadata
-          privateKey,
-          wallet.address
-        );
+    const paymentResult =
+      chain === 'base'
+        ? await makeBaseX402Payment(
+            X402_JOBS_PAYMENT_URL,
+            { userId }, // Payment metadata
+            privateKey,
+            wallet.address
+          )
+        : await makeX402Payment(
+            X402_JOBS_PAYMENT_URL,
+            { userId }, // Payment metadata
+            privateKey,
+            wallet.address
+          );
 
     // Check if insufficient balance was detected during payment
     if (!paymentResult.success && paymentResult.insufficientBalance) {
@@ -265,14 +267,25 @@ async function attemptPayment(
     if (activeSubscription) {
       // Extend existing subscription by 30 days
       console.log(`[SubscriptionBilling] Extending subscription ${activeSubscription.id}`);
-      const extended = extendSubscription(activeSubscription.id, 30, 'starter', paymentResult.txHash);
+      const extended = extendSubscription(
+        activeSubscription.id,
+        30,
+        'starter',
+        paymentResult.txHash
+      );
       subscriptionId = extended!.id;
     } else {
       // Create new subscription (30 days)
       console.log(`[SubscriptionBilling] Creating new subscription`);
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 30);
-      const newSubscription = createSubscription(userId, 'starter', expiresAt, paymentResult.txHash, amount);
+      const newSubscription = createSubscription(
+        userId,
+        'starter',
+        expiresAt,
+        paymentResult.txHash,
+        amount
+      );
       subscriptionId = newSubscription.id;
     }
 

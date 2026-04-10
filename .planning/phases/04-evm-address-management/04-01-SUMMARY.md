@@ -17,8 +17,8 @@ affects: [05-facilitator-management]
 # Tech tracking
 tech-stack:
   added:
-    - "wagmi@2.14.1"
-    - "viem@2.21.0 (server-side verification)"
+    - 'wagmi@2.14.1'
+    - 'viem@2.21.0 (server-side verification)'
   patterns:
     - Wagmi provider nesting (WagmiProvider wrapping app)
     - EIP-191 signature verification using viem verifyMessage
@@ -36,14 +36,14 @@ key-files:
     - packages/server/src/routes/rewards.ts
 
 key-decisions:
-  - "D-04-01-001: mainnet, base, polygon chains supported - most common EVM networks"
-  - "D-04-01-002: injected, MetaMask, Safe connectors - covers browser extensions and Safe wallets"
-  - "D-04-01-003: Chain selector tabs in modal - simple toggle between Solana and EVM"
+  - 'D-04-01-001: mainnet, base, polygon chains supported - most common EVM networks'
+  - 'D-04-01-002: injected, MetaMask, Safe connectors - covers browser extensions and Safe wallets'
+  - 'D-04-01-003: Chain selector tabs in modal - simple toggle between Solana and EVM'
 
 patterns-established:
-  - "EVM verification message format mirrors Solana: title, blank, ownership line, address, blank, cost disclaimer (ETH vs SOL)"
-  - "Wagmi hooks pattern: useAccount, useConnect, useSignMessage, useDisconnect"
-  - "Provider order extended: EVMProvider wraps SolanaProvider (both inside QueryClientProvider/ThemeProvider)"
+  - 'EVM verification message format mirrors Solana: title, blank, ownership line, address, blank, cost disclaimer (ETH vs SOL)'
+  - 'Wagmi hooks pattern: useAccount, useConnect, useSignMessage, useDisconnect'
+  - 'Provider order extended: EVMProvider wraps SolanaProvider (both inside QueryClientProvider/ThemeProvider)'
 
 # Metrics
 duration: 4min
@@ -82,12 +82,14 @@ Each task was committed atomically:
 ## Files Created/Modified
 
 **Created:**
+
 - `packages/server/src/utils/evm-verify.ts` - createEVMVerificationMessage() and verifyEVMSignature() functions
 - `apps/dashboard/src/config/wagmi.ts` - Wagmi config with mainnet, base, polygon and common connectors
 - `apps/dashboard/src/components/providers/evm-provider.tsx` - WagmiProvider wrapper component
 - `apps/dashboard/src/lib/evm/verification.ts` - Client-side signing and enrollment for EVM
 
 **Modified:**
+
 - `packages/server/src/routes/rewards.ts` - Enroll endpoint now handles chain_type: 'evm' with EIP-191 verification
 - `apps/dashboard/src/components/providers.tsx` - Added EVMProvider to provider tree
 - `apps/dashboard/src/components/rewards/enrollment-modal.tsx` - Added chain selector tabs and EVM wallet connection
@@ -119,5 +121,6 @@ None - wagmi and viem were already installed in the respective packages.
 - Ready for Phase 5 (Facilitator Management)
 
 ---
-*Phase: 04-evm-address-management*
-*Completed: 2026-01-20*
+
+_Phase: 04-evm-address-management_
+_Completed: 2026-01-20_

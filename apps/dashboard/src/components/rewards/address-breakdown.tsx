@@ -47,24 +47,10 @@ function ChainBadge({ chainType }: { chainType: 'solana' | 'evm' | 'facilitator'
 
 function FacilitatorIcon({ favicon, name }: { favicon?: string | null; name: string }) {
   if (favicon) {
-    return (
-      <Image
-        src={favicon}
-        alt={name}
-        width={20}
-        height={20}
-        className="rounded-full"
-      />
-    );
+    return <Image src={favicon} alt={name} width={20} height={20} className="rounded-full" />;
   }
   // Fallback to OpenFacilitator icon
-  return (
-    <img
-      src="/icon.svg"
-      alt={name}
-      className="w-5 h-5"
-    />
-  );
+  return <img src="/icon.svg" alt={name} className="w-5 h-5" />;
 }
 
 function formatUSDC(amount: string): string {
@@ -128,7 +114,8 @@ function FacilitatorsCard({
               const percentage = totalVolumeNum > 0 ? (volumeNum / totalVolumeNum) * 100 : 0;
 
               // Display name, fallback to custom domain, then subdomain
-              const displayName = facilitator.facilitatorName ||
+              const displayName =
+                facilitator.facilitatorName ||
                 facilitator.facilitatorCustomDomain ||
                 facilitator.address;
 
@@ -141,13 +128,8 @@ function FacilitatorsCard({
                     href={`/dashboard/${facilitator.facilitatorId}`}
                     className="flex items-center gap-2 min-w-0 hover:opacity-80 transition-opacity"
                   >
-                    <FacilitatorIcon
-                      favicon={facilitator.facilitatorFavicon}
-                      name={displayName}
-                    />
-                    <span className="text-sm font-medium truncate">
-                      {displayName}
-                    </span>
+                    <FacilitatorIcon favicon={facilitator.facilitatorFavicon} name={displayName} />
+                    <span className="text-sm font-medium truncate">{displayName}</span>
                   </Link>
                   <div className="flex items-center gap-3 text-sm flex-shrink-0">
                     <span className="font-medium">{formatUSDC(facilitator.volume)}</span>
@@ -243,7 +225,11 @@ export function AddressBreakdown({ addresses, totalVolume, onEnrollClick }: Addr
   return (
     <div className="space-y-4">
       <FacilitatorsCard facilitators={facilitators} totalVolumeNum={totalVolumeNum} />
-      <PayToAddressesCard addresses={payToAddresses} totalVolumeNum={totalVolumeNum} onEnrollClick={onEnrollClick} />
+      <PayToAddressesCard
+        addresses={payToAddresses}
+        totalVolumeNum={totalVolumeNum}
+        onEnrollClick={onEnrollClick}
+      />
     </div>
   );
 }

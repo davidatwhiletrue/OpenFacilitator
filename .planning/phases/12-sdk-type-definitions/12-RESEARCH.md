@@ -17,22 +17,25 @@ The current SDK already has a `PaymentPayload` interface with `x402Version: 1 | 
 The established libraries/tools for this domain:
 
 ### Core
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| TypeScript | ^5.7.2 | Type definitions | Already in use, strict mode enabled |
+
+| Library    | Version | Purpose          | Why Standard                        |
+| ---------- | ------- | ---------------- | ----------------------------------- |
+| TypeScript | ^5.7.2  | Type definitions | Already in use, strict mode enabled |
 
 ### Supporting
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| tsup | ^8.0.0 | Build tool | Already configured for SDK builds |
-| vitest | ^1.0.0 | Testing | For type assertion tests |
+
+| Library | Version | Purpose    | When to Use                       |
+| ------- | ------- | ---------- | --------------------------------- |
+| tsup    | ^8.0.0  | Build tool | Already configured for SDK builds |
+| vitest  | ^1.0.0  | Testing    | For type assertion tests          |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| Interface union | Type alias union | Interfaces allow extension; types don't - use interfaces |
-| Numeric discriminant | String discriminant | x402 spec uses numbers; stick with spec |
-| `@x402/core` re-export | Custom types | Custom types give more control over shape; recommended |
+
+| Instead of             | Could Use           | Tradeoff                                                 |
+| ---------------------- | ------------------- | -------------------------------------------------------- |
+| Interface union        | Type alias union    | Interfaces allow extension; types don't - use interfaces |
+| Numeric discriminant   | String discriminant | x402 spec uses numbers; stick with spec                  |
+| `@x402/core` re-export | Custom types        | Custom types give more control over shape; recommended   |
 
 **Installation:**
 No new dependencies required. This phase is purely type definitions.
@@ -40,6 +43,7 @@ No new dependencies required. This phase is purely type definitions.
 ## Architecture Patterns
 
 ### Recommended Project Structure
+
 ```
 packages/sdk/src/
   types.ts        # Add PaymentPayloadV1, PaymentPayloadV2, union updates
@@ -53,10 +57,11 @@ packages/sdk/src/
 **When to use:** When you need TypeScript to automatically narrow types based on a discriminant field.
 
 **Example:**
+
 ```typescript
 // Source: TypeScript Handbook, Discriminated Unions
 interface PaymentPayloadV1 {
-  x402Version: 1;  // Literal type, not `number`
+  x402Version: 1; // Literal type, not `number`
   scheme: string;
   network: string;
   payload: {
@@ -66,7 +71,7 @@ interface PaymentPayloadV1 {
 }
 
 interface PaymentPayloadV2 {
-  x402Version: 2;  // Literal type, not `number`
+  x402Version: 2; // Literal type, not `number`
   scheme: string;
   network: string;
   payload: {
@@ -95,6 +100,7 @@ function process(p: PaymentPayload) {
 **When to use:** When versions share most fields and differ in few.
 
 **Example:**
+
 ```typescript
 // Common payload fields
 interface PaymentPayloadBase {
@@ -127,11 +133,11 @@ interface PaymentPayloadV2 extends PaymentPayloadBase {
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Type narrowing | Custom narrowing logic | TypeScript discriminated unions | Built-in, compile-time, zero runtime cost |
-| Version detection | if/else chains | Literal type checks | TypeScript handles exhaustiveness |
-| Type extraction | Manual casting | `Extract<Union, { x402Version: 1 }>` | TypeScript utility type |
+| Problem           | Don't Build            | Use Instead                          | Why                                       |
+| ----------------- | ---------------------- | ------------------------------------ | ----------------------------------------- |
+| Type narrowing    | Custom narrowing logic | TypeScript discriminated unions      | Built-in, compile-time, zero runtime cost |
+| Version detection | if/else chains         | Literal type checks                  | TypeScript handles exhaustiveness         |
+| Type extraction   | Manual casting         | `Extract<Union, { x402Version: 1 }>` | TypeScript utility type                   |
 
 **Key insight:** TypeScript's discriminated union pattern does all the narrowing work at compile time. The runtime code is just standard property checks - TypeScript makes them type-safe.
 
@@ -144,15 +150,16 @@ Problems that look simple but have existing solutions:
 **Why it happens:** Developers type `number` out of habit, or copy from existing code that wasn't designed for discriminated unions.
 
 **How to avoid:** Always use literal types for discriminant fields:
+
 ```typescript
 // BAD
 interface PaymentPayloadV1 {
-  x402Version: number;  // Narrowing won't work
+  x402Version: number; // Narrowing won't work
 }
 
 // GOOD
 interface PaymentPayloadV1 {
-  x402Version: 1;  // Literal type enables narrowing
+  x402Version: 1; // Literal type enables narrowing
 }
 ```
 
@@ -165,6 +172,7 @@ interface PaymentPayloadV1 {
 **Why it happens:** Adding required fields to V2 that don't exist on V1 without proper union handling.
 
 **How to avoid:**
+
 1. Keep `PaymentPayload` as the union type (same name, new definition)
 2. Ensure common operations work on both versions
 3. Version-specific fields should be accessed only after narrowing
@@ -268,10 +276,10 @@ export type PaymentPayload = PaymentPayloadV1 | PaymentPayloadV2;
 function processPayload(payload: PaymentPayload) {
   if (payload.x402Version === 1) {
     // TypeScript narrows to PaymentPayloadV1
-    console.log(payload.scheme);  // Works
+    console.log(payload.scheme); // Works
   } else {
     // TypeScript narrows to PaymentPayloadV2
-    console.log(payload.scheme);  // Works
+    console.log(payload.scheme); // Works
   }
 }
 ```
@@ -339,13 +347,14 @@ export type PaymentRequirements = PaymentRequirementsV1 | PaymentRequirementsV2;
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Single PaymentPayload interface | Discriminated union | This phase | Enables compile-time version handling |
-| `x402Version: 1 \| 2` on single type | Literal per version interface | This phase | TypeScript can narrow correctly |
-| Implicit version handling | Explicit version types | This phase | Better DX, IDE autocomplete |
+| Old Approach                         | Current Approach              | When Changed | Impact                                |
+| ------------------------------------ | ----------------------------- | ------------ | ------------------------------------- |
+| Single PaymentPayload interface      | Discriminated union           | This phase   | Enables compile-time version handling |
+| `x402Version: 1 \| 2` on single type | Literal per version interface | This phase   | TypeScript can narrow correctly       |
+| Implicit version handling            | Explicit version types        | This phase   | Better DX, IDE autocomplete           |
 
 **Deprecated/outdated:**
+
 - The current `PaymentPayload` interface with `x402Version: 1 | 2` will be replaced by the union. The name stays the same for backward compatibility.
 
 ## Open Questions
@@ -365,21 +374,25 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - TypeScript Handbook: Narrowing - [typescriptlang.org/docs/handbook/2/narrowing.html](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
 - Existing SDK code: `/Users/rawgroundbeef/Projects/openfacilitator/packages/sdk/src/types.ts`
 - Phase CONTEXT.md: User decisions on type naming, version literals
 
 ### Secondary (MEDIUM confidence)
+
 - [Total TypeScript: Unions, Literals, and Narrowing](https://www.totaltypescript.com/books/total-typescript-essentials/unions-literals-and-narrowing)
 - [TypeScript Deep Dive: Discriminated Unions](https://basarat.gitbook.io/typescript/type-system/discriminated-unions)
 - Project research: `.planning/research/v1.1/PITFALLS.md`, `.planning/research/STACK.md`
 
 ### Tertiary (LOW confidence)
+
 - x402 v2 specification for structural differences (verified against @x402/core but spec evolving)
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - TypeScript discriminated unions are well-documented standard pattern
 - Architecture: HIGH - Simple type additions to existing file structure
 - Pitfalls: HIGH - Verified against TypeScript issues and handbook

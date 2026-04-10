@@ -16,10 +16,7 @@ import {
   ClarityType,
   addressToString,
 } from '@stacks/transactions';
-import type {
-  TokenTransferPayloadWire,
-  ContractCallPayload,
-} from '@stacks/transactions';
+import type { TokenTransferPayloadWire, ContractCallPayload } from '@stacks/transactions';
 
 // ===== Types =====
 
@@ -167,7 +164,8 @@ function parseStacksTransaction(txHex: string): ParsedStacksTransfer {
       // Extract recipient from third arg (index 2, principal)
       if (
         args.length > 2 &&
-        (args[2].type === ClarityType.PrincipalStandard || args[2].type === ClarityType.PrincipalContract)
+        (args[2].type === ClarityType.PrincipalStandard ||
+          args[2].type === ClarityType.PrincipalContract)
       ) {
         recipient = cvToString(args[2]);
       }
@@ -340,7 +338,8 @@ export async function executeStacksSettlement(
     console.error('[StacksSettlement] ERROR:', error);
     return {
       success: false,
-      errorMessage: error instanceof Error ? error.message : 'Unknown error during Stacks settlement',
+      errorMessage:
+        error instanceof Error ? error.message : 'Unknown error during Stacks settlement',
     };
   }
 }
@@ -358,15 +357,16 @@ async function pollForConfirmation(
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
-      const response = await hiroFetch(
-        `${apiUrl}/extended/v1/tx/${cleanTxid}`,
-        { headers: getHiroHeaders() }
-      );
+      const response = await hiroFetch(`${apiUrl}/extended/v1/tx/${cleanTxid}`, {
+        headers: getHiroHeaders(),
+      });
 
       if (!response.ok) {
         // 404 means not yet indexed — keep polling
         if (response.status === 404) {
-          console.log(`[StacksSettlement] Tx not yet indexed (attempt ${attempt + 1}/${maxAttempts})`);
+          console.log(
+            `[StacksSettlement] Tx not yet indexed (attempt ${attempt + 1}/${maxAttempts})`
+          );
           await new Promise((resolve) => setTimeout(resolve, intervalMs));
           continue;
         }
@@ -398,7 +398,9 @@ async function pollForConfirmation(
       }
 
       // Still pending
-      console.log(`[StacksSettlement] Tx status: ${txData.tx_status} (attempt ${attempt + 1}/${maxAttempts})`);
+      console.log(
+        `[StacksSettlement] Tx status: ${txData.tx_status} (attempt ${attempt + 1}/${maxAttempts})`
+      );
     } catch (error) {
       console.warn(`[StacksSettlement] Poll error (attempt ${attempt + 1}):`, error);
     }
@@ -428,10 +430,9 @@ export async function verifyStacksTransaction(
   const apiUrl = getHiroApiUrl(network);
   const cleanTxid = txid.startsWith('0x') ? txid : `0x${txid}`;
 
-  const response = await hiroFetch(
-    `${apiUrl}/extended/v1/tx/${cleanTxid}`,
-    { headers: getHiroHeaders() }
-  );
+  const response = await hiroFetch(`${apiUrl}/extended/v1/tx/${cleanTxid}`, {
+    headers: getHiroHeaders(),
+  });
 
   if (!response.ok) {
     return {
@@ -544,10 +545,9 @@ export async function getStacksBalance(
 ): Promise<{ balance: bigint; formatted: string }> {
   const apiUrl = getHiroApiUrl(network);
 
-  const response = await hiroFetch(
-    `${apiUrl}/v2/accounts/${address}?proof=0`,
-    { headers: getHiroHeaders() }
-  );
+  const response = await hiroFetch(`${apiUrl}/v2/accounts/${address}?proof=0`, {
+    headers: getHiroHeaders(),
+  });
 
   if (!response.ok) {
     throw new Error(`Failed to fetch Stacks balance: ${response.status}`);

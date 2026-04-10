@@ -56,10 +56,7 @@ export function generateWebhookSecret(): string {
  * Create HMAC signature for webhook payload
  */
 export function signWebhookPayload(payload: string, secret: string): string {
-  return crypto
-    .createHmac('sha256', secret)
-    .update(payload)
-    .digest('hex');
+  return crypto.createHmac('sha256', secret).update(payload).digest('hex');
 }
 
 /**
@@ -115,7 +112,7 @@ export async function deliverWebhook(
 
     // Wait before retry (exponential backoff: 1s, 2s, 4s)
     if (attempt < maxRetries) {
-      await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempt - 1) * 1000));
+      await new Promise((resolve) => setTimeout(resolve, Math.pow(2, attempt - 1) * 1000));
     }
   }
 

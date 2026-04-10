@@ -55,7 +55,9 @@ export function getUserWalletById(id: string): UserWallet | null {
  */
 export function getUserWalletByUserId(userId: string): UserWallet | null {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM user_wallets WHERE user_id = ? ORDER BY created_at ASC LIMIT 1');
+  const stmt = db.prepare(
+    'SELECT * FROM user_wallets WHERE user_id = ? ORDER BY created_at ASC LIMIT 1'
+  );
   const wallet = stmt.get(userId) as UserWallet | undefined;
   return wallet || null;
 }
@@ -73,7 +75,10 @@ export function getUserWalletsByUserId(userId: string): UserWallet[] {
 /**
  * Get a specific wallet for a user by network
  */
-export function getUserWalletByUserIdAndNetwork(userId: string, network: string): UserWallet | null {
+export function getUserWalletByUserIdAndNetwork(
+  userId: string,
+  network: string
+): UserWallet | null {
   const db = getDatabase();
   const stmt = db.prepare('SELECT * FROM user_wallets WHERE user_id = ? AND network = ?');
   const wallet = stmt.get(userId, network) as UserWallet | undefined;

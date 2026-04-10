@@ -61,15 +61,17 @@ const NETWORK_OPTIONS = [
 ];
 
 const TOKEN_OPTIONS: Record<string, { address: string; symbol: string; decimals: number }[]> = {
-  base: [
-    { address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', decimals: 6 },
-  ],
+  base: [{ address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', decimals: 6 }],
   solana: [
     { address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', symbol: 'USDC', decimals: 6 },
   ],
   stacks: [
     { address: 'STX', symbol: 'STX', decimals: 6 },
-    { address: 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token', symbol: 'sBTC', decimals: 8 },
+    {
+      address: 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token',
+      symbol: 'sBTC',
+      decimals: 8,
+    },
     { address: 'SP120SBRBQJ00MCWS7TM5R8WJNTTKD5K0HFRC2CNE.usdcx', symbol: 'USDCx', decimals: 6 },
   ],
 };
@@ -135,7 +137,13 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
         payToAddress,
         successRedirectUrl: successRedirectUrl || undefined,
         method: linkType === 'proxy' ? method : undefined,
-        headersForward: linkType === 'proxy' && headersForward ? headersForward.split(',').map(h => h.trim()).filter(Boolean) : undefined,
+        headersForward:
+          linkType === 'proxy' && headersForward
+            ? headersForward
+                .split(',')
+                .map((h) => h.trim())
+                .filter(Boolean)
+            : undefined,
         accessTtl,
         groupName: groupName || undefined,
         webhookId: selectedWebhookId || undefined,
@@ -219,7 +227,7 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
     setAsset(product.asset);
     setPayToAddress(product.payToAddress);
     setSuccessRedirectUrl(product.successRedirectUrl || '');
-    setMethod(product.method as typeof method || 'GET');
+    setMethod((product.method as typeof method) || 'GET');
     setHeadersForward(product.headersForward?.join(', ') || '');
     setAccessTtl(product.accessTtl || 0);
     setGroupName(product.groupName || '');
@@ -243,7 +251,13 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
         payToAddress,
         successRedirectUrl: successRedirectUrl || null,
         method: linkType === 'proxy' ? method : undefined,
-        headersForward: linkType === 'proxy' && headersForward ? headersForward.split(',').map(h => h.trim()).filter(Boolean) : undefined,
+        headersForward:
+          linkType === 'proxy' && headersForward
+            ? headersForward
+                .split(',')
+                .map((h) => h.trim())
+                .filter(Boolean)
+            : undefined,
         accessTtl,
         groupName: groupName || null,
         webhookId: selectedWebhookId,
@@ -294,7 +308,8 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
               Products
             </CardTitle>
             <CardDescription>
-              x402 products for anything. Turn any URL into a paid resource. Works for websites, APIs, files, anything with a URL.
+              x402 products for anything. Turn any URL into a paid resource. Works for websites,
+              APIs, files, anything with a URL.
             </CardDescription>
           </div>
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
@@ -348,11 +363,11 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                       id="slug"
                       placeholder="my-product"
                       value={slug}
-                      onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                      onChange={(e) =>
+                        setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
+                      }
                     />
-                    <p className="text-xs text-muted-foreground">
-                      Custom URL path for your link
-                    </p>
+                    <p className="text-xs text-muted-foreground">Custom URL path for your link</p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="description">Description</Label>
@@ -470,7 +485,11 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                   <Input
                     id="redirectUrl"
                     type="url"
-                    placeholder={linkType === 'proxy' ? 'https://api.example.com/endpoint' : 'https://yoursite.com/thank-you'}
+                    placeholder={
+                      linkType === 'proxy'
+                        ? 'https://api.example.com/endpoint'
+                        : 'https://yoursite.com/thank-you'
+                    }
                     value={successRedirectUrl}
                     onChange={(e) => setSuccessRedirectUrl(e.target.value)}
                   />
@@ -575,7 +594,13 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                 </Button>
                 <Button
                   onClick={() => createMutation.mutate()}
-                  disabled={!name || !amount || !payToAddress || ((linkType === 'redirect' || linkType === 'proxy') && !successRedirectUrl) || createMutation.isPending}
+                  disabled={
+                    !name ||
+                    !amount ||
+                    !payToAddress ||
+                    ((linkType === 'redirect' || linkType === 'proxy') && !successRedirectUrl) ||
+                    createMutation.isPending
+                  }
                 >
                   {createMutation.isPending ? (
                     <>
@@ -610,10 +635,16 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-medium truncate">{product.name}</span>
-                    <Badge variant={
-                      product.linkType === 'payment' ? 'default' :
-                      product.linkType === 'redirect' ? 'secondary' : 'outline'
-                    } className="text-xs py-0">
+                    <Badge
+                      variant={
+                        product.linkType === 'payment'
+                          ? 'default'
+                          : product.linkType === 'redirect'
+                            ? 'secondary'
+                            : 'outline'
+                      }
+                      className="text-xs py-0"
+                    >
                       {product.linkType || 'payment'}
                     </Badge>
                     {!product.active && (
@@ -622,16 +653,20 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                   </div>
                   <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                     <span className="font-mono">
-                      ${formatAmount(product.amount)} {getTokenSymbol(product.network, product.asset)}
+                      ${formatAmount(product.amount)}{' '}
+                      {getTokenSymbol(product.network, product.asset)}
                     </span>
                     <span className="capitalize">{product.network}</span>
                     {product.slug && <span className="font-mono text-xs">/{product.slug}</span>}
                     {product.groupName && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">{product.groupName}</span>
+                      <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">
+                        {product.groupName}
+                      </span>
                     )}
                     {product.stats && (
                       <span>
-                        {product.stats.successfulPayments} payment{product.stats.successfulPayments !== 1 ? 's' : ''}
+                        {product.stats.successfulPayments} payment
+                        {product.stats.successfulPayments !== 1 ? 's' : ''}
                       </span>
                     )}
                   </div>
@@ -708,38 +743,40 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
         {data?.stats && data.stats.totalProducts > 0 && (
           <div className="mt-4 pt-4 border-t flex items-center gap-6 text-sm text-muted-foreground">
             <div>
-              <span className="font-medium text-foreground">{data.stats.activeProducts}</span> active products
+              <span className="font-medium text-foreground">{data.stats.activeProducts}</span>{' '}
+              active products
             </div>
             <div>
-              <span className="font-medium text-foreground">{data.stats.totalPayments}</span> total payments
+              <span className="font-medium text-foreground">{data.stats.totalPayments}</span> total
+              payments
             </div>
             <div>
-              <span className="font-medium text-foreground">${formatAmount(data.stats.totalAmountCollected)}</span> collected
+              <span className="font-medium text-foreground">
+                ${formatAmount(data.stats.totalAmountCollected)}
+              </span>{' '}
+              collected
             </div>
           </div>
         )}
       </CardContent>
 
       {/* Edit Dialog */}
-      <Dialog open={isEditOpen} onOpenChange={(open) => {
-        setIsEditOpen(open);
-        if (!open) setEditingProduct(null);
-      }}>
+      <Dialog
+        open={isEditOpen}
+        onOpenChange={(open) => {
+          setIsEditOpen(open);
+          if (!open) setEditingProduct(null);
+        }}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Edit Product</DialogTitle>
-            <DialogDescription>
-              Update your product settings.
-            </DialogDescription>
+            <DialogDescription>Update your product settings.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="edit-name">Name</Label>
-              <Input
-                id="edit-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+              <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-description">Description (optional)</Label>
@@ -843,9 +880,7 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                 value={payToAddress}
                 onChange={(e) => setPayToAddress(e.target.value)}
               />
-              <p className="text-xs text-muted-foreground">
-                Wallet address to receive payments
-              </p>
+              <p className="text-xs text-muted-foreground">Wallet address to receive payments</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-redirectUrl">Success Redirect URL (optional)</Label>
@@ -890,10 +925,7 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit-accessTtl">Access Duration</Label>
-              <Select
-                value={accessTtl.toString()}
-                onValueChange={(v) => setAccessTtl(parseInt(v))}
-              >
+              <Select value={accessTtl.toString()} onValueChange={(v) => setAccessTtl(parseInt(v))}>
                 <SelectTrigger>
                   <SelectValue placeholder="Select duration..." />
                 </SelectTrigger>
@@ -917,7 +949,13 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
             </Button>
             <Button
               onClick={handleUpdateProduct}
-              disabled={!name || !amount || !payToAddress || ((linkType === 'redirect' || linkType === 'proxy') && !successRedirectUrl) || updateMutation.isPending}
+              disabled={
+                !name ||
+                !amount ||
+                !payToAddress ||
+                ((linkType === 'redirect' || linkType === 'proxy') && !successRedirectUrl) ||
+                updateMutation.isPending
+              }
             >
               {updateMutation.isPending ? (
                 <>
@@ -933,10 +971,13 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
       </Dialog>
 
       {/* API / x402 Dialog */}
-      <Dialog open={isApiOpen} onOpenChange={(open) => {
-        setIsApiOpen(open);
-        if (!open) setApiProduct(null);
-      }}>
+      <Dialog
+        open={isApiOpen}
+        onOpenChange={(open) => {
+          setIsApiOpen(open);
+          if (!open) setApiProduct(null);
+        }}
+      >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -964,7 +1005,11 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                     size="sm"
                     onClick={() => copyCode(apiProduct.url, 'human-url')}
                   >
-                    {copiedCode === 'human-url' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                    {copiedCode === 'human-url' ? (
+                      <Check className="w-4 h-4" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
@@ -979,34 +1024,50 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                   x402 Protocol (Agent-friendly)
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Same URL, but with <code className="px-1 py-0.5 bg-muted rounded">Accept: application/json</code> header.
-                  Returns 402 with payment requirements, or processes payment if <code className="px-1 py-0.5 bg-muted rounded">X-Payment</code> header is provided.
+                  Same URL, but with{' '}
+                  <code className="px-1 py-0.5 bg-muted rounded">Accept: application/json</code>{' '}
+                  header. Returns 402 with payment requirements, or processes payment if{' '}
+                  <code className="px-1 py-0.5 bg-muted rounded">X-Payment</code> header is
+                  provided.
                 </p>
 
                 {/* Get requirements curl */}
                 <div className="space-y-1">
-                  <div className="text-xs text-muted-foreground font-medium">Get payment requirements:</div>
+                  <div className="text-xs text-muted-foreground font-medium">
+                    Get payment requirements:
+                  </div>
                   <div className="relative">
                     <pre className="px-3 py-2 bg-zinc-900 text-zinc-100 rounded-md text-xs font-mono overflow-x-auto">
-{`curl -X GET "${apiProduct.url}" \\
+                      {`curl -X GET "${apiProduct.url}" \\
   -H "Accept: application/json"`}
                     </pre>
                     <Button
                       variant="ghost"
                       size="sm"
                       className="absolute top-1 right-1 h-6 w-6 p-0"
-                      onClick={() => copyCode(`curl -X GET "${apiProduct.url}" -H "Accept: application/json"`, 'curl-get')}
+                      onClick={() =>
+                        copyCode(
+                          `curl -X GET "${apiProduct.url}" -H "Accept: application/json"`,
+                          'curl-get'
+                        )
+                      }
                     >
-                      {copiedCode === 'curl-get' ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3 text-zinc-400" />}
+                      {copiedCode === 'curl-get' ? (
+                        <Check className="w-3 h-3 text-green-400" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-zinc-400" />
+                      )}
                     </Button>
                   </div>
                 </div>
 
                 {/* Response example */}
                 <div className="space-y-1">
-                  <div className="text-xs text-muted-foreground font-medium">Response (402 Payment Required):</div>
+                  <div className="text-xs text-muted-foreground font-medium">
+                    Response (402 Payment Required):
+                  </div>
                   <pre className="px-3 py-2 bg-zinc-900 text-zinc-100 rounded-md text-xs font-mono overflow-x-auto max-h-40">
-{`{
+                    {`{
   "x402Version": 1,
   "accepts": [{
     "scheme": "exact",
@@ -1023,10 +1084,12 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
 
                 {/* Submit payment curl */}
                 <div className="space-y-1">
-                  <div className="text-xs text-muted-foreground font-medium">Submit payment (with signed payload):</div>
+                  <div className="text-xs text-muted-foreground font-medium">
+                    Submit payment (with signed payload):
+                  </div>
                   <div className="relative">
                     <pre className="px-3 py-2 bg-zinc-900 text-zinc-100 rounded-md text-xs font-mono overflow-x-auto">
-{`curl -X GET "${apiProduct.url}" \\
+                      {`curl -X GET "${apiProduct.url}" \\
   -H "Accept: application/json" \\
   -H "X-Payment: <base64-encoded-signed-payload>"`}
                     </pre>
@@ -1034,9 +1097,18 @@ export function ProductsSection({ facilitatorId, facilitator }: ProductsSectionP
                       variant="ghost"
                       size="sm"
                       className="absolute top-1 right-1 h-6 w-6 p-0"
-                      onClick={() => copyCode(`curl -X GET "${apiProduct.url}" -H "Accept: application/json" -H "X-Payment: <base64-encoded-signed-payload>"`, 'curl-pay')}
+                      onClick={() =>
+                        copyCode(
+                          `curl -X GET "${apiProduct.url}" -H "Accept: application/json" -H "X-Payment: <base64-encoded-signed-payload>"`,
+                          'curl-pay'
+                        )
+                      }
                     >
-                      {copiedCode === 'curl-pay' ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3 text-zinc-400" />}
+                      {copiedCode === 'curl-pay' ? (
+                        <Check className="w-3 h-3 text-green-400" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-zinc-400" />
+                      )}
                     </Button>
                   </div>
                 </div>

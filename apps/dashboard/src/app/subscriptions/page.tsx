@@ -8,7 +8,11 @@ import { Navbar } from '@/components/navbar';
 import { StatusCard } from '@/components/subscriptions/status-card';
 import { BillingCard } from '@/components/subscriptions/billing-card';
 import { PaymentHistory } from '@/components/subscriptions/payment-history';
-import { WalletCards, ChainPreferenceToggle, useChainPreference } from '@/components/subscriptions/wallet-cards';
+import {
+  WalletCards,
+  ChainPreferenceToggle,
+  useChainPreference,
+} from '@/components/subscriptions/wallet-cards';
 import { useAuth } from '@/components/auth/auth-provider';
 import { useToast } from '@/hooks/use-toast';
 import { api } from '@/lib/api';
@@ -18,7 +22,12 @@ export default function SubscriptionsPage() {
   const queryClient = useQueryClient();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
-  const { preference, isLoading: preferenceLoading, updatePreference, isUpdating } = useChainPreference();
+  const {
+    preference,
+    isLoading: preferenceLoading,
+    updatePreference,
+    isUpdating,
+  } = useChainPreference();
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -167,9 +176,7 @@ export default function SubscriptionsPage() {
                   disabled={isUpdating}
                   compact
                 />
-                <span className="text-xs text-muted-foreground">
-                  Payment source
-                </span>
+                <span className="text-xs text-muted-foreground">Payment source</span>
               </div>
             )}
           </div>
@@ -177,10 +184,7 @@ export default function SubscriptionsPage() {
         </div>
 
         {/* Payment History */}
-        <PaymentHistory
-          payments={paymentsData?.payments || []}
-          isLoading={paymentsLoading}
-        />
+        <PaymentHistory payments={paymentsData?.payments || []} isLoading={paymentsLoading} />
       </main>
     </div>
   );

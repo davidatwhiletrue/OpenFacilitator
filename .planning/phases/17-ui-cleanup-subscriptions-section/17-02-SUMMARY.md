@@ -7,18 +7,18 @@ tags: [express, typescript, api-client, subscriptions]
 # Dependency graph
 requires:
   - phase: 17-01
-    provides: "UserMenu component replacing legacy wallet dropdown"
+    provides: 'UserMenu component replacing legacy wallet dropdown'
 provides:
-  - "GET /api/subscriptions/history endpoint"
-  - "getSubscriptionHistory() method in dashboard API client"
-  - "SubscriptionPayment and SubscriptionHistoryResponse types"
+  - 'GET /api/subscriptions/history endpoint'
+  - 'getSubscriptionHistory() method in dashboard API client'
+  - 'SubscriptionPayment and SubscriptionHistoryResponse types'
 affects: [17-03, 17-04]
 
 # Tech tracking
 tech-stack:
   added: []
   patterns:
-    - "Payment history transformation (USDC decimals to formatted string)"
+    - 'Payment history transformation (USDC decimals to formatted string)'
 
 key-files:
   created: []
@@ -31,7 +31,7 @@ key-decisions:
   - "Chain hardcoded to 'solana' for now (all current subscriptions on Solana)"
 
 patterns-established:
-  - "Subscription payment format: id, date, amount, chain, txHash, tier, expiresAt"
+  - 'Subscription payment format: id, date, amount, chain, txHash, tier, expiresAt'
 
 # Metrics
 duration: 2min
@@ -93,5 +93,6 @@ None - no external service configuration required.
 - Ready for Plan 03 to build the Subscriptions page UI
 
 ---
-*Phase: 17-ui-cleanup-subscriptions-section*
-*Completed: 2026-01-22*
+
+_Phase: 17-ui-cleanup-subscriptions-section_
+_Completed: 2026-01-22_

@@ -57,31 +57,34 @@ function formatCurrency(value: string | number): string {
   }).format(num || 0);
 }
 
-type Tab = 'transactions' | 'products' | 'storefronts' | 'webhooks' | 'refunds' | 'rewards' | 'settings';
+type Tab =
+  | 'transactions'
+  | 'products'
+  | 'storefronts'
+  | 'webhooks'
+  | 'refunds'
+  | 'rewards'
+  | 'settings';
 
-function FaviconImage({ url, favicon, size = 'md' }: { url: string; favicon?: string | null; size?: 'md' | 'lg' }) {
+function FaviconImage({
+  url,
+  favicon,
+  size = 'md',
+}: {
+  url: string;
+  favicon?: string | null;
+  size?: 'md' | 'lg';
+}) {
   const [hasError, setHasError] = useState(false);
   const sizeClass = size === 'lg' ? 'w-10 h-10' : 'w-8 h-8';
 
   // If we have a stored favicon, use it
   if (favicon) {
-    return (
-      <img
-        src={favicon}
-        alt=""
-        className={`${sizeClass} rounded shrink-0`}
-      />
-    );
+    return <img src={favicon} alt="" className={`${sizeClass} rounded shrink-0`} />;
   }
 
   if (hasError) {
-    return (
-      <img
-        src="/icon.svg"
-        alt=""
-        className={`${sizeClass} rounded shrink-0`}
-      />
-    );
+    return <img src="/icon.svg" alt="" className={`${sizeClass} rounded shrink-0`} />;
   }
 
   return (
@@ -186,7 +189,13 @@ export default function FacilitatorDetailPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const validTypes = ['image/x-icon', 'image/vnd.microsoft.icon', 'image/png', 'image/svg+xml', 'image/jpeg'];
+    const validTypes = [
+      'image/x-icon',
+      'image/vnd.microsoft.icon',
+      'image/png',
+      'image/svg+xml',
+      'image/jpeg',
+    ];
     if (!validTypes.includes(file.type)) return;
     if (file.size > 100 * 1024) return;
 
@@ -265,7 +274,8 @@ export default function FacilitatorDetailPage() {
                 <div>
                   <p className="font-medium">DNS not configured</p>
                   <p className="text-sm text-muted-foreground">
-                    Your custom domain <span className="font-mono">{facilitator.customDomain}</span> won&apos;t work until DNS is set up.
+                    Your custom domain <span className="font-mono">{facilitator.customDomain}</span>{' '}
+                    won&apos;t work until DNS is set up.
                   </p>
                 </div>
               </div>
@@ -282,10 +292,13 @@ export default function FacilitatorDetailPage() {
             <div className="flex items-center gap-3 mb-2">
               <FaviconImage url={facilitator.url} favicon={faviconData?.favicon} size="lg" />
               <h1 className="text-3xl font-bold">{facilitator.name}</h1>
-              <Dialog open={isEditInfoOpen} onOpenChange={(open) => {
-                setIsEditInfoOpen(open);
-                if (open) setEditName(facilitator.name);
-              }}>
+              <Dialog
+                open={isEditInfoOpen}
+                onOpenChange={(open) => {
+                  setIsEditInfoOpen(open);
+                  if (open) setEditName(facilitator.name);
+                }}
+              >
                 <DialogTrigger asChild>
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                     <Pencil className="w-4 h-4" />
@@ -294,9 +307,7 @@ export default function FacilitatorDetailPage() {
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Edit Facilitator</DialogTitle>
-                    <DialogDescription>
-                      Update your facilitator's name and icon.
-                    </DialogDescription>
+                    <DialogDescription>Update your facilitator's name and icon.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-6 py-4">
                     {/* Favicon */}
@@ -390,9 +401,7 @@ export default function FacilitatorDetailPage() {
                         )}
                       </Button>
                     ) : (
-                      <Button onClick={() => setIsEditInfoOpen(false)}>
-                        Done
-                      </Button>
+                      <Button onClick={() => setIsEditInfoOpen(false)}>Done</Button>
                     )}
                   </div>
                 </DialogContent>
@@ -404,7 +413,11 @@ export default function FacilitatorDetailPage() {
                 onClick={() => copyToClipboard(facilitator.url)}
                 className="text-muted-foreground hover:text-foreground"
               >
-                {copiedUrl ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
+                {copiedUrl ? (
+                  <Check className="w-4 h-4 text-primary" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
               </button>
               <a
                 href={facilitator.url}
@@ -617,12 +630,15 @@ export default function FacilitatorDetailPage() {
                       </DialogTrigger>
                       <DialogContent>
                         <DialogHeader>
-                          <DialogTitle>{facilitator.customDomain ? 'Change Custom Domain' : 'Add Custom Domain'}</DialogTitle>
+                          <DialogTitle>
+                            {facilitator.customDomain
+                              ? 'Change Custom Domain'
+                              : 'Add Custom Domain'}
+                          </DialogTitle>
                           <DialogDescription>
                             {facilitator.customDomain
                               ? `Current domain: ${facilitator.customDomain}. Enter a new domain to replace it.`
-                              : 'Enter your custom domain to use instead of the default subdomain.'
-                            }
+                              : 'Enter your custom domain to use instead of the default subdomain.'}
                           </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-4 py-4">
@@ -632,13 +648,20 @@ export default function FacilitatorDetailPage() {
                               id="newDomain"
                               placeholder="pay.yourdomain.com"
                               value={newDomain}
-                              onChange={(e) => setNewDomain(e.target.value.toLowerCase().replace(/[^a-z0-9.-]/g, ''))}
+                              onChange={(e) =>
+                                setNewDomain(
+                                  e.target.value.toLowerCase().replace(/[^a-z0-9.-]/g, '')
+                                )
+                              }
                             />
                           </div>
                           <div className="rounded-lg bg-muted/50 p-4 text-sm">
                             <div className="font-medium mb-2">DNS Setup Required</div>
                             <div className="text-muted-foreground space-y-1">
-                              <p>After saving, Railway will provide the DNS target value for your CNAME record.</p>
+                              <p>
+                                After saving, Railway will provide the DNS target value for your
+                                CNAME record.
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -647,7 +670,9 @@ export default function FacilitatorDetailPage() {
                             <Button
                               variant="destructive"
                               onClick={() => {
-                                if (confirm('Remove custom domain? The subdomain will still work.')) {
+                                if (
+                                  confirm('Remove custom domain? The subdomain will still work.')
+                                ) {
                                   updateDomainMutation.mutate(null);
                                 }
                               }}
@@ -690,10 +715,16 @@ export default function FacilitatorDetailPage() {
               </Card>
 
               {/* Domain Setup Card */}
-              <Card className={cn(
-                'h-full',
-                domainStatus?.status === 'active' ? 'border-green-500/50' : domainStatus?.status === 'pending' ? 'border-yellow-500/50' : ''
-              )}>
+              <Card
+                className={cn(
+                  'h-full',
+                  domainStatus?.status === 'active'
+                    ? 'border-green-500/50'
+                    : domainStatus?.status === 'pending'
+                      ? 'border-yellow-500/50'
+                      : ''
+                )}
+              >
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="flex items-center gap-2">
@@ -701,13 +732,19 @@ export default function FacilitatorDetailPage() {
                       Domain Setup
                     </CardTitle>
                     {domainStatus?.status === 'active' && (
-                      <span className="text-xs bg-green-500/20 text-green-500 px-2 py-0.5 rounded-full">Active</span>
+                      <span className="text-xs bg-green-500/20 text-green-500 px-2 py-0.5 rounded-full">
+                        Active
+                      </span>
                     )}
                     {domainStatus?.status === 'pending' && (
-                      <span className="text-xs bg-yellow-500/20 text-yellow-500 px-2 py-0.5 rounded-full">Pending</span>
+                      <span className="text-xs bg-yellow-500/20 text-yellow-500 px-2 py-0.5 rounded-full">
+                        Pending
+                      </span>
                     )}
                     {!facilitator.customDomain && (
-                      <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">Not Set</span>
+                      <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+                        Not Set
+                      </span>
                     )}
                   </div>
                   <CardDescription>Configure DNS for your custom domain</CardDescription>
@@ -752,7 +789,11 @@ export default function FacilitatorDetailPage() {
                                       setTimeout(() => setCopiedDns(false), 2000);
                                     }}
                                   >
-                                    {copiedDns ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                    {copiedDns ? (
+                                      <Check className="w-3 h-3" />
+                                    ) : (
+                                      <Copy className="w-3 h-3" />
+                                    )}
                                   </Button>
                                 </div>
                               </div>
@@ -816,15 +857,21 @@ export default function FacilitatorDetailPage() {
               <CardContent className="space-y-3">
                 <div>
                   <Label className="text-muted-foreground text-xs">Verify</Label>
-                  <p className="font-mono text-xs bg-muted p-2 rounded">POST {facilitator.url}/verify</p>
+                  <p className="font-mono text-xs bg-muted p-2 rounded">
+                    POST {facilitator.url}/verify
+                  </p>
                 </div>
                 <div>
                   <Label className="text-muted-foreground text-xs">Settle</Label>
-                  <p className="font-mono text-xs bg-muted p-2 rounded">POST {facilitator.url}/settle</p>
+                  <p className="font-mono text-xs bg-muted p-2 rounded">
+                    POST {facilitator.url}/settle
+                  </p>
                 </div>
                 <div>
                   <Label className="text-muted-foreground text-xs">Supported</Label>
-                  <p className="font-mono text-xs bg-muted p-2 rounded">GET {facilitator.url}/supported</p>
+                  <p className="font-mono text-xs bg-muted p-2 rounded">
+                    GET {facilitator.url}/supported
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -842,13 +889,17 @@ export default function FacilitatorDetailPage() {
                   <div className="space-y-1">
                     <p className="font-medium">Delete this facilitator</p>
                     <p className="text-sm text-muted-foreground">
-                      Permanently delete this facilitator, all transaction history, and custom domains.
+                      Permanently delete this facilitator, all transaction history, and custom
+                      domains.
                     </p>
                   </div>
-                  <Dialog open={isDeleteOpen} onOpenChange={(open) => {
-                    setIsDeleteOpen(open);
-                    if (!open) setDeleteConfirmName('');
-                  }}>
+                  <Dialog
+                    open={isDeleteOpen}
+                    onOpenChange={(open) => {
+                      setIsDeleteOpen(open);
+                      if (!open) setDeleteConfirmName('');
+                    }}
+                  >
                     <DialogTrigger asChild>
                       <Button variant="destructive" className="shrink-0">
                         <Trash2 className="w-4 h-4 mr-2" />
@@ -876,7 +927,8 @@ export default function FacilitatorDetailPage() {
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="confirmName">
-                            Type <span className="font-mono font-semibold">{facilitator.name}</span> to confirm
+                            Type <span className="font-mono font-semibold">{facilitator.name}</span>{' '}
+                            to confirm
                           </Label>
                           <Input
                             id="confirmName"
@@ -893,7 +945,10 @@ export default function FacilitatorDetailPage() {
                         <Button
                           variant="destructive"
                           onClick={() => deleteFacilitatorMutation.mutate()}
-                          disabled={deleteConfirmName !== facilitator.name || deleteFacilitatorMutation.isPending}
+                          disabled={
+                            deleteConfirmName !== facilitator.name ||
+                            deleteFacilitatorMutation.isPending
+                          }
                         >
                           {deleteFacilitatorMutation.isPending ? (
                             <>

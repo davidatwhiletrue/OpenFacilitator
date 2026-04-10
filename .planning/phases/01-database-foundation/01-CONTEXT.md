@@ -14,21 +14,25 @@ Establish the data layer for the rewards program. Create tables for: addresses (
 ## Implementation Decisions
 
 ### Facilitator ownership (2x multiplier)
+
 - Facilitator ownership already exists in the main database
 - Users have facilitators with unique IDs and URLs
 - Join against existing facilitator data to determine 2x eligibility — no separate flag needed in rewards schema
 
 ### Volume tracking approach
+
 - Store periodic volume snapshots rather than calculating on-demand
 - Snapshots enable fast reads for dashboard display
 - Requires a scheduled job (implemented in Phase 6)
 
 ### Address storage
+
 - Users can track unlimited addresses per chain
 - Support both Solana and EVM addresses
 - Track verification status (verified vs pending)
 
 ### Claude's Discretion
+
 - Snapshot frequency (hourly vs daily — lean toward daily for simplicity)
 - Exact field names and types
 - Index strategy for performance
@@ -52,5 +56,5 @@ None — discussion stayed within phase scope
 
 ---
 
-*Phase: 01-database-foundation*
-*Context gathered: 2026-01-19*
+_Phase: 01-database-foundation_
+_Context gathered: 2026-01-19_

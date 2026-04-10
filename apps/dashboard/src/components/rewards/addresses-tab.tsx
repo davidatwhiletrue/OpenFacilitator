@@ -20,7 +20,11 @@ export function AddressesTab() {
   const [enrollmentModalOpen, setEnrollmentModalOpen] = useState(false);
 
   // Fetch rewards status which includes addresses
-  const { data: rewardsStatus, isLoading, refetch } = useQuery({
+  const {
+    data: rewardsStatus,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ['rewardsStatus'],
     queryFn: () => api.getRewardsStatus(),
   });
@@ -58,10 +62,7 @@ export function AddressesTab() {
         onVerify={() => setEnrollmentModalOpen(true)}
       />
 
-      <EnrollmentModal
-        open={enrollmentModalOpen}
-        onOpenChange={handleModalClose}
-      />
+      <EnrollmentModal open={enrollmentModalOpen} onOpenChange={handleModalClose} />
     </>
   );
 }

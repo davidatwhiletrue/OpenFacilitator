@@ -13,7 +13,9 @@ export const migration: Migration = {
 
   up(db: Database.Database): void {
     // Check if the table exists
-    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='user_wallets'").all() as { name: string }[];
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='user_wallets'")
+      .all() as { name: string }[];
     if (tables.length === 0) {
       console.log('  user_wallets table not found, skipping migration');
       return;
@@ -21,7 +23,9 @@ export const migration: Migration = {
 
     // Check if we already have the correct constraint (user_id, network)
     // SQLite stores table creation SQL in sqlite_master
-    const tableInfo = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='user_wallets'").get() as { sql: string } | undefined;
+    const tableInfo = db
+      .prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='user_wallets'")
+      .get() as { sql: string } | undefined;
     if (tableInfo && tableInfo.sql && tableInfo.sql.includes('UNIQUE(user_id, network)')) {
       console.log('  user_wallets already has UNIQUE(user_id, network), skipping');
       return;

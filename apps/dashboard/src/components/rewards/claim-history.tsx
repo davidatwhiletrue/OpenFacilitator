@@ -51,7 +51,9 @@ function StatusBadge({ status }: { status: string }) {
   };
 
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${styles[status as keyof typeof styles] || styles.pending}`}>
+    <span
+      className={`text-xs px-2 py-0.5 rounded-full capitalize ${styles[status as keyof typeof styles] || styles.pending}`}
+    >
       {status}
     </span>
   );
@@ -75,7 +77,7 @@ export function ClaimHistory({ claims }: ClaimHistoryProps) {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {claims.map(claim => (
+          {claims.map((claim) => (
             <div
               key={claim.id}
               className="flex items-center justify-between p-4 rounded-lg border bg-card"

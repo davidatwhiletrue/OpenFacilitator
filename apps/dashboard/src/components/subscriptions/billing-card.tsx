@@ -11,9 +11,7 @@ interface BillingCardProps {
 
 export function BillingCard({ subscription }: BillingCardProps) {
   const hasSubscription = subscription?.tier !== null && subscription?.tier !== undefined;
-  const nextBillingDate = subscription?.expires
-    ? formatDate(subscription.expires)
-    : null;
+  const nextBillingDate = subscription?.expires ? formatDate(subscription.expires) : null;
 
   const facilitatorCount = subscription?.facilitatorCount || 0;
   const monthlyCost = subscription?.monthlyCost || 0;
@@ -38,7 +36,8 @@ export function BillingCard({ subscription }: BillingCardProps) {
             </p>
             {facilitatorCount > 0 && (
               <p className="text-xs text-muted-foreground">
-                {facilitatorCount} facilitator{facilitatorCount !== 1 ? 's' : ''} × ${costPerFacilitator}
+                {facilitatorCount} facilitator{facilitatorCount !== 1 ? 's' : ''} × $
+                {costPerFacilitator}
               </p>
             )}
           </div>
@@ -52,10 +51,11 @@ export function BillingCard({ subscription }: BillingCardProps) {
           <div>
             <p className="text-sm text-muted-foreground">Next Billing Date</p>
             <p className="text-lg font-semibold">
-              {nextBillingDate
-                ? nextBillingDate
-                : <span className="text-muted-foreground font-normal">—</span>
-              }
+              {nextBillingDate ? (
+                nextBillingDate
+              ) : (
+                <span className="text-muted-foreground font-normal">—</span>
+              )}
             </p>
             {facilitatorCount > 0 && (
               <p className="text-xs text-muted-foreground">Billed monthly per facilitator</p>

@@ -23,9 +23,9 @@ affects: [10-02-claim-execution, 10-03-claim-history]
 tech-stack:
   added: []
   patterns:
-    - "BigInt for token calculations"
-    - "Lazy claim record creation on eligibility check"
-    - "30-day claim window enforcement"
+    - 'BigInt for token calculations'
+    - 'Lazy claim record creation on eligibility check'
+    - '30-day claim window enforcement'
 
 key-files:
   created:
@@ -37,13 +37,13 @@ key-files:
     - apps/dashboard/src/components/rewards/progress-dashboard.tsx
 
 key-decisions:
-  - "D-10-01-001: Claim records created lazily on first eligibility check"
-  - "D-10-01-002: 30-day claim window enforced in eligibility service"
-  - "D-10-01-003: Facilitator multiplier applied to effective volume for proportional share"
+  - 'D-10-01-001: Claim records created lazily on first eligibility check'
+  - 'D-10-01-002: 30-day claim window enforced in eligibility service'
+  - 'D-10-01-003: Facilitator multiplier applied to effective volume for proportional share'
 
 patterns-established:
-  - "Eligibility service pattern: check criteria, calculate reward, create record"
-  - "BigInt arithmetic for all token amount calculations"
+  - 'Eligibility service pattern: check criteria, calculate reward, create record'
+  - 'BigInt arithmetic for all token amount calculations'
 
 # Metrics
 duration: 2m 29s
@@ -87,11 +87,11 @@ Each task was committed atomically:
 
 ## Decisions Made
 
-| ID | Decision | Rationale |
-|----|----------|-----------|
-| D-10-01-001 | Claim records created lazily on first eligibility check | Avoids batch processing at campaign end; records created when user needs them |
-| D-10-01-002 | 30-day claim window enforced in service layer | Consistent enforcement regardless of how eligibility is checked |
-| D-10-01-003 | Facilitator multiplier applied to effective volume | Multiplier affects proportional share calculation, giving owners larger rewards |
+| ID          | Decision                                                | Rationale                                                                       |
+| ----------- | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| D-10-01-001 | Claim records created lazily on first eligibility check | Avoids batch processing at campaign end; records created when user needs them   |
+| D-10-01-002 | 30-day claim window enforced in service layer           | Consistent enforcement regardless of how eligibility is checked                 |
+| D-10-01-003 | Facilitator multiplier applied to effective volume      | Multiplier affects proportional share calculation, giving owners larger rewards |
 
 ## Deviations from Plan
 
@@ -113,5 +113,6 @@ None - no external service configuration required.
 - Ready for SPL token transfer implementation
 
 ---
-*Phase: 10-claims-engine*
-*Completed: 2026-01-20*
+
+_Phase: 10-claims-engine_
+_Completed: 2026-01-20_

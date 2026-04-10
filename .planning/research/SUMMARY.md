@@ -20,12 +20,14 @@ Key risks are Sybil attacks (mitigate by collecting data for v2, not blocking in
 The existing OpenFacilitator stack handles 90% of requirements. One new library is needed for secure signature verification. See [STACK.md](./STACK.md) for detailed analysis.
 
 **Core technologies:**
+
 - **@noble/ed25519** (add): Wallet signature verification — SUF-CMA security, 3-5x faster than tweetnacl, audited
 - **@solana/web3.js 1.98.4** (keep): Solana interactions — production stable, do NOT upgrade to 2.x yet
 - **@solana/spl-token 0.4.14** (keep): Token transfers — use `createTransferCheckedInstruction` for claims
 - **better-sqlite3 11.6.0** (keep): Volume aggregation — native SQL with prepared statements is sufficient
 
 **Do NOT add:**
+
 - tweetnacl (signature malleability vulnerability)
 - Drizzle ORM (overkill for aggregation queries)
 - External rewards platforms (unnecessary complexity for <10K users)
@@ -35,6 +37,7 @@ The existing OpenFacilitator stack handles 90% of requirements. One new library 
 See [FEATURES.md](./FEATURES.md) for full analysis with sources.
 
 **Must have (table stakes):**
+
 - Progress dashboard with real-time volume tracking
 - Wallet ownership verification via signature
 - Claim flow with on-chain SPL token transfer
@@ -43,6 +46,7 @@ See [FEATURES.md](./FEATURES.md) for full analysis with sources.
 - 2x multiplier for facilitator owners (automatic)
 
 **Should have (differentiators):**
+
 - Multiple address support per user
 - Proportional pool distribution (not fixed amounts)
 - Soft anti-gaming metrics (track, don't block)
@@ -50,6 +54,7 @@ See [FEATURES.md](./FEATURES.md) for full analysis with sources.
 - No expiration on unclaimed rewards
 
 **Defer (v2+):**
+
 - Leaderboards (explicit out-of-scope)
 - Email notifications
 - Complex tier systems
@@ -61,6 +66,7 @@ See [FEATURES.md](./FEATURES.md) for full analysis with sources.
 The architecture follows an event-sourced points model where transactions drive accrual, combined with claim-based distribution. Components are decoupled: settling a payment does not depend on rewards processing. See [ARCHITECTURE.md](./ARCHITECTURE.md) for data models and flow diagrams.
 
 **Major components:**
+
 1. **Address Registry** — Links verified wallet addresses to user accounts
 2. **Volume Aggregator** — Credits points from qualifying transactions
 3. **Campaign Manager** — Defines reward rules, multipliers, time bounds
@@ -69,6 +75,7 @@ The architecture follows an event-sourced points model where transactions drive 
 6. **Rewards Wallet** — Holds tokens for distribution (multisig required)
 
 **Key patterns:**
+
 - Idempotent point crediting (transaction_id as unique key)
 - Optimistic claim with rollback on transfer failure
 - Event-driven accrual (decouple settlement from rewards)
@@ -92,6 +99,7 @@ Based on research, suggested phase structure:
 **Rationale:** Everything depends on knowing which addresses belong to which users. Cannot aggregate volume or process claims without this foundation.
 
 **Delivers:**
+
 - Users can link Solana wallets to their accounts
 - Users can see their transaction volume and threshold progress
 - Dashboard displays campaign rules and estimated rewards
@@ -107,6 +115,7 @@ Based on research, suggested phase structure:
 **Rationale:** Once users can see their progress, they need to be able to claim earned rewards. This is the core value delivery.
 
 **Delivers:**
+
 - Users can claim $OPEN tokens when eligible
 - Transaction confirmation with explorer link
 - Claim history display
@@ -124,6 +133,7 @@ Based on research, suggested phase structure:
 **Rationale:** Core earn-and-claim works. Now add flexibility for marketing campaigns with multipliers and time-bound promotions.
 
 **Delivers:**
+
 - Admin UI to create/edit campaigns
 - Multiplier campaigns (3x points during promo)
 - Threshold campaigns (bonus at volume milestones)
@@ -137,6 +147,7 @@ Based on research, suggested phase structure:
 **Rationale:** With real campaign data, analyze patterns and build enforcement rules for v2.
 
 **Delivers:**
+
 - Admin view of suspicious patterns
 - Sybil cluster detection
 - Volume diversity metrics
@@ -155,21 +166,23 @@ Based on research, suggested phase structure:
 ### Research Flags
 
 Phases likely needing deeper research during planning:
+
 - **Phase 2 (Claims):** SPL token transfer edge cases, ATA creation costs, error handling
 
 Phases with standard patterns (skip research-phase):
+
 - **Phase 1 (Foundation):** Well-documented ed25519 verification, standard SQLite patterns
 - **Phase 3 (Campaigns):** Standard CRUD, existing admin patterns in codebase
 - **Phase 4 (Analytics):** Query patterns, no new technology
 
 ## Confidence Assessment
 
-| Area | Confidence | Notes |
-|------|------------|-------|
-| Stack | HIGH | Existing libraries proven, @noble/ed25519 well-audited |
-| Features | MEDIUM | Based on competitor analysis, some assumptions about user expectations |
-| Architecture | HIGH | Matches existing codebase patterns, well-documented loyalty patterns |
-| Pitfalls | HIGH | Extensive 2024-2025 data from token launches and security incidents |
+| Area         | Confidence | Notes                                                                  |
+| ------------ | ---------- | ---------------------------------------------------------------------- |
+| Stack        | HIGH       | Existing libraries proven, @noble/ed25519 well-audited                 |
+| Features     | MEDIUM     | Based on competitor analysis, some assumptions about user expectations |
+| Architecture | HIGH       | Matches existing codebase patterns, well-documented loyalty patterns   |
+| Pitfalls     | HIGH       | Extensive 2024-2025 data from token launches and security incidents    |
 
 **Overall confidence:** HIGH
 
@@ -183,20 +196,24 @@ Phases with standard patterns (skip research-phase):
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - @noble/ed25519 npm and GitHub (security properties, benchmarks)
 - @solana/web3.js and @solana/spl-token official documentation
 - Solana Cookbook (sign message, token transfers)
 - SEC crypto guidance and enforcement data
 
 ### Secondary (MEDIUM confidence)
+
 - MetaMask Rewards, Trust Wallet Premium (competitor feature analysis)
 - Drift Protocol FUEL (proportional distribution model)
 - The Block, DeepStrike (2025 crypto security incidents)
 - TokenTax, CoinLedger (tax reporting requirements)
 
 ### Tertiary (LOW confidence)
+
 - @web3auth/sign-in-with-solana (low npm adoption, consider direct verification instead)
 
 ---
-*Research completed: 2026-01-19*
-*Ready for roadmap: yes*
+
+_Research completed: 2026-01-19_
+_Ready for roadmap: yes_

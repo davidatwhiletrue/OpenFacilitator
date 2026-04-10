@@ -128,9 +128,9 @@ export interface SettleRequest {
  */
 export interface SettleResponse {
   success: boolean;
-  transaction: string;  // Transaction hash, empty string "" when failed
-  payer: string;        // Payer address
-  network: string;      // Network identifier
+  transaction: string; // Transaction hash, empty string "" when failed
+  payer: string; // Payer address
+  network: string; // Network identifier
   errorReason?: string; // Error reason when success is false
 }
 

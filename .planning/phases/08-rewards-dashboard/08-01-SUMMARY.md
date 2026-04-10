@@ -37,13 +37,13 @@ key-files:
     - apps/dashboard/src/app/rewards/page.tsx
 
 key-decisions:
-  - "D-08-01-001: Progress bar turns green when threshold met (celebrates achievement)"
+  - 'D-08-01-001: Progress bar turns green when threshold met (celebrates achievement)'
   - "D-08-01-002: Facilitator addresses show 'F' badge with emerald color"
   - "D-08-01-003: Campaign ended state shows 'Rewards being calculated...' message"
 
 patterns-established:
-  - "Threshold celebration: Green color on progress bar when goal met"
-  - "Motivational copy: Encouraging language for users below threshold"
+  - 'Threshold celebration: Green color on progress bar when goal met'
+  - 'Motivational copy: Encouraging language for users below threshold'
 
 # Metrics
 duration: 4min
@@ -63,6 +63,7 @@ completed: 2026-01-20
 - **Files modified:** 8
 
 ## Accomplishments
+
 - Per-address volume breakdown API showing individual address contributions
 - Hero progress bar that turns green when threshold is met
 - Motivational messaging encouraging users below threshold
@@ -79,6 +80,7 @@ Each task was committed atomically:
 3. **Task 3: Integrate dashboard into rewards page** - `cb73b1c` (feat)
 
 ## Files Created/Modified
+
 - `packages/server/src/db/volume-aggregation.ts` - Added getVolumeBreakdownByUser() function
 - `packages/server/src/routes/rewards.ts` - Added GET /volume/breakdown endpoint
 - `apps/dashboard/src/lib/api.ts` - Added VolumeBreakdown type and getVolumeBreakdown() method
@@ -89,6 +91,7 @@ Each task was committed atomically:
 - `apps/dashboard/src/app/rewards/page.tsx` - Integrated ProgressDashboard replacing CampaignRules
 
 ## Decisions Made
+
 - Progress bar uses green color when threshold is met to celebrate achievement
 - Facilitator ownership addresses display "F" badge with emerald color (distinct from S/E)
 - Campaign ended state shows "Rewards being calculated..." instead of progress elements
@@ -107,10 +110,12 @@ None
 None - no external service configuration required.
 
 ## Next Phase Readiness
+
 - Progress dashboard complete, users can track their reward progress
 - Ready for Phase 9: Claim initiation UI
 - Volume breakdown data available for claim review screens
 
 ---
-*Phase: 08-rewards-dashboard*
-*Completed: 2026-01-20*
+
+_Phase: 08-rewards-dashboard_
+_Completed: 2026-01-20_

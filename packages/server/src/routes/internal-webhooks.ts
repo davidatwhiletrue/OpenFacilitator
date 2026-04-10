@@ -32,7 +32,10 @@ const router: RouterType = Router();
  * Create a facilitator from a pending request
  * Can look up by pendingId (from metadata) or by userId
  */
-async function createFacilitatorFromPending(options: { pendingId?: string; userId?: string }): Promise<{
+async function createFacilitatorFromPending(options: {
+  pendingId?: string;
+  userId?: string;
+}): Promise<{
   created: boolean;
   facilitator?: {
     id: string;
@@ -66,17 +69,27 @@ async function createFacilitatorFromPending(options: { pendingId?: string; userI
     });
 
     if (!facilitator) {
-      return { created: false, error: 'Failed to create facilitator (subdomain may already exist)' };
+      return {
+        created: false,
+        error: 'Failed to create facilitator (subdomain may already exist)',
+      };
     }
 
     // Register custom domain with Railway (not subdomain - we only support custom domains)
     if (pending.custom_domain && isRailwayConfigured()) {
-      console.log(`[Subscription Webhook] Registering custom domain with Railway: ${pending.custom_domain}`);
+      console.log(
+        `[Subscription Webhook] Registering custom domain with Railway: ${pending.custom_domain}`
+      );
       const railwayResult = await addCustomDomain(pending.custom_domain);
       if (railwayResult.success) {
-        console.log(`[Subscription Webhook] Successfully registered ${pending.custom_domain} with Railway`);
+        console.log(
+          `[Subscription Webhook] Successfully registered ${pending.custom_domain} with Railway`
+        );
       } else {
-        console.error(`[Subscription Webhook] Failed to register ${pending.custom_domain}:`, railwayResult.error);
+        console.error(
+          `[Subscription Webhook] Failed to register ${pending.custom_domain}:`,
+          railwayResult.error
+        );
       }
     }
 
@@ -86,7 +99,9 @@ async function createFacilitatorFromPending(options: { pendingId?: string; userI
     // Ensure facilitator owner has enrollment marker for volume tracking
     ensureFacilitatorMarker(pending.user_id);
 
-    console.log(`[Subscription Webhook] Created facilitator ${facilitator.id} for user ${pending.user_id}`);
+    console.log(
+      `[Subscription Webhook] Created facilitator ${facilitator.id} for user ${pending.user_id}`
+    );
 
     return {
       created: true,
@@ -106,20 +121,10 @@ async function createFacilitatorFromPending(options: { pendingId?: string; userI
 /**
  * Verify webhook signature
  */
-function verifyWebhookSignature(
-  payload: string,
-  signature: string,
-  secret: string
-): boolean {
-  const expectedSignature = crypto
-    .createHmac('sha256', secret)
-    .update(payload)
-    .digest('hex');
+function verifyWebhookSignature(payload: string, signature: string, secret: string): boolean {
+  const expectedSignature = crypto.createHmac('sha256', secret).update(payload).digest('hex');
 
-  return crypto.timingSafeEqual(
-    Buffer.from(signature),
-    Buffer.from(expectedSignature)
-  );
+  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSignature));
 }
 
 /**
@@ -175,7 +180,9 @@ router.post('/subscription', async (req: Request, res: Response) => {
   const { payerAddress, transactionHash, amount } = payment;
   const pendingId = metadata?.pendingId;
 
-  console.log(`[Subscription Webhook] Processing payment from ${payerAddress}${pendingId ? ` (pendingId: ${pendingId})` : ''}`);
+  console.log(
+    `[Subscription Webhook] Processing payment from ${payerAddress}${pendingId ? ` (pendingId: ${pendingId})` : ''}`
+  );
 
   // Look up user - first try by pendingId, then by billing wallet
   let userId: string | null = null;
@@ -197,7 +204,9 @@ router.post('/subscription', async (req: Request, res: Response) => {
     } else {
       // Try case-insensitive search for EVM addresses
       const db = getDatabase();
-      const stmt = db.prepare('SELECT user_id FROM user_wallets WHERE LOWER(wallet_address) = LOWER(?)');
+      const stmt = db.prepare(
+        'SELECT user_id FROM user_wallets WHERE LOWER(wallet_address) = LOWER(?)'
+      );
       const wallet = stmt.get(payerAddress) as { user_id: string } | undefined;
       if (wallet) {
         userId = wallet.user_id;
@@ -206,7 +215,9 @@ router.post('/subscription', async (req: Request, res: Response) => {
   }
 
   if (!userId) {
-    console.warn(`[Subscription Webhook] No user found for wallet ${payerAddress} or pendingId ${pendingId}`);
+    console.warn(
+      `[Subscription Webhook] No user found for wallet ${payerAddress} or pendingId ${pendingId}`
+    );
     res.status(200).json({
       success: false,
       error: 'User not found',
@@ -224,13 +235,20 @@ router.post('/subscription', async (req: Request, res: Response) => {
 
     if (existingSubscription) {
       // Extend existing subscription
-      const extended = extendSubscription(existingSubscription.id, daysToAdd, tier, transactionHash);
+      const extended = extendSubscription(
+        existingSubscription.id,
+        daysToAdd,
+        tier,
+        transactionHash
+      );
       if (!extended) {
         res.status(500).json({ success: false, error: 'Failed to extend subscription' });
         return;
       }
 
-      console.log(`[Subscription Webhook] Extended subscription for user ${userId}, expires ${extended.expires_at}`);
+      console.log(
+        `[Subscription Webhook] Extended subscription for user ${userId}, expires ${extended.expires_at}`
+      );
 
       // Also create pending facilitator if one exists
       const facilitatorResult = await createFacilitatorFromPending({ pendingId, userId });
@@ -259,7 +277,9 @@ router.post('/subscription', async (req: Request, res: Response) => {
       parseInt(amount, 10) || undefined
     );
 
-    console.log(`[Subscription Webhook] Created subscription for user ${userId}, expires ${subscription.expires_at}`);
+    console.log(
+      `[Subscription Webhook] Created subscription for user ${userId}, expires ${subscription.expires_at}`
+    );
 
     // Also create pending facilitator if one exists
     const facilitatorResult = await createFacilitatorFromPending({ pendingId, userId });

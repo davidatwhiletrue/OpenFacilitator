@@ -22,8 +22,8 @@ export function getDefaultChainPreference(
   }
 
   // Priority 2: Highest balance wallet
-  const baseWallet = wallets.find(w => w.network === 'base');
-  const solanaWallet = wallets.find(w => w.network === 'solana');
+  const baseWallet = wallets.find((w) => w.network === 'base');
+  const solanaWallet = wallets.find((w) => w.network === 'solana');
 
   const baseBalance = baseWallet ? parseFloat(baseWallet.balance) : 0;
   const solanaBalance = solanaWallet ? parseFloat(solanaWallet.balance) : 0;

@@ -35,43 +35,43 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
   // Run migrations for existing databases
   try {
     // Add encrypted_solana_private_key column if it doesn't exist
-    const columns = db.prepare("PRAGMA table_info(facilitators)").all() as { name: string }[];
-    const hasSolanaColumn = columns.some(col => col.name === 'encrypted_solana_private_key');
+    const columns = db.prepare('PRAGMA table_info(facilitators)').all() as { name: string }[];
+    const hasSolanaColumn = columns.some((col) => col.name === 'encrypted_solana_private_key');
     if (!hasSolanaColumn) {
       db.exec('ALTER TABLE facilitators ADD COLUMN encrypted_solana_private_key TEXT');
       console.log('✅ Added encrypted_solana_private_key column to facilitators table');
     }
 
     // Add encrypted_stacks_private_key column if it doesn't exist
-    const hasStacksColumn = columns.some(col => col.name === 'encrypted_stacks_private_key');
+    const hasStacksColumn = columns.some((col) => col.name === 'encrypted_stacks_private_key');
     if (!hasStacksColumn) {
       db.exec('ALTER TABLE facilitators ADD COLUMN encrypted_stacks_private_key TEXT');
       console.log('✅ Added encrypted_stacks_private_key column to facilitators table');
     }
 
     // Add additional_domains column if it doesn't exist
-    const hasAdditionalDomainsColumn = columns.some(col => col.name === 'additional_domains');
+    const hasAdditionalDomainsColumn = columns.some((col) => col.name === 'additional_domains');
     if (!hasAdditionalDomainsColumn) {
       db.exec("ALTER TABLE facilitators ADD COLUMN additional_domains TEXT DEFAULT '[]'");
       console.log('✅ Added additional_domains column to facilitators table');
     }
-    
+
     // Add favicon column if it doesn't exist (stores base64-encoded image data)
-    const hasFaviconColumn = columns.some(col => col.name === 'favicon');
+    const hasFaviconColumn = columns.some((col) => col.name === 'favicon');
     if (!hasFaviconColumn) {
-      db.exec("ALTER TABLE facilitators ADD COLUMN favicon TEXT");
+      db.exec('ALTER TABLE facilitators ADD COLUMN favicon TEXT');
       console.log('✅ Added favicon column to facilitators table');
     }
 
     // Add webhook columns if they don't exist
-    const hasWebhookUrl = columns.some(col => col.name === 'webhook_url');
+    const hasWebhookUrl = columns.some((col) => col.name === 'webhook_url');
     if (!hasWebhookUrl) {
-      db.exec("ALTER TABLE facilitators ADD COLUMN webhook_url TEXT");
+      db.exec('ALTER TABLE facilitators ADD COLUMN webhook_url TEXT');
       console.log('✅ Added webhook_url column to facilitators table');
     }
-    const hasWebhookSecret = columns.some(col => col.name === 'webhook_secret');
+    const hasWebhookSecret = columns.some((col) => col.name === 'webhook_secret');
     if (!hasWebhookSecret) {
-      db.exec("ALTER TABLE facilitators ADD COLUMN webhook_secret TEXT");
+      db.exec('ALTER TABLE facilitators ADD COLUMN webhook_secret TEXT');
       console.log('✅ Added webhook_secret column to facilitators table');
     }
   } catch (e) {
@@ -80,8 +80,10 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
 
   // Migration: Add pay_to_address column to payment_links table
   try {
-    const paymentLinksColumns = db.prepare("PRAGMA table_info(payment_links)").all() as { name: string }[];
-    const hasPayToAddress = paymentLinksColumns.some(col => col.name === 'pay_to_address');
+    const paymentLinksColumns = db.prepare('PRAGMA table_info(payment_links)').all() as {
+      name: string;
+    }[];
+    const hasPayToAddress = paymentLinksColumns.some((col) => col.name === 'pay_to_address');
     if (paymentLinksColumns.length > 0 && !hasPayToAddress) {
       // For existing links without pay_to_address, we need to set a default
       // We'll set it to empty string and require it to be updated
@@ -90,40 +92,42 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
     }
 
     // Add webhook_id column if it doesn't exist
-    const hasWebhookId = paymentLinksColumns.some(col => col.name === 'webhook_id');
+    const hasWebhookId = paymentLinksColumns.some((col) => col.name === 'webhook_id');
     if (paymentLinksColumns.length > 0 && !hasWebhookId) {
-      db.exec("ALTER TABLE payment_links ADD COLUMN webhook_id TEXT REFERENCES webhooks(id) ON DELETE SET NULL");
+      db.exec(
+        'ALTER TABLE payment_links ADD COLUMN webhook_id TEXT REFERENCES webhooks(id) ON DELETE SET NULL'
+      );
       console.log('✅ Added webhook_id column to payment_links table');
     }
 
     // Add unified link columns (link_type, slug, method, headers_forward)
-    const hasLinkType = paymentLinksColumns.some(col => col.name === 'link_type');
+    const hasLinkType = paymentLinksColumns.some((col) => col.name === 'link_type');
     if (paymentLinksColumns.length > 0 && !hasLinkType) {
       db.exec("ALTER TABLE payment_links ADD COLUMN link_type TEXT NOT NULL DEFAULT 'payment'");
-      db.exec("ALTER TABLE payment_links ADD COLUMN slug TEXT");
+      db.exec('ALTER TABLE payment_links ADD COLUMN slug TEXT');
       db.exec("ALTER TABLE payment_links ADD COLUMN method TEXT NOT NULL DEFAULT 'GET'");
       db.exec("ALTER TABLE payment_links ADD COLUMN headers_forward TEXT NOT NULL DEFAULT '[]'");
       // Generate slugs for existing links using their ID
-      db.exec("UPDATE payment_links SET slug = id WHERE slug IS NULL");
+      db.exec('UPDATE payment_links SET slug = id WHERE slug IS NULL');
       console.log('✅ Added unified link columns (link_type, slug, method, headers_forward)');
     }
 
     // Add access_ttl column (seconds of access after payment, 0 = pay per visit)
-    const hasAccessTtl = paymentLinksColumns.some(col => col.name === 'access_ttl');
+    const hasAccessTtl = paymentLinksColumns.some((col) => col.name === 'access_ttl');
     if (paymentLinksColumns.length > 0 && !hasAccessTtl) {
-      db.exec("ALTER TABLE payment_links ADD COLUMN access_ttl INTEGER NOT NULL DEFAULT 0");
+      db.exec('ALTER TABLE payment_links ADD COLUMN access_ttl INTEGER NOT NULL DEFAULT 0');
       console.log('✅ Added access_ttl column to payment_links table');
     }
 
     // Add image_url column (for storefront display)
-    const hasImageUrl = paymentLinksColumns.some(col => col.name === 'image_url');
+    const hasImageUrl = paymentLinksColumns.some((col) => col.name === 'image_url');
     if (paymentLinksColumns.length > 0 && !hasImageUrl) {
-      db.exec("ALTER TABLE payment_links ADD COLUMN image_url TEXT");
+      db.exec('ALTER TABLE payment_links ADD COLUMN image_url TEXT');
       console.log('✅ Added image_url column to payment_links table');
     }
 
     // Add required_fields column (JSON array of field definitions for variants, shipping, etc.)
-    const hasRequiredFields = paymentLinksColumns.some(col => col.name === 'required_fields');
+    const hasRequiredFields = paymentLinksColumns.some((col) => col.name === 'required_fields');
     if (paymentLinksColumns.length > 0 && !hasRequiredFields) {
       db.exec("ALTER TABLE payment_links ADD COLUMN required_fields TEXT NOT NULL DEFAULT '[]'");
       console.log('✅ Added required_fields column to payment_links table');
@@ -134,8 +138,8 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
 
   // Migration: Add required_fields to products table (if it exists and was already renamed)
   try {
-    const productsColumns = db.prepare("PRAGMA table_info(products)").all() as { name: string }[];
-    const hasRequiredFields = productsColumns.some(col => col.name === 'required_fields');
+    const productsColumns = db.prepare('PRAGMA table_info(products)').all() as { name: string }[];
+    const hasRequiredFields = productsColumns.some((col) => col.name === 'required_fields');
     if (productsColumns.length > 0 && !hasRequiredFields) {
       db.exec("ALTER TABLE products ADD COLUMN required_fields TEXT NOT NULL DEFAULT '[]'");
       console.log('✅ Added required_fields column to products table');
@@ -146,8 +150,10 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
 
   // Migration: Add metadata column to product_payments table
   try {
-    const paymentsColumns = db.prepare("PRAGMA table_info(product_payments)").all() as { name: string }[];
-    const hasMetadata = paymentsColumns.some(col => col.name === 'metadata');
+    const paymentsColumns = db.prepare('PRAGMA table_info(product_payments)').all() as {
+      name: string;
+    }[];
+    const hasMetadata = paymentsColumns.some((col) => col.name === 'metadata');
     if (paymentsColumns.length > 0 && !hasMetadata) {
       db.exec("ALTER TABLE product_payments ADD COLUMN metadata TEXT NOT NULL DEFAULT '{}'");
       console.log('✅ Added metadata column to product_payments table');
@@ -158,10 +164,10 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
 
   // Migration: Add group_name column to products table (for variant grouping)
   try {
-    const productsColumns = db.prepare("PRAGMA table_info(products)").all() as { name: string }[];
-    const hasGroupName = productsColumns.some(col => col.name === 'group_name');
+    const productsColumns = db.prepare('PRAGMA table_info(products)').all() as { name: string }[];
+    const hasGroupName = productsColumns.some((col) => col.name === 'group_name');
     if (productsColumns.length > 0 && !hasGroupName) {
-      db.exec("ALTER TABLE products ADD COLUMN group_name TEXT");
+      db.exec('ALTER TABLE products ADD COLUMN group_name TEXT');
       console.log('✅ Added group_name column to products table');
     }
   } catch (e) {
@@ -170,9 +176,11 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
 
   // Migration: Rename payment_links → products and payment_link_payments → product_payments
   try {
-    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[];
-    const hasPaymentLinks = tables.some(t => t.name === 'payment_links');
-    const hasProducts = tables.some(t => t.name === 'products');
+    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as {
+      name: string;
+    }[];
+    const hasPaymentLinks = tables.some((t) => t.name === 'payment_links');
+    const hasProducts = tables.some((t) => t.name === 'products');
 
     if (hasPaymentLinks && !hasProducts) {
       console.log('🔄 Migrating payment_links → products...');
@@ -180,8 +188,8 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
       console.log('✅ Renamed payment_links to products');
     }
 
-    const hasPaymentLinkPayments = tables.some(t => t.name === 'payment_link_payments');
-    const hasProductPayments = tables.some(t => t.name === 'product_payments');
+    const hasPaymentLinkPayments = tables.some((t) => t.name === 'payment_link_payments');
+    const hasProductPayments = tables.some((t) => t.name === 'product_payments');
 
     if (hasPaymentLinkPayments && !hasProductPayments) {
       console.log('🔄 Migrating payment_link_payments → product_payments...');
@@ -212,7 +220,9 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
 
   // Migration: Remove CHECK constraint from subscriptions table (only 'starter' tier now)
   try {
-    const tableInfo = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='subscriptions'").get() as { sql: string } | undefined;
+    const tableInfo = db
+      .prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='subscriptions'")
+      .get() as { sql: string } | undefined;
     if (tableInfo && tableInfo.sql && tableInfo.sql.includes('CHECK')) {
       console.log('🔄 Migrating subscriptions table (removing CHECK constraint)...');
 
@@ -245,7 +255,9 @@ export async function initializeDatabase(dbPath?: string): Promise<Database.Data
 
   // Migration: Add 'facilitator' to chain_type CHECK constraint in reward_addresses table
   try {
-    const tableInfo = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='reward_addresses'").get() as { sql: string } | undefined;
+    const tableInfo = db
+      .prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='reward_addresses'")
+      .get() as { sql: string } | undefined;
     if (tableInfo && tableInfo.sql && !tableInfo.sql.includes("'facilitator'")) {
       console.log('🔄 Migrating reward_addresses table (adding facilitator chain_type)...');
 

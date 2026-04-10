@@ -7,10 +7,7 @@
 
 import { getCampaignById } from '../db/campaigns.js';
 import { getUserTotalVolume } from '../db/volume-aggregation.js';
-import {
-  getRewardClaimByUserAndCampaign,
-  createRewardClaim,
-} from '../db/reward-claims.js';
+import { getRewardClaimByUserAndCampaign, createRewardClaim } from '../db/reward-claims.js';
 import { isFacilitatorOwner } from '../db/facilitators.js';
 import { getTotalQualifyingVolume } from '../db/reward-claims.js';
 import type { RewardClaimRecord, CampaignRecord } from '../db/types.js';
@@ -51,10 +48,7 @@ export interface RewardCalculation {
  * @param campaignId - The campaign ID
  * @returns Eligibility result with reason if not eligible
  */
-export function checkClaimEligibility(
-  userId: string,
-  campaignId: string
-): EligibilityResult {
+export function checkClaimEligibility(userId: string, campaignId: string): EligibilityResult {
   // Get campaign
   const campaign = getCampaignById(campaignId);
   if (!campaign) {
@@ -147,13 +141,7 @@ export function calculateReward(params: {
   isFacilitatorOwner: boolean;
   multiplier: number;
 }): RewardCalculation {
-  const {
-    userVolume,
-    totalPoolVolume,
-    poolAmount,
-    isFacilitatorOwner,
-    multiplier,
-  } = params;
+  const { userVolume, totalPoolVolume, poolAmount, isFacilitatorOwner, multiplier } = params;
 
   // Convert to BigInt
   const userVolumeBigInt = BigInt(userVolume);

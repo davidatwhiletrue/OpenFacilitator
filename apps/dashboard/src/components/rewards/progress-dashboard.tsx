@@ -201,9 +201,7 @@ export function ProgressDashboard({
                 <AlertCircle className="h-4 w-4" />
                 <span className="font-medium">Not Eligible</span>
               </div>
-              <p className="text-sm text-muted-foreground">
-                {eligibilityReason}
-              </p>
+              <p className="text-sm text-muted-foreground">{eligibilityReason}</p>
             </div>
           )}
 
@@ -244,7 +242,8 @@ export function ProgressDashboard({
               </p>
             ) : (
               <p className="font-medium text-amber-700 dark:text-amber-400">
-                Keep going! {formatUSDC((remainingToThreshold * 1_000_000).toString())} more to qualify for rewards.
+                Keep going! {formatUSDC((remainingToThreshold * 1_000_000).toString())} more to
+                qualify for rewards.
               </p>
             )}
           </div>

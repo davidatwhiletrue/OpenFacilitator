@@ -124,4 +124,3 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
     });
   }
 }
-

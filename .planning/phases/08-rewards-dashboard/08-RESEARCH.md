@@ -24,20 +24,23 @@ The existing `CampaignRules` component already implements most of the dashboard 
 The established libraries/tools for this domain:
 
 ### Core (Already in Use)
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| @tanstack/react-query | ^5.62.7 | Data fetching | Dashboard state management |
-| date-fns | ^4.1.0 | Date calculations | `differenceInDays` for countdown |
-| lucide-react | ^0.468.0 | Icons | Consistent icon set |
-| tailwind-merge | ^2.5.5 | Class merging | cn() utility |
-| class-variance-authority | (existing) | Variant styles | Badge/component variants |
+
+| Library                  | Version    | Purpose           | Why Standard                     |
+| ------------------------ | ---------- | ----------------- | -------------------------------- |
+| @tanstack/react-query    | ^5.62.7    | Data fetching     | Dashboard state management       |
+| date-fns                 | ^4.1.0     | Date calculations | `differenceInDays` for countdown |
+| lucide-react             | ^0.468.0   | Icons             | Consistent icon set              |
+| tailwind-merge           | ^2.5.5     | Class merging     | cn() utility                     |
+| class-variance-authority | (existing) | Variant styles    | Badge/component variants         |
 
 ### Supporting
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| clsx | (existing) | Conditional classes | Progress bar color switching |
+
+| Library | Version    | Purpose             | When to Use                  |
+| ------- | ---------- | ------------------- | ---------------------------- |
+| clsx    | (existing) | Conditional classes | Progress bar color switching |
 
 ### No New Dependencies Required
+
 All functionality can be built with existing stack. Progress bar is pure CSS/Tailwind.
 
 ## Architecture Patterns
@@ -45,6 +48,7 @@ All functionality can be built with existing stack. Progress bar is pure CSS/Tai
 ### Recommended Project Structure
 
 **Dashboard (apps/dashboard/src):**
+
 ```
 components/
   rewards/
@@ -64,6 +68,7 @@ app/
 ```
 
 **Server (packages/server/src):**
+
 ```
 routes/
   rewards.ts                   # (exists) - add address volume breakdown endpoint
@@ -76,6 +81,7 @@ db/
 **What:** Horizontal progress bar that changes color when threshold is met
 **When to use:** Hero element showing volume vs threshold
 **Example:**
+
 ```tsx
 // Based on CONTEXT.md: "Default brand color until threshold met, then turns green"
 interface ProgressBarProps {
@@ -89,11 +95,11 @@ export function ProgressBar({ current, threshold, className }: ProgressBarProps)
   const isComplete = current >= threshold;
 
   return (
-    <div className={cn("w-full h-4 bg-muted rounded-full overflow-hidden", className)}>
+    <div className={cn('w-full h-4 bg-muted rounded-full overflow-hidden', className)}>
       <div
         className={cn(
-          "h-full transition-all duration-500",
-          isComplete ? "bg-green-500" : "bg-primary"
+          'h-full transition-all duration-500',
+          isComplete ? 'bg-green-500' : 'bg-primary'
         )}
         style={{ width: `${percentage}%` }}
       />
@@ -107,6 +113,7 @@ export function ProgressBar({ current, threshold, className }: ProgressBarProps)
 **What:** Different UI states based on campaign status
 **When to use:** Handling no campaign, active campaign, ended campaign scenarios
 **Example:**
+
 ```tsx
 // Based on CONTEXT.md decisions
 // - No active campaign: show historical stats only, hide timing section
@@ -139,6 +146,7 @@ function CampaignStateDisplay({ campaign, hasEnded }: Props) {
 **What:** Encouraging text when user is below threshold
 **When to use:** Per CONTEXT.md: "Encouraging/motivational tone when below threshold"
 **Example:**
+
 ```tsx
 // Based on CONTEXT.md: "Keep going! $37,550 more to qualify for rewards"
 function ThresholdMessage({ current, threshold, metThreshold }: Props) {
@@ -169,6 +177,7 @@ function ThresholdMessage({ current, threshold, metThreshold }: Props) {
 **What:** Convert atomic units to display format with currency symbol
 **When to use:** All monetary displays
 **Example:**
+
 ```tsx
 // Already exists in campaign-card.tsx and campaign-rules.tsx
 function formatUSDC(amount: string): string {
@@ -196,6 +205,7 @@ function formatProgressDisplay(current: string, threshold: string): string {
 **What:** Show projected reward with disclaimer
 **When to use:** Reward estimate section
 **Example:**
+
 ```tsx
 // CONTEXT.md: "Est. Reward: ~1,234 $OPEN" with note "*based on current volume"
 // CONTEXT.md: "If you qualify: ~1,234 $OPEN" when below threshold
@@ -207,7 +217,12 @@ interface RewardEstimateProps {
   multiplier: number;
 }
 
-function RewardEstimate({ estimatedReward, metThreshold, hasMultiplier, multiplier }: RewardEstimateProps) {
+function RewardEstimate({
+  estimatedReward,
+  metThreshold,
+  hasMultiplier,
+  multiplier,
+}: RewardEstimateProps) {
   const formattedReward = estimatedReward.toLocaleString('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
@@ -219,9 +234,7 @@ function RewardEstimate({ estimatedReward, metThreshold, hasMultiplier, multipli
         <span className="text-lg font-semibold">
           {metThreshold ? 'Est. Reward:' : 'If you qualify:'}
         </span>
-        <span className="text-2xl font-bold text-primary">
-          ~{formattedReward} $OPEN
-        </span>
+        <span className="text-2xl font-bold text-primary">~{formattedReward} $OPEN</span>
         {hasMultiplier && (
           <Badge variant="outline" className="text-primary border-primary">
             {multiplier}x
@@ -235,6 +248,7 @@ function RewardEstimate({ estimatedReward, metThreshold, hasMultiplier, multipli
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Don't recalculate volume client-side** - Use `getUserTotalVolume` API, includes snapshot + live delta
 - **Don't hard-code multiplier values** - Read from campaign and auth context
 - **Don't show progress bar for ended campaigns** - Show "Rewards being calculated..." instead
@@ -244,50 +258,56 @@ function RewardEstimate({ estimatedReward, metThreshold, hasMultiplier, multipli
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Volume calculation | Custom SQL queries | `api.getRewardsVolume(campaignId)` | Handles snapshot + live delta pattern |
-| Multiplier detection | Check facilitator ownership manually | `useAuth().isFacilitatorOwner` | Already computed server-side |
-| Days remaining | Manual date math | `differenceInDays(endsAt, now)` from date-fns | Already in use |
-| Amount formatting | Custom formatters | Existing `formatUSDC()` in campaign components | Consistent with rest of app |
-| Progress bar | Library component | Pure CSS/Tailwind div | Simple, no dependency needed |
-| Badge styling | Custom styles | Existing `Badge` component | Consistent variants |
+| Problem              | Don't Build                          | Use Instead                                    | Why                                   |
+| -------------------- | ------------------------------------ | ---------------------------------------------- | ------------------------------------- |
+| Volume calculation   | Custom SQL queries                   | `api.getRewardsVolume(campaignId)`             | Handles snapshot + live delta pattern |
+| Multiplier detection | Check facilitator ownership manually | `useAuth().isFacilitatorOwner`                 | Already computed server-side          |
+| Days remaining       | Manual date math                     | `differenceInDays(endsAt, now)` from date-fns  | Already in use                        |
+| Amount formatting    | Custom formatters                    | Existing `formatUSDC()` in campaign components | Consistent with rest of app           |
+| Progress bar         | Library component                    | Pure CSS/Tailwind div                          | Simple, no dependency needed          |
+| Badge styling        | Custom styles                        | Existing `Badge` component                     | Consistent variants                   |
 
 **Key insight:** The `CampaignRules` component already calculates and displays most of this information. Refactor rather than rebuild from scratch.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Showing Progress Bar When Campaign Ended
+
 **What goes wrong:** Progress bar visible when campaign is over
 **Why it happens:** Not checking campaign end date
 **How to avoid:** Check `hasEnded = now >= endsAt` and show "calculating" state instead
 **Warning signs:** Users confused about whether campaign is still active
 
 ### Pitfall 2: Wrong Multiplier Display
+
 **What goes wrong:** 2x badge shown when user isn't a facilitator owner
 **Why it happens:** Not checking `isFacilitatorOwner` from auth context
 **How to avoid:** Use `const { isFacilitatorOwner } = useAuth()` consistently
 **Warning signs:** Users see 2x badge but don't own facilitators
 
 ### Pitfall 3: Stale Volume Data
+
 **What goes wrong:** Volume doesn't update after user processes transactions
 **Why it happens:** Query cache not invalidated
 **How to avoid:** Use appropriate `staleTime` in query config, or invalidate on dashboard load
 **Warning signs:** Volume shown doesn't match user's recent transactions
 
 ### Pitfall 4: Division by Zero in Percentage
+
 **What goes wrong:** NaN or Infinity displayed in progress
 **Why it happens:** Dividing by 0 when threshold is 0 or totalPoolVolume is 0
 **How to avoid:** Guard all divisions: `if (threshold === 0) return 0`
 **Warning signs:** "NaN%" or blank percentage displays
 
 ### Pitfall 5: Floating Point Display Artifacts
+
 **What goes wrong:** Showing "24.900000000001%"
 **Why it happens:** JavaScript floating point math
 **How to avoid:** Use `toFixed(1)` or `Intl.NumberFormat` for all percentage displays
 **Warning signs:** Long decimal strings in UI
 
 ### Pitfall 6: Missing "If you qualify" Messaging
+
 **What goes wrong:** Showing reward estimate without context for non-qualifying users
 **Why it happens:** Not conditionally formatting the label
 **How to avoid:** Per CONTEXT.md: "If you qualify: ~1,234 $OPEN" for below-threshold users
@@ -298,6 +318,7 @@ Problems that look simple but have existing solutions:
 Verified patterns from the existing codebase:
 
 ### Volume Data Fetching (Existing API Pattern)
+
 ```typescript
 // Source: apps/dashboard/src/lib/api.ts
 async getRewardsVolume(campaignId: string): Promise<{
@@ -321,6 +342,7 @@ const { data: volumeData, isLoading: volumeLoading } = useQuery({
 ```
 
 ### Campaign Data Fetching (Existing Pattern)
+
 ```typescript
 // Source: apps/dashboard/src/app/rewards/page.tsx
 const { data: activeCampaign, isLoading: campaignLoading } = useQuery({
@@ -333,6 +355,7 @@ const { data: activeCampaign, isLoading: campaignLoading } = useQuery({
 ```
 
 ### Estimated Reward Calculation (Existing Pattern)
+
 ```typescript
 // Source: apps/dashboard/src/components/campaigns/campaign-rules.tsx
 // Apply multiplier to user volume for calculation
@@ -340,13 +363,12 @@ const effectiveVolume = userVolumeNum * multiplier;
 const metThreshold = userVolumeNum >= thresholdNum;
 
 // Calculate user's share only if they met threshold
-const userShare = metThreshold && totalVolumeNum > 0
-  ? effectiveVolume / totalVolumeNum
-  : 0;
+const userShare = metThreshold && totalVolumeNum > 0 ? effectiveVolume / totalVolumeNum : 0;
 const estimatedReward = userShare * poolAmountNum;
 ```
 
 ### Days Remaining Calculation (Existing Pattern)
+
 ```typescript
 // Source: apps/dashboard/src/components/campaigns/campaign-rules.tsx
 import { differenceInDays } from 'date-fns';
@@ -358,6 +380,7 @@ const hasEnded = now >= endsAt;
 ```
 
 ### Threshold Status Display (Existing Pattern)
+
 ```typescript
 // Source: apps/dashboard/src/components/campaigns/campaign-rules.tsx
 <div className={`rounded-lg p-4 ${
@@ -380,6 +403,7 @@ const hasEnded = now >= endsAt;
 ## New API Endpoint Needed
 
 ### Per-Address Volume Breakdown
+
 ```typescript
 // NEW endpoint for CONTEXT.md requirement:
 // "Show tracked addresses with their individual volume contribution"
@@ -402,6 +426,7 @@ interface AddressVolumeBreakdown {
 ```
 
 Implementation in `volume-aggregation.ts`:
+
 ```typescript
 export function getVolumeBreakdownByUser(
   userId: string,
@@ -439,7 +464,7 @@ export function getVolumeBreakdownByUser(
     userId,
     campaignId,
     totalVolume: String(totalVolume),
-    addresses: addresses.map(addr => ({
+    addresses: addresses.map((addr) => ({
       id: addr.id,
       address: addr.address,
       chain_type: addr.chain_type as 'solana' | 'evm' | 'facilitator',
@@ -453,17 +478,18 @@ export function getVolumeBreakdownByUser(
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
+| Old Approach               | Current Approach             | When Changed        | Impact                  |
+| -------------------------- | ---------------------------- | ------------------- | ----------------------- |
 | CampaignRules as info card | Progress bar as hero element | CONTEXT.md decision | Visual hierarchy change |
-| Worked example prominent | Estimate with asterisk note | CONTEXT.md decision | Cleaner display |
-| Campaign name displayed | Campaign name de-emphasized | CONTEXT.md decision | Focus on progress |
+| Worked example prominent   | Estimate with asterisk note  | CONTEXT.md decision | Cleaner display         |
+| Campaign name displayed    | Campaign name de-emphasized  | CONTEXT.md decision | Focus on progress       |
 
 **Key refactoring:** The existing `CampaignRules` component contains good calculation logic but wrong visual hierarchy. Extract the calculation logic, create new layout components.
 
 ## UI Component Specifications
 
 ### Progress Bar (Hero Element)
+
 ```
 +--------------------------------------------------+
 | $12,450.00 / $50,000 (24.9%)                     |
@@ -474,6 +500,7 @@ export function getVolumeBreakdownByUser(
 ```
 
 ### Reward Estimate Section
+
 ```
 +--------------------------------------------------+
 | Est. Reward: ~1,234 $OPEN  [2x]                  |
@@ -482,14 +509,17 @@ export function getVolumeBreakdownByUser(
 ```
 
 ### Campaign Countdown
+
 ```
 +--------------------------------------------------+
 | 14 days remaining                                |
 +--------------------------------------------------+
 ```
+
 No urgency colors. Simple text.
 
 ### Address Breakdown
+
 ```
 +--------------------------------------------------+
 | Tracked Addresses                                |
@@ -521,6 +551,7 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - `apps/dashboard/src/components/campaigns/campaign-rules.tsx` - Existing calculation logic
 - `apps/dashboard/src/components/campaigns/campaign-history.tsx` - History display patterns
 - `apps/dashboard/src/lib/api.ts` - API client patterns, type definitions
@@ -529,16 +560,19 @@ Things that couldn't be fully resolved:
 - `08-CONTEXT.md` - User decisions on visual design
 
 ### Secondary (MEDIUM confidence)
+
 - `apps/dashboard/src/components/rewards/address-card.tsx` - Address display patterns
 - `apps/dashboard/src/components/ui/badge.tsx` - Badge styling
 - `apps/dashboard/src/lib/utils.ts` - Utility functions
 
 ### Tertiary (LOW confidence)
+
 - None - all findings verified from codebase
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - All libraries already in use
 - Architecture: HIGH - Follows established codebase patterns exactly
 - Pitfalls: HIGH - Derived from CONTEXT.md requirements and existing code analysis

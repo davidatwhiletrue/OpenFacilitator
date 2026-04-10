@@ -211,9 +211,7 @@ export function getUserTotalVolume(
   // Unique payers: we can't just add them (would double count), so use snapshot value
   // Live unique payers are an approximation (may overlap with snapshot)
   const totalUniquePayers =
-    snapshotData.unique_payers +
-    liveAddressResult.unique_payers +
-    liveFacilitatorUniquePayers;
+    snapshotData.unique_payers + liveAddressResult.unique_payers + liveFacilitatorUniquePayers;
 
   return {
     total_volume: totalVolume.toString(),
@@ -232,10 +230,7 @@ export function getUserTotalVolume(
  * @param snapshotDate - The date for the snapshot (YYYY-MM-DD format)
  * @returns Number of snapshots created/updated
  */
-export function createDailySnapshots(
-  campaignId: string,
-  snapshotDate: string
-): number {
+export function createDailySnapshots(campaignId: string, snapshotDate: string): number {
   const db = getDatabase();
 
   // Get all verified reward addresses (excluding facilitator markers)
@@ -277,10 +272,7 @@ export function createDailySnapshots(
 
   for (const marker of facilitatorMarkers) {
     // Calculate volume via facilitator ownership
-    const volumeData = getVolumeByFacilitatorOwnership(
-      marker.user_id,
-      marker.created_at
-    );
+    const volumeData = getVolumeByFacilitatorOwnership(marker.user_id, marker.created_at);
 
     // Use the marker's ID as the reward_address_id for the snapshot
     upsertVolumeSnapshot({
@@ -426,9 +418,10 @@ export function getVolumeBreakdownByUser(
 
     for (const facilitator of facilitators) {
       // Use the later of: enrollment date or facilitator creation date
-      const effectiveSinceDate = facilitator.created_at > enrollmentMarker.created_at
-        ? facilitator.created_at
-        : enrollmentMarker.created_at;
+      const effectiveSinceDate =
+        facilitator.created_at > enrollmentMarker.created_at
+          ? facilitator.created_at
+          : enrollmentMarker.created_at;
 
       const volumeData = getVolumeByFacilitator(facilitator.id, effectiveSinceDate);
       totalVolumeBigInt += BigInt(volumeData.volume);
@@ -649,8 +642,7 @@ export function getTotalEffectivePoolVolume(
   // Calculate effective volume (with multiplier applied to facilitator volume)
   const totalFacilitatorVolume =
     BigInt(snapshotData.facilitator_volume) + BigInt(liveFacilitatorResult.volume);
-  const totalAddressVolume =
-    BigInt(snapshotData.address_volume) + BigInt(liveAddressResult.volume);
+  const totalAddressVolume = BigInt(snapshotData.address_volume) + BigInt(liveAddressResult.volume);
 
   // Apply multiplier to facilitator volume
   const effectiveFacilitatorVolume =

@@ -23,11 +23,7 @@ const moreMenuItems = [
   { href: '/docs/sdk/errors', label: 'Error Handling' },
 ];
 
-export default function DocsLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DocsLayout({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -39,7 +35,7 @@ export default function DocsLayout({
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      
+
       <div className="max-w-7xl mx-auto px-4 lg:px-6 pt-20 min-h-[calc(100vh-5rem)]">
         <div className="flex min-h-full">
           {/* Desktop sidebar - hidden on mobile */}
@@ -64,7 +60,7 @@ export default function DocsLayout({
           {bottomNavItems.map((item) => {
             const Icon = item.icon;
             const active = item.isMenu ? menuOpen : isActive(item.href);
-            
+
             if (item.isMenu) {
               return (
                 <button
@@ -81,7 +77,7 @@ export default function DocsLayout({
                 </button>
               );
             }
-            
+
             return (
               <Link
                 key={item.href}
@@ -103,7 +99,7 @@ export default function DocsLayout({
       {/* "More" menu slide-up panel */}
       {menuOpen && (
         <>
-          <div 
+          <div
             className="fixed inset-0 bg-black/50 z-40 lg:hidden"
             onClick={() => setMenuOpen(false)}
           />

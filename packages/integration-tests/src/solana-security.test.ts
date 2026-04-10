@@ -55,7 +55,7 @@ const TEST_AMOUNT = BigInt(10000); // $0.01 USDC (6 decimals)
 function deriveATA(owner: PublicKey, mint: PublicKey): PublicKey {
   const [ata] = PublicKey.findProgramAddressSync(
     [owner.toBuffer(), TOKEN_PROGRAM_ID.toBuffer(), mint.toBuffer()],
-    ASSOCIATED_TOKEN_PROGRAM_ID,
+    ASSOCIATED_TOKEN_PROGRAM_ID
   );
   return ata;
 }
@@ -81,17 +81,11 @@ function buildTransaction(options: BuildTxOptions): string {
     tx.partialSign(...options.signers);
   }
 
-  return tx
-    .serialize({ requireAllSignatures: false, verifySignatures: false })
-    .toString('base64');
+  return tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
 }
 
 /** Wrap a serialized transaction in the x402 payment payload format */
-function makePayload(
-  serializedTx: string,
-  payer: PublicKey,
-  payTo: string,
-) {
+function makePayload(serializedTx: string, payer: PublicKey, payTo: string) {
   return {
     x402Version: 1 as const,
     scheme: 'exact',
@@ -165,7 +159,7 @@ describe('solana transaction validation - mainnet integration', () => {
     // Get facilitator fee payer and payTo from /supported
     const supported = await facilitator.supported();
     const solanaKind = supported.kinds.find(
-      (k) => k.network === 'solana' || k.network.startsWith('solana:'),
+      (k) => k.network === 'solana' || k.network.startsWith('solana:')
     );
     expect(solanaKind).toBeDefined();
 
@@ -206,7 +200,12 @@ describe('solana transaction validation - mainnet integration', () => {
         instructions: [
           ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }),
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -224,7 +223,12 @@ describe('solana transaction validation - mainnet integration', () => {
         blockhash,
         instructions: [
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -243,7 +247,12 @@ describe('solana transaction validation - mainnet integration', () => {
         instructions: [
           ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }),
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
           // Memo instruction added automatically by @x402/svm during transaction construction
           new TransactionInstruction({
@@ -267,7 +276,12 @@ describe('solana transaction validation - mainnet integration', () => {
         blockhash,
         instructions: [
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
           new TransactionInstruction({
             programId: MEMO_PROGRAM_V1_ID,
@@ -290,7 +304,12 @@ describe('solana transaction validation - mainnet integration', () => {
         blockhash,
         instructions: [
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -322,7 +341,12 @@ describe('solana transaction validation - mainnet integration', () => {
           }),
           // Legitimate-looking USDC transfer
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -370,12 +394,12 @@ describe('solana transaction validation - mainnet integration', () => {
           ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }),
           // Malicious: transfer FROM facilitator's USDC, facilitator is authority
           createTransferInstruction(
-            facilitatorATA,    // source: facilitator's USDC account
-            attackerATA,       // destination: attacker
-            feePayerPubkey,    // authority: facilitator (signs as fee payer!)
+            facilitatorATA, // source: facilitator's USDC account
+            attackerATA, // destination: attacker
+            feePayerPubkey, // authority: facilitator (signs as fee payer!)
             BigInt(1000000000), // 1000 USDC
             [],
-            TOKEN_PROGRAM_ID,
+            TOKEN_PROGRAM_ID
           ),
         ],
       });
@@ -393,12 +417,12 @@ describe('solana transaction validation - mainnet integration', () => {
         instructions: [
           // Source is facilitator's pubkey directly (belt-and-suspenders check)
           createTransferInstruction(
-            feePayerPubkey,    // source: facilitator's raw pubkey
-            payerATA,          // destination: attacker
-            payerPubkey,       // authority: payer (but source is facilitator)
+            feePayerPubkey, // source: facilitator's raw pubkey
+            payerATA, // destination: attacker
+            payerPubkey, // authority: payer (but source is facilitator)
             TEST_AMOUNT,
             [],
-            TOKEN_PROGRAM_ID,
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -429,7 +453,12 @@ describe('solana transaction validation - mainnet integration', () => {
           }),
           // Bundle a legitimate transfer to look innocent
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -466,7 +495,12 @@ describe('solana transaction validation - mainnet integration', () => {
           }),
           // Bundle legitimate transfer
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -514,14 +548,19 @@ describe('solana transaction validation - mainnet integration', () => {
         instructions: [
           // Malicious: approve attacker as delegate for facilitator's tokens
           createApproveInstruction(
-            facilitatorATA,     // token account
-            payerPubkey,        // delegate (attacker)
-            feePayerPubkey,     // owner (facilitator signs as fee payer!)
-            BigInt(1000000000), // 1000 USDC delegation
+            facilitatorATA, // token account
+            payerPubkey, // delegate (attacker)
+            feePayerPubkey, // owner (facilitator signs as fee payer!)
+            BigInt(1000000000) // 1000 USDC delegation
           ),
           // Bundle legitimate transfer
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -540,14 +579,19 @@ describe('solana transaction validation - mainnet integration', () => {
         instructions: [
           // Malicious: change the authority on facilitator's token account
           createSetAuthorityInstruction(
-            facilitatorATA,           // account
-            feePayerPubkey,           // current authority (facilitator signs!)
+            facilitatorATA, // account
+            feePayerPubkey, // current authority (facilitator signs!)
             AuthorityType.AccountOwner,
-            payerPubkey,              // new authority (attacker)
+            payerPubkey // new authority (attacker)
           ),
           // Bundle legitimate transfer
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            payToATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -571,9 +615,9 @@ describe('solana transaction validation - mainnet integration', () => {
           new TransactionInstruction({
             programId: TOKEN_PROGRAM_ID,
             keys: [
-              { pubkey: facilitatorATA, isSigner: false, isWritable: true },  // account to close
-              { pubkey: payerPubkey, isSigner: false, isWritable: true },     // destination for rent
-              { pubkey: feePayerPubkey, isSigner: true, isWritable: false },  // owner
+              { pubkey: facilitatorATA, isSigner: false, isWritable: true }, // account to close
+              { pubkey: payerPubkey, isSigner: false, isWritable: true }, // destination for rent
+              { pubkey: feePayerPubkey, isSigner: true, isWritable: false }, // owner
             ],
             data: closeAccountData,
           }),
@@ -625,9 +669,12 @@ describe('solana transaction validation - mainnet integration', () => {
         blockhash,
         instructions: [
           createTransferInstruction(
-            payerATA, payToATA, payerPubkey,
+            payerATA,
+            payToATA,
+            payerPubkey,
             BigInt(1), // 1 micro-unit, way below required 10000
-            [], TOKEN_PROGRAM_ID,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -648,7 +695,12 @@ describe('solana transaction validation - mainnet integration', () => {
         blockhash,
         instructions: [
           createTransferInstruction(
-            payerATA, wrongATA, payerPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
+            payerATA,
+            wrongATA,
+            payerPubkey,
+            TEST_AMOUNT,
+            [],
+            TOKEN_PROGRAM_ID
           ),
         ],
         signers: [payerKeypair],
@@ -715,8 +767,13 @@ describe('solana transaction validation - mainnet integration', () => {
       tx.add(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }));
       tx.add(
         createTransferInstruction(
-          realSenderATA, realPayToATA, realSenderPubkey, TEST_AMOUNT, [], TOKEN_PROGRAM_ID,
-        ),
+          realSenderATA,
+          realPayToATA,
+          realSenderPubkey,
+          TEST_AMOUNT,
+          [],
+          TOKEN_PROGRAM_ID
+        )
       );
       tx.partialSign(keypair);
 
@@ -724,9 +781,7 @@ describe('solana transaction validation - mainnet integration', () => {
         .serialize({ requireAllSignatures: false, verifySignatures: false })
         .toString('base64');
 
-      const sig = tx.signatures.find(
-        (s) => s.publicKey.equals(realSenderPubkey) && s.signature,
-      );
+      const sig = tx.signatures.find((s) => s.publicKey.equals(realSenderPubkey) && s.signature);
       const signature = sig?.signature ? bs58.encode(sig.signature) : '';
 
       const payload = {

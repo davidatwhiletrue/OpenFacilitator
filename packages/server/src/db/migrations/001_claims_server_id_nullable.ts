@@ -16,7 +16,7 @@ export const migration: Migration = {
       name: string;
       notnull: number;
     }>;
-    const serverIdCol = tableInfo.find(col => col.name === 'server_id');
+    const serverIdCol = tableInfo.find((col) => col.name === 'server_id');
 
     // Only run if the column exists and is NOT NULL
     if (!serverIdCol || serverIdCol.notnull === 0) {

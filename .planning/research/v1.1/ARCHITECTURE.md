@@ -30,11 +30,11 @@ packages/sdk/src/
 
 ### Files Requiring SDK Type Updates
 
-| File | Changes Needed | Confidence |
-|------|----------------|------------|
-| `packages/sdk/src/types.ts` | Add v2-specific payload types | HIGH |
-| `packages/sdk/src/client.ts` | No changes (already handles both) | HIGH |
-| `packages/sdk/src/utils.ts` | Update `isPaymentPayload` type guard | HIGH |
+| File                         | Changes Needed                       | Confidence |
+| ---------------------------- | ------------------------------------ | ---------- |
+| `packages/sdk/src/types.ts`  | Add v2-specific payload types        | HIGH       |
+| `packages/sdk/src/client.ts` | No changes (already handles both)    | HIGH       |
+| `packages/sdk/src/utils.ts`  | Update `isPaymentPayload` type guard | HIGH       |
 
 ### Current PaymentPayload Type
 
@@ -68,12 +68,12 @@ export interface PaymentAuthorization {
 
 ### x402 v1 vs v2 Differences
 
-| Aspect | v1 | v2 |
-|--------|----|----|
-| Network ID | Simple string ("base", "solana") | CAIP-2 ("eip155:8453", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp") |
-| Top-level scheme | Yes (`scheme: "exact"`) | Yes (unchanged) |
-| Top-level network | Yes (`network: "base"`) | Yes (`network: "eip155:8453"`) |
-| Payload structure | `payload.signature`, `payload.authorization` | Same structure |
+| Aspect            | v1                                           | v2                                                                |
+| ----------------- | -------------------------------------------- | ----------------------------------------------------------------- |
+| Network ID        | Simple string ("base", "solana")             | CAIP-2 ("eip155:8453", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp") |
+| Top-level scheme  | Yes (`scheme: "exact"`)                      | Yes (unchanged)                                                   |
+| Top-level network | Yes (`network: "base"`)                      | Yes (`network: "eip155:8453"`)                                    |
+| Payload structure | `payload.signature`, `payload.authorization` | Same structure                                                    |
 
 **Key Finding:** The current SDK types already support both v1 and v2. The `network` field accepts any string, and the SDK's `networks.ts` has mapping utilities (`toV2NetworkId`, `toV1NetworkId`). No structural changes needed.
 
@@ -115,14 +115,14 @@ This is **additive** and backward compatible.
 
 The SDK is imported in these locations:
 
-| Location | Usage | Impact of Changes |
-|----------|-------|-------------------|
-| `packages/server/src/routes/public.ts` | Payment middleware | None (types compatible) |
-| `packages/server/src/routes/stats.ts` | Payment middleware | None (types compatible) |
-| `packages/integration-tests/src/*.ts` | Test fixtures | Update fixtures if types change |
-| `apps/dashboard/src/app/claims/setup/page.tsx` | Code examples in UI | Update example code strings |
-| `apps/dashboard/src/components/resource-owner/sdk-integration.tsx` | Code examples | Update example code strings |
-| `apps/dashboard/src/app/docs/**/*.mdx` | Documentation examples | Update examples |
+| Location                                                           | Usage                  | Impact of Changes               |
+| ------------------------------------------------------------------ | ---------------------- | ------------------------------- |
+| `packages/server/src/routes/public.ts`                             | Payment middleware     | None (types compatible)         |
+| `packages/server/src/routes/stats.ts`                              | Payment middleware     | None (types compatible)         |
+| `packages/integration-tests/src/*.ts`                              | Test fixtures          | Update fixtures if types change |
+| `apps/dashboard/src/app/claims/setup/page.tsx`                     | Code examples in UI    | Update example code strings     |
+| `apps/dashboard/src/components/resource-owner/sdk-integration.tsx` | Code examples          | Update example code strings     |
+| `apps/dashboard/src/app/docs/**/*.mdx`                             | Documentation examples | Update examples                 |
 
 ### Build Order
 
@@ -210,11 +210,13 @@ const moreMenuItems = [
 ### Recommended Refund Guide Location
 
 **Option A: Top-level guide**
+
 - Path: `/docs/refunds/page.mdx`
 - Pro: Visible at top navigation level
 - Con: Not grouped with SDK
 
 **Option B: SDK sub-page** (RECOMMENDED)
+
 - Path: `/docs/sdk/refunds/page.mdx`
 - Pro: Grouped with SDK methods, logical location for integration guide
 - Con: Requires clicking into SDK section
@@ -223,11 +225,11 @@ const moreMenuItems = [
 
 ### Files to Create/Modify
 
-| File | Action | Purpose |
-|------|--------|---------|
-| `apps/dashboard/src/app/docs/sdk/refunds/page.mdx` | CREATE | Refund how-to guide |
-| `apps/dashboard/src/components/docs/Sidebar.tsx` | MODIFY | Add "Refunds" nav item |
-| `apps/dashboard/src/app/docs/layout.tsx` | MODIFY | Add to mobile "More" menu |
+| File                                               | Action | Purpose                   |
+| -------------------------------------------------- | ------ | ------------------------- |
+| `apps/dashboard/src/app/docs/sdk/refunds/page.mdx` | CREATE | Refund how-to guide       |
+| `apps/dashboard/src/components/docs/Sidebar.tsx`   | MODIFY | Add "Refunds" nav item    |
+| `apps/dashboard/src/app/docs/layout.tsx`           | MODIFY | Add to mobile "More" menu |
 
 ### Refund Guide Structure Recommendation
 
@@ -239,45 +241,55 @@ Based on existing SDK documentation patterns and the claims/middleware implement
 <PageHeader title="Refund Protection" description="..." />
 
 ## Overview
+
 - What refund protection is
 - When to use it (API failures after payment)
 
 ## Quick Start
+
 - Register as resource owner (dashboard UI)
 - Generate refund wallet
 - Register server + get API key
 - Integrate SDK
 
 ## Integration Options
+
 ### Option 1: Automatic (Recommended)
+
 - honoPaymentMiddleware with refundProtection config
 - createPaymentMiddleware with refundProtection config
 
 ### Option 2: Manual
+
 - withRefundProtection wrapper
 - reportFailure direct API
 
 ## Code Examples
+
 - Hono example
 - Express example
 - Manual example
 
 ## How Payouts Work
+
 - Claim lifecycle (pending -> approved -> paid)
 - Auto-approval vs manual approval
 - Gasless transfers (facilitator pays fees)
 
 ## Dashboard Management
+
 - View claims
 - Approve/reject
 - Fund refund wallet
 
 ## API Reference
+
 - reportFailure params
 - getClaimable params
 - executeClaim params
 
 ## Best Practices
+
 - Error handling
 - Retry logic
 - When NOT to report (user errors vs system errors)
@@ -343,12 +355,12 @@ apps/dashboard/src/components/resource-owner/sdk-integration.tsx
 
 ## Confidence Assessment
 
-| Area | Confidence | Reason |
-|------|------------|--------|
-| SDK type changes | HIGH | Examined current types, minimal changes needed |
-| Docs location | HIGH | Clear existing pattern to follow |
-| Integration points | HIGH | Grep found all usages |
-| Build order | HIGH | Standard monorepo workflow |
+| Area               | Confidence | Reason                                         |
+| ------------------ | ---------- | ---------------------------------------------- |
+| SDK type changes   | HIGH       | Examined current types, minimal changes needed |
+| Docs location      | HIGH       | Clear existing pattern to follow               |
+| Integration points | HIGH       | Grep found all usages                          |
+| Build order        | HIGH       | Standard monorepo workflow                     |
 
 ## Open Questions
 
@@ -360,4 +372,4 @@ apps/dashboard/src/components/resource-owner/sdk-integration.tsx
 
 ---
 
-*Research complete. Ready for roadmap creation.*
+_Research complete. Ready for roadmap creation._

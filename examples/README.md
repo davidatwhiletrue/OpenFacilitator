@@ -9,6 +9,7 @@ The `multisettle-test.ts` script demonstrates the multi-settle feature, which al
 ### Prerequisites
 
 1. Install dependencies:
+
    ```bash
    cd examples
    pnpm install
@@ -28,11 +29,11 @@ pnpm multisettle:local
 
 ### Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `FACILITATOR_URL` | `https://free.openfacilitator.io` | Base URL of the facilitator API |
-| `NETWORK` | `base-sepolia` | Network to use: `base-sepolia`, `base`, `sepolia` |
-| `PAYER_PRIVATE_KEY` | (generated) | Private key of payer wallet. **Use test wallets only!** |
+| Variable            | Default                           | Description                                             |
+| ------------------- | --------------------------------- | ------------------------------------------------------- |
+| `FACILITATOR_URL`   | `https://free.openfacilitator.io` | Base URL of the facilitator API                         |
+| `NETWORK`           | `base-sepolia`                    | Network to use: `base-sepolia`, `base`, `sepolia`       |
+| `PAYER_PRIVATE_KEY` | (generated)                       | Private key of payer wallet. **Use test wallets only!** |
 
 ### Example Output
 
@@ -95,7 +96,7 @@ Step 3: Test Exceeding Cap (Should Fail)
 
 1. **User signs once**: Creates an ERC-3009 `transferWithAuthorization` signature for the full cap amount, directed to the facilitator's wallet
 
-2. **First settlement**: 
+2. **First settlement**:
    - Facilitator executes the ERC-3009 transfer to receive funds
    - Transfers the requested amount to the first recipient
    - Updates remaining balance
@@ -108,4 +109,3 @@ Step 3: Test Exceeding Cap (Should Fail)
    - Authorization expires when time limit is reached
    - Can be explicitly revoked to prevent further use
    - Unused funds remain in facilitator (operator should return them)
-

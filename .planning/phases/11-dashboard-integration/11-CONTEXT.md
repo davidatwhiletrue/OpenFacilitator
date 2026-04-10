@@ -14,29 +14,34 @@ Seamlessly integrate the complete rewards program into the existing dashboard. T
 ## Implementation Decisions
 
 ### Navigation placement
+
 - Rewards entry point lives in the **WalletDropdown menu** (research found no Settings submenu exists; WalletDropdown is natural location)
 - Show **notification badge when claimable** — visual indicator on menu item
 - Badge **persists until user actually claims** tokens (not dismissed on view)
 - Menu label: **"Rewards"** (simple, direct)
 
 ### Landing page messaging
+
 - **Professional/clean tone** — straightforward, business-like explanation
 - **Loyalty-focused framing** — "Get rewarded for using OpenFacilitator" (not token-forward)
 - **Progressive disclosure** — start simple, expandable section for calculation details
 - Include **progress preview** — show sample progress bar to visualize the reward journey
 
 ### View organization
+
 - **Tabbed interface** within rewards section: Progress, Addresses, History
 - **Default tab: Progress** — always land on Progress tab
 - **Claim button on Progress tab** when eligible (not separate claims tab)
 - **Claim history in History tab** — combined with campaign history
 
 ### Enrolled vs new user flow
+
 - Non-enrolled users see **landing page only** (no dashboard preview)
 - Enrollment via **"Get Started" button** that opens enrollment modal
 - After enrollment: **direct to dashboard** (no tour or success message delay)
 
 ### Claude's Discretion
+
 - Whether landing page is accessible after enrollment (small link vs not accessible)
 - Exact badge styling and animation
 - Tab visual design and transitions
@@ -62,5 +67,5 @@ None — discussion stayed within phase scope
 
 ---
 
-*Phase: 11-dashboard-integration*
-*Context gathered: 2026-01-20*
+_Phase: 11-dashboard-integration_
+_Context gathered: 2026-01-20_

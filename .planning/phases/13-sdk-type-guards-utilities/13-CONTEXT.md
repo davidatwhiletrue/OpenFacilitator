@@ -14,25 +14,30 @@ Runtime utilities for TypeScript consumers to safely handle versioned payment pa
 ## Implementation Decisions
 
 ### Type guard API
+
 - Full naming convention: `isPaymentPayloadV1()`, `isPaymentPayloadV2()`
 - Also include `isPaymentRequirementsV1()`, `isPaymentRequirementsV2()` for complete coverage
 - Named exports from package (not namespaced)
 
 ### Utility scope
+
 - `getSchemeNetwork(payload)` returns object `{ scheme, network }`
 - `getVersion(payload)` returns `1 | 2` for switch statement convenience
 - Minimal utilities — no full extraction suite for other fields
 
 ### Error handling
+
 - Type guards return `false` for null/undefined input (safe, predictable)
 - Unknown versions (e.g., x402Version: 3): guards return false, consumer decides
 - No dedicated `isUnknownVersion()` guard
 
 ### Documentation
+
 - No JSDoc comments — code is self-documenting
 - Types provide all necessary information
 
 ### Claude's Discretion
+
 - Whether type guards also narrow `accepted` field presence (based on TypeScript ergonomics)
 - How utilities handle invalid/malformed input (throw vs return undefined)
 - `assertNever` behavior (runtime throw vs compile-time only)
@@ -56,5 +61,5 @@ None — discussion stayed within phase scope
 
 ---
 
-*Phase: 13-sdk-type-guards-utilities*
-*Context gathered: 2026-01-20*
+_Phase: 13-sdk-type-guards-utilities_
+_Context gathered: 2026-01-20_

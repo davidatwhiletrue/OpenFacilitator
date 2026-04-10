@@ -14,13 +14,7 @@ function FaviconImage({ url, favicon }: { url: string; favicon?: string | null }
 
   // If we have a stored favicon from the API, use it directly
   if (favicon) {
-    return (
-      <img
-        src={favicon}
-        alt=""
-        className="w-8 h-8 rounded shrink-0"
-      />
-    );
+    return <img src={favicon} alt="" className="w-8 h-8 rounded shrink-0" />;
   }
 
   // Fallback: try to load from the facilitator's live URL
@@ -36,13 +30,7 @@ function FaviconImage({ url, favicon }: { url: string; favicon?: string | null }
   }
 
   // Final fallback: show default OpenFacilitator icon
-  return (
-    <img
-      src="/icon.svg"
-      alt=""
-      className="w-8 h-8 rounded shrink-0"
-    />
-  );
+  return <img src="/icon.svg" alt="" className="w-8 h-8 rounded shrink-0" />;
 }
 
 function formatNumber(num: number): string {
@@ -92,7 +80,9 @@ export function FacilitatorCard({ facilitator, onManageClick }: FacilitatorCardP
 
         {/* Stats */}
         <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-          <span>{networksConfigured} chain{networksConfigured !== 1 ? 's' : ''}</span>
+          <span>
+            {networksConfigured} chain{networksConfigured !== 1 ? 's' : ''}
+          </span>
           <span>·</span>
           <span>${formatNumber(totalSettled)} settled</span>
         </div>
@@ -103,9 +93,7 @@ export function FacilitatorCard({ facilitator, onManageClick }: FacilitatorCardP
         <span className="text-xs text-muted-foreground">
           Created {formatDate(facilitator.createdAt)}
         </span>
-        <span className="text-xs font-medium text-primary">
-          Manage →
-        </span>
+        <span className="text-xs font-medium text-primary">Manage →</span>
       </div>
     </div>
   );

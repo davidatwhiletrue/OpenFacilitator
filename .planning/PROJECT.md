@@ -11,17 +11,20 @@ Users who process volume through OpenFacilitator get rewarded with $OPEN tokens.
 ## Current State
 
 **Shipped:**
+
 - v1.0 Rewards Program (2026-01-20)
 - v1.1 SDK & Docs (2026-01-21)
 - v1.2 Subscription Wallet Overhaul (2026-01-23)
 
 **Codebase:**
+
 - Dashboard: ~18,000 LOC TypeScript/React
 - Server: SQLite + Better Auth + Hono
 - SDK: x402 v1 and v2 type support with TypeScript narrowing
 - 3 milestones shipped, 21 phases, 37 plans executed
 
 **Tech stack:**
+
 - Next.js 15.5 + React 19 + Tailwind + shadcn/ui
 - @solana/wallet-adapter-react for Solana wallets
 - wagmi + viem for EVM wallets
@@ -82,12 +85,14 @@ Users who process volume through OpenFacilitator get rewarded with $OPEN tokens.
 ## Context
 
 **Production readiness:**
+
 - Rewards wallet needs funding (REWARDS_WALLET_PRIVATE_KEY env var)
 - OPEN_TOKEN_MINT address needs configuration
 - CRON_SECRET for volume snapshot AND subscription billing cron
 - First campaign needs creation via /rewards/admin
 
 **Known limitations:**
+
 - Single active campaign at a time (by design)
 - 5 address limit per user (anti-gaming)
 - 30-day claim window after campaign ends
@@ -102,31 +107,32 @@ Users who process volume through OpenFacilitator get rewarded with $OPEN tokens.
 
 ## Key Decisions
 
-| Decision | Rationale | Outcome |
-|----------|-----------|---------|
-| Integrate into existing dashboard | Reduces complexity, leverages existing auth | ✓ Good |
-| SQLite for all tables | Consistent with existing infra | ✓ Good |
-| Solana signature verification (Ed25519) | Industry standard, users already have wallets | ✓ Good |
-| EVM signature verification (EIP-191) | Industry standard for Ethereum | ✓ Good |
-| Proportional distribution | Fair allocation based on contribution | ✓ Good |
-| Soft anti-gaming (track, don't block) | Gaming is acceptable CAC for v1 | — Pending |
-| Snapshot + live delta for volume | Efficient aggregation at scale | ✓ Good |
-| Ephemeral wallet connection for claims | Security - don't store wallet keys | ✓ Good |
-| Combined initiate + execute claim | Atomic operation, simpler UX | ✓ Good |
-| 5 address limit per user | Balance flexibility vs abuse prevention | ✓ Good |
-| Single active campaign | Simplicity, clear rules for users | ✓ Good |
-| Literal x402Version types (1, 2) | Enables TypeScript narrowing | ✓ Good |
-| PaymentRequirements field presence discrimination | No version field needed, use maxAmountRequired | ✓ Good |
-| getVersionSafe defaults to v1 | Backward compatibility with pre-versioning payloads | ✓ Good |
-| Middleware-first refund docs | Simpler DX for most merchants | ✓ Good |
-| Facilitator markers in reward_addresses | Reuses existing volume aggregation queries | ✓ Good |
-| Show wallet addresses directly | Power user friendly, direct deposits | ✓ Good |
-| 7-day grace period | Standard industry practice | ✓ Good |
-| Pre-fund any amount | Flexibility for users | ✓ Good |
-| No mid-cycle refunds | Simpler, subscription runs until end | ✓ Good |
-| Prominent chain preference toggle | Easy discoverability, user control | ✓ Good |
-| node-cron for billing | Built-in, no external scheduler needed | ✓ Good |
-| Notification duplicate prevention | 24h/72h windows prevent spam | ✓ Good |
+| Decision                                          | Rationale                                           | Outcome   |
+| ------------------------------------------------- | --------------------------------------------------- | --------- |
+| Integrate into existing dashboard                 | Reduces complexity, leverages existing auth         | ✓ Good    |
+| SQLite for all tables                             | Consistent with existing infra                      | ✓ Good    |
+| Solana signature verification (Ed25519)           | Industry standard, users already have wallets       | ✓ Good    |
+| EVM signature verification (EIP-191)              | Industry standard for Ethereum                      | ✓ Good    |
+| Proportional distribution                         | Fair allocation based on contribution               | ✓ Good    |
+| Soft anti-gaming (track, don't block)             | Gaming is acceptable CAC for v1                     | — Pending |
+| Snapshot + live delta for volume                  | Efficient aggregation at scale                      | ✓ Good    |
+| Ephemeral wallet connection for claims            | Security - don't store wallet keys                  | ✓ Good    |
+| Combined initiate + execute claim                 | Atomic operation, simpler UX                        | ✓ Good    |
+| 5 address limit per user                          | Balance flexibility vs abuse prevention             | ✓ Good    |
+| Single active campaign                            | Simplicity, clear rules for users                   | ✓ Good    |
+| Literal x402Version types (1, 2)                  | Enables TypeScript narrowing                        | ✓ Good    |
+| PaymentRequirements field presence discrimination | No version field needed, use maxAmountRequired      | ✓ Good    |
+| getVersionSafe defaults to v1                     | Backward compatibility with pre-versioning payloads | ✓ Good    |
+| Middleware-first refund docs                      | Simpler DX for most merchants                       | ✓ Good    |
+| Facilitator markers in reward_addresses           | Reuses existing volume aggregation queries          | ✓ Good    |
+| Show wallet addresses directly                    | Power user friendly, direct deposits                | ✓ Good    |
+| 7-day grace period                                | Standard industry practice                          | ✓ Good    |
+| Pre-fund any amount                               | Flexibility for users                               | ✓ Good    |
+| No mid-cycle refunds                              | Simpler, subscription runs until end                | ✓ Good    |
+| Prominent chain preference toggle                 | Easy discoverability, user control                  | ✓ Good    |
+| node-cron for billing                             | Built-in, no external scheduler needed              | ✓ Good    |
+| Notification duplicate prevention                 | 24h/72h windows prevent spam                        | ✓ Good    |
 
 ---
-*Last updated: 2026-01-23 after v1.2 milestone*
+
+_Last updated: 2026-01-23 after v1.2 milestone_

@@ -22,12 +22,12 @@ describe('free endpoint', () => {
   describe('supported', () => {
     it('should return supported networks and schemes', async () => {
       const supported = await facilitator.supported();
-      
+
       expect(supported).toBeDefined();
       expect(supported.kinds).toBeDefined();
       expect(Array.isArray(supported.kinds)).toBe(true);
       expect(supported.kinds.length).toBeGreaterThan(0);
-      
+
       // Check that we have at least one payment kind
       const firstKind = supported.kinds[0];
       expect(firstKind.x402Version).toBeDefined();
@@ -37,7 +37,7 @@ describe('free endpoint', () => {
 
     it('should include Solana support', async () => {
       const supported = await facilitator.supported();
-      
+
       const solanaKind = supported.kinds.find(
         (k) => k.network === 'solana' || k.network === 'solana:mainnet'
       );
@@ -46,7 +46,7 @@ describe('free endpoint', () => {
 
     it('should include EVM support', async () => {
       const supported = await facilitator.supported();
-      
+
       const evmKind = supported.kinds.find(
         (k) => k.network.includes('eip155') || k.network === 'base'
       );
@@ -79,7 +79,7 @@ describe('free endpoint', () => {
       };
 
       const result = await facilitator.verify(invalidPayment, requirements);
-      
+
       expect(result.isValid).toBe(false);
       // Error message is optional - may or may not be present
     });
@@ -108,7 +108,7 @@ describe('free endpoint', () => {
       };
 
       const result = await facilitator.verify(payment, requirements);
-      
+
       expect(result.isValid).toBe(false);
     });
   });
@@ -138,7 +138,7 @@ describe('free endpoint', () => {
       };
 
       const result = await facilitator.settle(invalidPayment, requirements);
-      
+
       expect(result.success).toBe(false);
       // Error message is optional - may or may not be present
     });
@@ -153,7 +153,7 @@ describe('custom domain', () => {
   beforeAll(async () => {
     // Check if custom domain is available
     isAvailable = await validateEndpoint(TEST_CONFIG.CUSTOM_DOMAIN);
-    
+
     if (isAvailable) {
       facilitator = new OpenFacilitator({
         url: TEST_CONFIG.CUSTOM_DOMAIN,
@@ -167,7 +167,7 @@ describe('custom domain', () => {
         console.log(`Skipping: ${TEST_CONFIG.CUSTOM_DOMAIN} not available`);
         return;
       }
-      
+
       const isHealthy = await facilitator.health();
       expect(isHealthy).toBe(true);
     });
@@ -179,9 +179,9 @@ describe('custom domain', () => {
         console.log(`Skipping: ${TEST_CONFIG.CUSTOM_DOMAIN} not available`);
         return;
       }
-      
+
       const supported = await facilitator.supported();
-      
+
       expect(supported).toBeDefined();
       expect(supported.kinds).toBeDefined();
       expect(Array.isArray(supported.kinds)).toBe(true);
@@ -218,7 +218,7 @@ describe('custom domain', () => {
       };
 
       const result = await facilitator.verify(invalidPayment, requirements);
-      
+
       // Should return a response (valid or invalid) without throwing
       expect(result).toBeDefined();
       expect(typeof result.isValid).toBe('boolean');
@@ -239,4 +239,3 @@ describe('default facilitator', () => {
     expect(isHealthy).toBe(true);
   });
 });
-

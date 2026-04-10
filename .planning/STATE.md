@@ -18,35 +18,39 @@ Progress: [████████████████████] 100% (v
 
 ## Phase Summary (v1.2)
 
-| Phase | Name | Requirements | Status |
-|-------|------|--------------|--------|
-| 17 | UI Cleanup & Subscriptions Section | 8 | Complete ✓ |
-| 18 | Multi-Chain Wallet Infrastructure | 4 | Complete ✓ |
-| 19 | Chain Preference Logic | 3 | Complete ✓ |
-| 20 | Recurring Payment Engine | 6 | Complete ✓ |
-| 21 | Notifications & Edge Cases | 4 | Complete ✓ |
+| Phase | Name                               | Requirements | Status     |
+| ----- | ---------------------------------- | ------------ | ---------- |
+| 17    | UI Cleanup & Subscriptions Section | 8            | Complete ✓ |
+| 18    | Multi-Chain Wallet Infrastructure  | 4            | Complete ✓ |
+| 19    | Chain Preference Logic             | 3            | Complete ✓ |
+| 20    | Recurring Payment Engine           | 6            | Complete ✓ |
+| 21    | Notifications & Edge Cases         | 4            | Complete ✓ |
 
 ## Performance Metrics
 
 **v1.0 Velocity:**
+
 - Total plans completed: 19
 - Average duration: 3m 23s
 - Total execution time: 1.07 hours
 - Phases: 11
 
 **v1.1 Velocity:**
+
 - Plans completed: 5
 - Average duration: 2m 58s
 - Total execution time: 14m 50s
 - Phases: 5 (Phases 12-16 complete)
 
 **v1.2 Velocity:**
+
 - Plans completed: 13
 - Average duration: 3m 0s
 - Total execution time: 43m 36s
 - Phases: 5 (Phases 17-21 complete)
 
 **Cumulative:**
+
 - Total plans: 37
 - Total phases: 21 (all complete)
 - Milestones shipped: 3
@@ -56,6 +60,7 @@ Progress: [████████████████████] 100% (v
 ### Roadmap Evolution
 
 All milestones archived:
+
 - v1.0 MVP: milestones/v1.0-ROADMAP.md
 - v1.1 SDK & Docs: milestones/v1.1-ROADMAP.md
 - v1.2 Subscription Wallet Overhaul: milestones/v1.2-ROADMAP.md
@@ -63,7 +68,7 @@ All milestones archived:
 ### Decisions
 
 See PROJECT.md Key Decisions table for full history.
-All milestone decisions archived in respective milestones/*.md files.
+All milestone decisions archived in respective milestones/\*.md files.
 
 ### Pending Todos
 

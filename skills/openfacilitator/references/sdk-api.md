@@ -102,44 +102,38 @@ export {
 
 ```typescript
 class OpenFacilitator {
-  constructor(config?: FacilitatorConfig)
+  constructor(config?: FacilitatorConfig);
 
   /** The facilitator URL */
-  get url(): string
+  get url(): string;
 
   /**
    * Verify a payment payload against requirements.
    * Does NOT settle — use this for manual verify+settle flows.
    */
-  async verify(
-    payment: PaymentPayload,
-    requirements: PaymentRequirements
-  ): Promise<VerifyResponse>
+  async verify(payment: PaymentPayload, requirements: PaymentRequirements): Promise<VerifyResponse>;
 
   /**
    * Settle a verified payment on-chain.
    * Async — waits for on-chain confirmation before returning.
    * Returns the transaction hash on success.
    */
-  async settle(
-    payment: PaymentPayload,
-    requirements: PaymentRequirements
-  ): Promise<SettleResponse>
+  async settle(payment: PaymentPayload, requirements: PaymentRequirements): Promise<SettleResponse>;
 
   /** Get supported networks and payment kinds */
-  async supported(): Promise<SupportedResponse>
+  async supported(): Promise<SupportedResponse>;
 
   /** Health check — returns true if facilitator is reachable */
-  async health(): Promise<boolean>
+  async health(): Promise<boolean>;
 
   /** Get Solana fee payer address for a network (gas-free txs) */
-  async getFeePayer(network: string): Promise<string | undefined>
+  async getFeePayer(network: string): Promise<string | undefined>;
 
   /** Get all fee payer addresses keyed by network */
-  async getFeePayerMap(): Promise<Record<string, string>>
+  async getFeePayerMap(): Promise<Record<string, string>>;
 
   /** Clear internal caches */
-  clearCache(): void
+  clearCache(): void;
 }
 ```
 
@@ -163,7 +157,7 @@ interface FacilitatorConfig {
 ### createPaymentMiddleware (Express)
 
 ```typescript
-function createPaymentMiddleware(config: PaymentMiddlewareConfig): ExpressMiddleware
+function createPaymentMiddleware(config: PaymentMiddlewareConfig): ExpressMiddleware;
 
 interface PaymentMiddlewareConfig {
   /** OpenFacilitator instance or URL string */
@@ -173,7 +167,9 @@ interface PaymentMiddlewareConfig {
    * Return payment requirements for this request.
    * Can return a single object or an array (multi-network).
    */
-  getRequirements: (req: Request) =>
+  getRequirements: (
+    req: Request
+  ) =>
     | PaymentRequirements
     | PaymentRequirements[]
     | Promise<PaymentRequirements | PaymentRequirements[]>;
@@ -182,24 +178,31 @@ interface PaymentMiddlewareConfig {
   refundProtection?: MiddlewareRefundConfig;
 
   /** Optional callback when 402 is returned */
-  on402?: (req: Request, res: Response, requirements: PaymentRequirements[]) => void | Promise<void>;
+  on402?: (
+    req: Request,
+    res: Response,
+    requirements: PaymentRequirements[]
+  ) => void | Promise<void>;
 }
 ```
 
 **After middleware runs, access payment context via:**
+
 ```typescript
-req.paymentContext    // PaymentContext
-res.locals.paymentContext  // same object
+req.paymentContext; // PaymentContext
+res.locals.paymentContext; // same object
 ```
 
 ### honoPaymentMiddleware (Hono)
 
 ```typescript
-function honoPaymentMiddleware(config: HonoPaymentConfig): HonoMiddleware
+function honoPaymentMiddleware(config: HonoPaymentConfig): HonoMiddleware;
 
 interface HonoPaymentConfig {
   facilitator: OpenFacilitator | string;
-  getRequirements: (c: Context) =>
+  getRequirements: (
+    c: Context
+  ) =>
     | PaymentRequirements
     | PaymentRequirements[]
     | Promise<PaymentRequirements | PaymentRequirements[]>;
@@ -208,19 +211,20 @@ interface HonoPaymentConfig {
 ```
 
 **After middleware runs, access payment context via:**
+
 ```typescript
-c.get('paymentContext')  // PaymentContext
+c.get('paymentContext'); // PaymentContext
 ```
 
 ### PaymentContext (injected by middleware)
 
 ```typescript
 interface PaymentContext {
-  transactionHash: string;  // On-chain tx hash
-  userWallet: string;       // Payer address
-  amount: string;           // Amount in smallest units
-  asset: string;            // Token contract address
-  network: string;          // Network identifier
+  transactionHash: string; // On-chain tx hash
+  userWallet: string; // Payer address
+  amount: string; // Amount in smallest units
+  asset: string; // Token contract address
+  network: string; // Network identifier
 }
 ```
 
@@ -228,16 +232,16 @@ interface PaymentContext {
 
 ```typescript
 // Express
-function createRefundMiddleware(config: RefundProtectionConfig): ExpressMiddleware
+function createRefundMiddleware(config: RefundProtectionConfig): ExpressMiddleware;
 
 // Hono
-function honoRefundMiddleware(config: HonoRefundConfig): HonoMiddleware
+function honoRefundMiddleware(config: HonoRefundConfig): HonoMiddleware;
 
 // Standalone wrapper
 function withRefundProtection<T>(
   config: RefundProtectionConfig,
   handler: (context: PaymentContext) => Promise<T>
-): (context: PaymentContext) => Promise<T>
+): (context: PaymentContext) => Promise<T>;
 ```
 
 ### MiddlewareRefundConfig
@@ -275,7 +279,7 @@ interface RefundProtectionConfig {
 
 ```typescript
 /** Report a failed payment for refund */
-async function reportFailure(params: ReportFailureParams): Promise<ReportFailureResponse>
+async function reportFailure(params: ReportFailureParams): Promise<ReportFailureResponse>;
 
 interface ReportFailureParams {
   facilitatorUrl: string;
@@ -295,7 +299,7 @@ interface ReportFailureResponse {
 }
 
 /** Get pending refund claims for a wallet */
-async function getClaimable(params: GetClaimableParams): Promise<GetClaimableResponse>
+async function getClaimable(params: GetClaimableParams): Promise<GetClaimableResponse>;
 
 interface GetClaimableParams {
   facilitatorUrl: string;
@@ -320,7 +324,7 @@ interface ClaimableItem {
 }
 
 /** Get full claim history for a wallet */
-async function getClaimHistory(params: GetClaimableParams): Promise<GetClaimHistoryResponse>
+async function getClaimHistory(params: GetClaimableParams): Promise<GetClaimHistoryResponse>;
 
 interface GetClaimHistoryResponse {
   claims: ClaimHistoryItem[];
@@ -333,7 +337,7 @@ interface ClaimHistoryItem extends ClaimableItem {
 }
 
 /** Execute an approved refund claim */
-async function executeClaim(params: ExecuteClaimParams): Promise<ExecuteClaimResponse>
+async function executeClaim(params: ExecuteClaimParams): Promise<ExecuteClaimResponse>;
 
 interface ExecuteClaimParams {
   facilitatorUrl: string;
@@ -357,36 +361,36 @@ interface ExecuteClaimResponse {
 const NETWORKS: NetworkInfo[];
 
 interface NetworkInfo {
-  v1Id: string;       // Short name: "base", "solana", "stacks"
-  v2Id: string;       // CAIP-2: "eip155:8453", "solana:5eykt4..."
-  name: string;       // Human name: "Base", "Solana"
-  type: NetworkType;  // "evm" | "solana" | "stacks"
-  chainId?: number;   // EVM chain ID (undefined for non-EVM)
+  v1Id: string; // Short name: "base", "solana", "stacks"
+  v2Id: string; // CAIP-2: "eip155:8453", "solana:5eykt4..."
+  name: string; // Human name: "Base", "Solana"
+  type: NetworkType; // "evm" | "solana" | "stacks"
+  chainId?: number; // EVM chain ID (undefined for non-EVM)
   testnet: boolean;
 }
 
 type NetworkType = 'evm' | 'solana' | 'stacks';
 
 /** Look up a network by either v1 or v2 ID */
-function getNetwork(id: string): NetworkInfo | undefined
+function getNetwork(id: string): NetworkInfo | undefined;
 
 /** Get the network type from any ID */
-function getNetworkType(id: string): NetworkType | undefined
+function getNetworkType(id: string): NetworkType | undefined;
 
 /** Convert v1 short name to CAIP-2 */
-function toV2NetworkId(id: string): string
+function toV2NetworkId(id: string): string;
 
 /** Convert CAIP-2 to v1 short name */
-function toV1NetworkId(id: string): string
+function toV1NetworkId(id: string): string;
 
 /** Check if a network ID is recognized */
-function isValidNetwork(id: string): boolean
+function isValidNetwork(id: string): boolean;
 
 /** Get all mainnet networks */
-function getMainnets(): NetworkInfo[]
+function getMainnets(): NetworkInfo[];
 
 /** Get all testnet networks */
-function getTestnets(): NetworkInfo[]
+function getTestnets(): NetworkInfo[];
 ```
 
 ---
@@ -427,26 +431,26 @@ class ConfigurationError extends FacilitatorError {
 
 ```typescript
 /** Check if a value is a valid PaymentPayload (v1 or v2) */
-function isPaymentPayload(value: unknown): value is PaymentPayload
+function isPaymentPayload(value: unknown): value is PaymentPayload;
 
 /** Narrow to v1 payload */
-function isPaymentPayloadV1(value: unknown): value is PaymentPayloadV1
+function isPaymentPayloadV1(value: unknown): value is PaymentPayloadV1;
 
 /** Narrow to v2 payload */
-function isPaymentPayloadV2(value: unknown): value is PaymentPayloadV2
+function isPaymentPayloadV2(value: unknown): value is PaymentPayloadV2;
 
 /** Check for v1 requirements (has maxAmountRequired) */
-function isPaymentRequirementsV1(value: unknown): value is PaymentRequirementsV1
+function isPaymentRequirementsV1(value: unknown): value is PaymentRequirementsV1;
 
 /** Check for v2 requirements (has amount, no maxAmountRequired) */
-function isPaymentRequirementsV2(value: unknown): value is PaymentRequirementsV2
+function isPaymentRequirementsV2(value: unknown): value is PaymentRequirementsV2;
 
 /** Extract x402 version as literal 1 | 2 */
-function getVersion(payload: PaymentPayload): 1 | 2
+function getVersion(payload: PaymentPayload): 1 | 2;
 
 /** Safe version extraction with backward compat (defaults to 1) */
-function getVersionSafe(payload: unknown): 1 | 2
+function getVersionSafe(payload: unknown): 1 | 2;
 
 /** Version-agnostic scheme + network extraction */
-function getSchemeNetwork(payload: PaymentPayload): { scheme: string; network: string }
+function getSchemeNetwork(payload: PaymentPayload): { scheme: string; network: string };
 ```

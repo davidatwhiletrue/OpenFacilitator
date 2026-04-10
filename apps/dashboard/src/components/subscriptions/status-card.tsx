@@ -51,7 +51,7 @@ export function StatusCard({
   onSubscribe,
   isSubscribing,
   onReactivate,
-  isReactivating
+  isReactivating,
 }: StatusCardProps) {
   const state = subscription?.state || 'never';
   const config = statusConfig[state];
@@ -77,11 +77,14 @@ export function StatusCard({
           </div>
         </div>
 
-        {state === 'active' && subscription?.facilitatorCount && subscription.facilitatorCount > 0 && (
-          <p className="text-sm text-muted-foreground">
-            {subscription.facilitatorCount} active facilitator{subscription.facilitatorCount !== 1 ? 's' : ''}
-          </p>
-        )}
+        {state === 'active' &&
+          subscription?.facilitatorCount &&
+          subscription.facilitatorCount > 0 && (
+            <p className="text-sm text-muted-foreground">
+              {subscription.facilitatorCount} active facilitator
+              {subscription.facilitatorCount !== 1 ? 's' : ''}
+            </p>
+          )}
 
         {state === 'active' && subscription?.expires && !subscription?.facilitatorCount && (
           <p className="text-sm text-muted-foreground">
@@ -91,13 +94,21 @@ export function StatusCard({
 
         {state === 'pending' && subscription?.gracePeriod && (
           <div className="space-y-3">
-            <div className={`flex items-center gap-2 p-3 rounded-lg ${isUrgent ? 'bg-red-50 dark:bg-red-950/30' : 'bg-amber-50 dark:bg-amber-950/30'}`}>
-              <AlertTriangle className={`w-5 h-5 flex-shrink-0 ${isUrgent ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`} />
+            <div
+              className={`flex items-center gap-2 p-3 rounded-lg ${isUrgent ? 'bg-red-50 dark:bg-red-950/30' : 'bg-amber-50 dark:bg-amber-950/30'}`}
+            >
+              <AlertTriangle
+                className={`w-5 h-5 flex-shrink-0 ${isUrgent ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}
+              />
               <div>
-                <p className={`text-sm font-medium ${isUrgent ? 'text-red-900 dark:text-red-200' : 'text-amber-900 dark:text-amber-200'}`}>
+                <p
+                  className={`text-sm font-medium ${isUrgent ? 'text-red-900 dark:text-red-200' : 'text-amber-900 dark:text-amber-200'}`}
+                >
                   {daysRemaining} {daysRemaining === 1 ? 'day' : 'days'} left to fund wallet
                 </p>
-                <p className={`text-xs ${isUrgent ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}>
+                <p
+                  className={`text-xs ${isUrgent ? 'text-red-700 dark:text-red-300' : 'text-amber-700 dark:text-amber-300'}`}
+                >
                   Fund your wallet to continue service
                 </p>
               </div>
@@ -117,15 +128,9 @@ export function StatusCard({
 
         {state === 'inactive' && (
           <div className="space-y-3">
-            <p className="text-sm text-red-600 dark:text-red-400">
-              Your subscription has expired
-            </p>
+            <p className="text-sm text-red-600 dark:text-red-400">Your subscription has expired</p>
             {onSubscribe && (
-              <Button
-                onClick={onSubscribe}
-                className="w-full"
-                disabled={isSubscribing}
-              >
+              <Button onClick={onSubscribe} className="w-full" disabled={isSubscribing}>
                 {isSubscribing ? 'Processing...' : 'Subscribe'}
               </Button>
             )}

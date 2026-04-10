@@ -18,8 +18,8 @@ affects: [sdk-documentation, client-applications, facilitator-integration]
 tech-stack:
   added: []
   patterns:
-    - "Entry-point validation with getVersionSafe before processing"
-    - "Backward compatibility: missing x402Version treated as v1"
+    - 'Entry-point validation with getVersionSafe before processing'
+    - 'Backward compatibility: missing x402Version treated as v1'
 
 key-files:
   created: []
@@ -29,13 +29,13 @@ key-files:
     - packages/sdk/src/index.ts
 
 key-decisions:
-  - "getVersionSafe separate from getVersion - entry-point validator vs type-safe accessor"
-  - "Missing x402Version defaults to v1 for backward compatibility with pre-versioning payloads"
-  - "Unsupported versions throw descriptive error before any network request"
+  - 'getVersionSafe separate from getVersion - entry-point validator vs type-safe accessor'
+  - 'Missing x402Version defaults to v1 for backward compatibility with pre-versioning payloads'
+  - 'Unsupported versions throw descriptive error before any network request'
 
 patterns-established:
-  - "Entry-point validation: Use getVersionSafe at method entry to validate unknown inputs"
-  - "Backward compatibility: Missing version treated as v1, not error"
+  - 'Entry-point validation: Use getVersionSafe at method entry to validate unknown inputs'
+  - 'Backward compatibility: Missing version treated as v1, not error'
 
 # Metrics
 duration: 3min
@@ -55,6 +55,7 @@ completed: 2026-01-21
 - **Files modified:** 3
 
 ## Accomplishments
+
 - Added `getVersionSafe` utility that accepts `unknown` input and returns validated 1 | 2
 - Missing x402Version defaults to 1 for backward compatibility with pre-versioning payloads
 - Invalid versions throw descriptive error: "Unsupported x402 version: X. SDK supports versions 1 and 2."
@@ -68,28 +69,35 @@ Each task was committed atomically:
 2. **Task 2: Add version validation to verify/settle** - `14f8abf` (feat)
 
 ## Files Created/Modified
+
 - `packages/sdk/src/utils.ts` - Added getVersionSafe utility function
 - `packages/sdk/src/client.ts` - Updated verify() and settle() to use getVersionSafe
 - `packages/sdk/src/index.ts` - Exported getVersionSafe from package
 
 ## Decisions Made
+
 - **getVersionSafe vs getVersion:** Keep both - getVersionSafe accepts `unknown` for entry-point validation, getVersion accepts typed PaymentPayload for internal use after validation
 - **Backward compatibility approach:** Missing x402Version returns 1 (not error) to support pre-versioning clients
 
 ## Deviations from Plan
+
 None - plan executed exactly as written.
 
 ## Issues Encountered
+
 None
 
 ## User Setup Required
+
 None - no external service configuration required.
 
 ## Next Phase Readiness
+
 - SDK method updates complete for Phase 14
 - verify() and settle() handle v1/v2 payloads with proper validation
 - Ready for Phase 15 documentation updates
 
 ---
-*Phase: 14-sdk-method-updates*
-*Completed: 2026-01-21*
+
+_Phase: 14-sdk-method-updates_
+_Completed: 2026-01-21_

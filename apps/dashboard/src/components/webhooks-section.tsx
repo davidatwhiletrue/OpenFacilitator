@@ -59,7 +59,11 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [newSecret, setNewSecret] = useState<string | null>(null);
   const [showSecret, setShowSecret] = useState(false);
-  const [testResult, setTestResult] = useState<{ webhookId: string; success: boolean; message: string } | null>(null);
+  const [testResult, setTestResult] = useState<{
+    webhookId: string;
+    success: boolean;
+    message: string;
+  } | null>(null);
 
   // Form state
   const [name, setName] = useState('');
@@ -89,8 +93,10 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: { webhookId: string; updates: Parameters<typeof api.updateWebhookEntity>[2] }) =>
-      api.updateWebhookEntity(facilitatorId, data.webhookId, data.updates),
+    mutationFn: (data: {
+      webhookId: string;
+      updates: Parameters<typeof api.updateWebhookEntity>[2];
+    }) => api.updateWebhookEntity(facilitatorId, data.webhookId, data.updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['webhooks', facilitatorId] });
       setIsEditOpen(false);
@@ -142,7 +148,7 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
 
   const toggleEvent = (event: string) => {
     if (events.includes(event)) {
-      setEvents(events.filter(e => e !== event));
+      setEvents(events.filter((e) => e !== event));
     } else {
       setEvents([...events, event]);
     }
@@ -185,20 +191,18 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
                 <div
                   key={webhook.id}
                   className={cn(
-                    "flex items-center justify-between p-4 rounded-lg border",
-                    !webhook.active && "opacity-60"
+                    'flex items-center justify-between p-4 rounded-lg border',
+                    !webhook.active && 'opacity-60'
                   )}
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{webhook.name}</span>
-                      <Badge variant={webhook.active ? "default" : "secondary"}>
+                      <Badge variant={webhook.active ? 'default' : 'secondary'}>
                         {webhook.active ? 'Active' : 'Inactive'}
                       </Badge>
                     </div>
-                    <p className="text-sm text-muted-foreground truncate mt-1">
-                      {webhook.url}
-                    </p>
+                    <p className="text-sm text-muted-foreground truncate mt-1">{webhook.url}</p>
                     <div className="flex gap-1 mt-2">
                       {webhook.events.map((event) => (
                         <Badge key={event} variant="secondary" className="text-xs">
@@ -207,10 +211,12 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
                       ))}
                     </div>
                     {testResult?.webhookId === webhook.id && (
-                      <p className={cn(
-                        "text-sm mt-2",
-                        testResult.success ? "text-green-600" : "text-red-600"
-                      )}>
+                      <p
+                        className={cn(
+                          'text-sm mt-2',
+                          testResult.success ? 'text-green-600' : 'text-red-600'
+                        )}
+                      >
                         {testResult.message}
                       </p>
                     )}
@@ -259,7 +265,9 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
                             </>
                           )}
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => regenerateSecretMutation.mutate(webhook.id)}>
+                        <DropdownMenuItem
+                          onClick={() => regenerateSecretMutation.mutate(webhook.id)}
+                        >
                           <RefreshCw className="h-4 w-4 mr-2" />
                           Regenerate Secret
                         </DropdownMenuItem>
@@ -315,7 +323,7 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
                 {EVENT_OPTIONS.map((event) => (
                   <Badge
                     key={event.value}
-                    variant={events.includes(event.value) ? "default" : "outline"}
+                    variant={events.includes(event.value) ? 'default' : 'outline'}
                     className="cursor-pointer"
                     onClick={() => toggleEvent(event.value)}
                   >
@@ -333,9 +341,7 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
               onClick={() => createMutation.mutate()}
               disabled={!name || !url || events.length === 0 || createMutation.isPending}
             >
-              {createMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : null}
+              {createMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Create Webhook
             </Button>
           </DialogFooter>
@@ -352,19 +358,11 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="edit-name">Name</Label>
-              <Input
-                id="edit-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+              <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="edit-url">URL</Label>
-              <Input
-                id="edit-url"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-              />
+              <Input id="edit-url" value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label>Events</Label>
@@ -372,7 +370,7 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
                 {EVENT_OPTIONS.map((event) => (
                   <Badge
                     key={event.value}
-                    variant={events.includes(event.value) ? "default" : "outline"}
+                    variant={events.includes(event.value) ? 'default' : 'outline'}
                     className="cursor-pointer"
                     onClick={() => toggleEvent(event.value)}
                   >
@@ -400,9 +398,7 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
               }
               disabled={!name || !url || events.length === 0 || updateMutation.isPending}
             >
-              {updateMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : null}
+              {updateMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Save Changes
             </Button>
           </DialogFooter>
@@ -425,11 +421,7 @@ export function WebhooksSection({ facilitatorId, facilitator }: WebhooksSectionP
                 value={showSecret ? newSecret || '' : '***********************************'}
                 className="font-mono text-sm"
               />
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowSecret(!showSecret)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => setShowSecret(!showSecret)}>
                 {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
               <Button

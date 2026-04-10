@@ -121,7 +121,9 @@ export function getTransactionStats(facilitatorId: string): {
 } {
   const db = getDatabase();
 
-  const totalStmt = db.prepare('SELECT COUNT(*) as count FROM transactions WHERE facilitator_id = ?');
+  const totalStmt = db.prepare(
+    'SELECT COUNT(*) as count FROM transactions WHERE facilitator_id = ?'
+  );
   const total = (totalStmt.get(facilitatorId) as { count: number }).count;
 
   const verifiedStmt = db.prepare(
@@ -335,4 +337,3 @@ export function getGlobalStats(): {
     })),
   };
 }
-

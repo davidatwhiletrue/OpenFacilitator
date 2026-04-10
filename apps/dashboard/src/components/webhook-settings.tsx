@@ -104,9 +104,7 @@ export function WebhookSettings({ facilitatorId }: WebhookSettingsProps) {
           <Webhook className="w-4 h-4" />
           Webhooks
         </CardTitle>
-        <CardDescription>
-          Receive HTTP notifications when payments are settled
-        </CardDescription>
+        <CardDescription>Receive HTTP notifications when payments are settled</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {webhook?.webhookUrl ? (
@@ -140,19 +138,15 @@ export function WebhookSettings({ facilitatorId }: WebhookSettingsProps) {
                   <code className="flex-1 text-sm bg-background p-2 rounded font-mono break-all">
                     {showSecret ? newSecret : '••••••••••••••••••••••••••••••••'}
                   </code>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowSecret(!showSecret)}
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => setShowSecret(!showSecret)}>
                     {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={copySecret}
-                  >
-                    {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                  <Button variant="ghost" size="sm" onClick={copySecret}>
+                    {copied ? (
+                      <Check className="w-4 h-4 text-green-500" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
                   </Button>
                 </div>
               </div>
@@ -190,11 +184,13 @@ export function WebhookSettings({ facilitatorId }: WebhookSettingsProps) {
 
             {/* Test result */}
             {testResult && (
-              <div className={`p-3 rounded-lg text-sm ${
-                testResult.success
-                  ? 'bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/30'
-                  : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30'
-              }`}>
+              <div
+                className={`p-3 rounded-lg text-sm ${
+                  testResult.success
+                    ? 'bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/30'
+                    : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30'
+                }`}
+              >
                 {testResult.message}
               </div>
             )}
@@ -221,7 +217,8 @@ export function WebhookSettings({ facilitatorId }: WebhookSettingsProps) {
                 onChange={(e) => setWebhookUrl(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                We'll POST to this URL when payments are settled. A signing secret will be generated automatically.
+                We'll POST to this URL when payments are settled. A signing secret will be generated
+                automatically.
               </p>
             </div>
             <Button

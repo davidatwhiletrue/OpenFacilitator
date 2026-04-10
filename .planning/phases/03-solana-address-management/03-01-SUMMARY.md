@@ -17,11 +17,11 @@ affects: [03-02, 04-evm-address-management]
 # Tech tracking
 tech-stack:
   added:
-    - "@solana/wallet-adapter-react"
-    - "@solana/wallet-adapter-react-ui"
-    - "@solana/wallet-adapter-wallets"
-    - "@solana/wallet-adapter-base"
-    - "@noble/curves"
+    - '@solana/wallet-adapter-react'
+    - '@solana/wallet-adapter-react-ui'
+    - '@solana/wallet-adapter-wallets'
+    - '@solana/wallet-adapter-base'
+    - '@noble/curves'
   patterns:
     - Wallet adapter provider nesting (ConnectionProvider > WalletProvider > WalletModalProvider)
     - Ed25519 signature verification using @noble/curves
@@ -36,14 +36,14 @@ key-files:
     - packages/server/src/routes/rewards.ts
 
 key-decisions:
-  - "D-03-01-001: 5 address limit per user - enough for multiple pay-to addresses without enabling abuse"
-  - "D-03-01-002: Mainnet network with auto-detect wallets (empty wallets array) - standard wallet support"
-  - "D-03-01-003: autoConnect=false - user explicitly triggers wallet connection"
+  - 'D-03-01-001: 5 address limit per user - enough for multiple pay-to addresses without enabling abuse'
+  - 'D-03-01-002: Mainnet network with auto-detect wallets (empty wallets array) - standard wallet support'
+  - 'D-03-01-003: autoConnect=false - user explicitly triggers wallet connection'
 
 patterns-established:
   - "Verification message format: title, blank, 'Sign to verify ownership of:', address, blank, cost disclaimer"
-  - "Base58 signature encoding for client-server transmission"
-  - "Provider order: QueryClientProvider > ThemeProvider > SolanaProvider > AuthProvider"
+  - 'Base58 signature encoding for client-server transmission'
+  - 'Provider order: QueryClientProvider > ThemeProvider > SolanaProvider > AuthProvider'
 
 # Metrics
 duration: 6min
@@ -99,6 +99,7 @@ Each task was committed atomically:
 ### Auto-fixed Issues
 
 **1. [Rule 3 - Blocking] Added @solana/web3.js to dashboard**
+
 - **Found during:** Task 1 (Build verification)
 - **Issue:** TypeScript couldn't find @solana/web3.js module for clusterApiUrl import
 - **Fix:** Added @solana/web3.js as direct dependency in dashboard package.json
@@ -107,6 +108,7 @@ Each task was committed atomically:
 - **Committed in:** 9dac184 (Task 1 commit)
 
 **2. [Rule 3 - Blocking] Fixed @noble/curves import path**
+
 - **Found during:** Task 2 (Build verification)
 - **Issue:** Import `@noble/curves/ed25519` failed - package exports require `.js` extension with NodeNext moduleResolution
 - **Fix:** Changed import to `@noble/curves/ed25519.js`
@@ -135,5 +137,6 @@ None - no external service configuration required.
 - All verification checks pass (dashboard build, server build)
 
 ---
-*Phase: 03-solana-address-management*
-*Completed: 2026-01-19*
+
+_Phase: 03-solana-address-management_
+_Completed: 2026-01-19_

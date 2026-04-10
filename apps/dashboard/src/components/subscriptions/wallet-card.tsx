@@ -81,10 +81,14 @@ export function WalletCard({
       <CardHeader className="relative pb-2">
         <CardTitle className="text-base font-medium flex items-center gap-2">
           {/* Chain logo placeholder - using first letter as fallback */}
-          <div className={cn(
-            'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold',
-            network === 'solana' ? 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400' : 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-          )}>
+          <div
+            className={cn(
+              'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold',
+              network === 'solana'
+                ? 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400'
+                : 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
+            )}
+          >
             {config.name[0]}
           </div>
           {config.name} Wallet
@@ -95,14 +99,8 @@ export function WalletCard({
         {!hasWallet ? (
           /* No wallet state */
           <div className="text-center py-4">
-            <p className="text-sm text-muted-foreground mb-3">
-              No {config.name} wallet yet
-            </p>
-            <Button
-              onClick={onCreate}
-              disabled={isCreating}
-              size="sm"
-            >
+            <p className="text-sm text-muted-foreground mb-3">No {config.name} wallet yet</p>
+            <Button onClick={onCreate} disabled={isCreating} size="sm">
               {isCreating ? 'Creating...' : `Create ${config.name} Wallet`}
             </Button>
           </div>
@@ -115,12 +113,15 @@ export function WalletCard({
                 {isLoading || isRefreshing ? (
                   <div className="h-8 w-24 bg-muted animate-pulse rounded" />
                 ) : (
-                  <p className={cn(
-                    'text-2xl font-bold transition-colors duration-500',
-                    justUpdated && 'text-green-500',
-                    isZeroBalance && 'text-muted-foreground'
-                  )}>
-                    {balance} <span className="text-base font-normal text-muted-foreground">USDC</span>
+                  <p
+                    className={cn(
+                      'text-2xl font-bold transition-colors duration-500',
+                      justUpdated && 'text-green-500',
+                      isZeroBalance && 'text-muted-foreground'
+                    )}
+                  >
+                    {balance}{' '}
+                    <span className="text-base font-normal text-muted-foreground">USDC</span>
                   </p>
                 )}
                 <Button

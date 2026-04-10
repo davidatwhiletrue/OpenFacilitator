@@ -15,11 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { CampaignCard } from '@/components/campaigns/campaign-card';
 import { CampaignForm } from '@/components/campaigns/campaign-form';
 import { api, type Campaign } from '@/lib/api';
@@ -136,15 +132,20 @@ export default function CampaignAdminPage() {
   const draftCampaigns = campaigns?.filter((c) => c.status === 'draft') ?? [];
   const endedCampaigns = campaigns?.filter((c) => c.status === 'ended') ?? [];
 
-  const confirmMessages: Record<ConfirmAction['type'], { title: string; description: string; action: string }> = {
+  const confirmMessages: Record<
+    ConfirmAction['type'],
+    { title: string; description: string; action: string }
+  > = {
     publish: {
       title: 'Publish Campaign',
-      description: 'This will make the campaign visible to users. It will become active when the start date is reached.',
+      description:
+        'This will make the campaign visible to users. It will become active when the start date is reached.',
       action: 'Publish',
     },
     end: {
       title: 'End Campaign Early',
-      description: 'This will immediately end the campaign. Users will keep any rewards they have already earned. This action cannot be undone.',
+      description:
+        'This will immediately end the campaign. Users will keep any rewards they have already earned. This action cannot be undone.',
       action: 'End Campaign',
     },
     delete: {
@@ -177,9 +178,7 @@ export default function CampaignAdminPage() {
               <Trophy className="h-8 w-8 text-primary" />
               Campaign Management
             </h1>
-            <p className="text-muted-foreground mt-2">
-              Create and manage rewards campaigns.
-            </p>
+            <p className="text-muted-foreground mt-2">Create and manage rewards campaigns.</p>
           </div>
           <Button onClick={() => setFormOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
@@ -216,7 +215,8 @@ export default function CampaignAdminPage() {
               <div>
                 <h2 className="text-lg font-semibold mb-4">Published Campaigns</h2>
                 <p className="text-sm text-muted-foreground mb-4">
-                  These campaigns are visible to users and will become active when their start date is reached.
+                  These campaigns are visible to users and will become active when their start date
+                  is reached.
                 </p>
                 <div className="space-y-4">
                   {publishedCampaigns.map((campaign) => (
@@ -272,11 +272,7 @@ export default function CampaignAdminPage() {
                 <CollapsibleContent className="pt-4">
                   <div className="space-y-4">
                     {endedCampaigns.map((campaign) => (
-                      <CampaignCard
-                        key={campaign.id}
-                        campaign={campaign}
-                        isAdmin={false}
-                      />
+                      <CampaignCard key={campaign.id} campaign={campaign} isAdmin={false} />
                     ))}
                   </div>
                 </CollapsibleContent>
@@ -286,17 +282,15 @@ export default function CampaignAdminPage() {
         )}
 
         {/* Campaign Form Modal */}
-        <CampaignForm
-          open={formOpen}
-          onOpenChange={handleFormClose}
-          campaign={editCampaign}
-        />
+        <CampaignForm open={formOpen} onOpenChange={handleFormClose} campaign={editCampaign} />
 
         {/* Confirmation Dialog */}
         <Dialog open={!!confirmAction} onOpenChange={() => setConfirmAction(null)}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{confirmAction && confirmMessages[confirmAction.type].title}</DialogTitle>
+              <DialogTitle>
+                {confirmAction && confirmMessages[confirmAction.type].title}
+              </DialogTitle>
               <DialogDescription>
                 {confirmAction && confirmMessages[confirmAction.type].description}
               </DialogDescription>

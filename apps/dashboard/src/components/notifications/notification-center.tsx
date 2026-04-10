@@ -42,11 +42,7 @@ export function NotificationCenter() {
       </div>
       <div className="overflow-y-auto">
         {notifications.map((notification) => (
-          <NotificationItem
-            key={notification.id}
-            notification={notification}
-            onDismiss={dismiss}
-          />
+          <NotificationItem key={notification.id} notification={notification} onDismiss={dismiss} />
         ))}
       </div>
     </div>

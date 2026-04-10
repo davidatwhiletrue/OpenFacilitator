@@ -1,6 +1,6 @@
 /**
  * Railway API client for managing custom domains
- * 
+ *
  * Railway uses a GraphQL API: https://docs.railway.app/reference/public-api
  */
 
@@ -48,7 +48,9 @@ function getConfig(): RailwayConfig {
   const projectId = process.env.RAILWAY_PROJECT_ID;
 
   if (!apiToken || !serviceId || !environmentId || !projectId) {
-    throw new Error('Missing Railway configuration. Set RAILWAY_TOKEN and ensure RAILWAY_PROJECT_ID is available');
+    throw new Error(
+      'Missing Railway configuration. Set RAILWAY_TOKEN and ensure RAILWAY_PROJECT_ID is available'
+    );
   }
 
   return { apiToken, serviceId, environmentId, projectId };
@@ -59,12 +61,12 @@ function getConfig(): RailwayConfig {
  */
 async function railwayQuery<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   const config = getConfig();
-  
+
   console.log('Railway API request:', {
     url: RAILWAY_API_URL,
     variables: JSON.stringify(variables, null, 2),
   });
-  
+
   // Railway uses different headers based on token type:
   // - Project tokens: 'Project-Access-Token'
   // - Account tokens: 'Authorization: Bearer'
@@ -73,25 +75,28 @@ async function railwayQuery<T>(query: string, variables: Record<string, unknown>
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${config.apiToken}`,
+      Authorization: `Bearer ${config.apiToken}`,
     },
     body: JSON.stringify({ query, variables }),
   });
 
-  const result = await response.json() as { data?: T; errors?: Array<{ message: string; extensions?: unknown; path?: string[] }> };
-  
+  const result = (await response.json()) as {
+    data?: T;
+    errors?: Array<{ message: string; extensions?: unknown; path?: string[] }>;
+  };
+
   console.log('Railway API response:', {
     status: response.status,
     data: result.data,
     errors: result.errors,
   });
-  
+
   if (!response.ok) {
     console.error('Railway API HTTP error:', response.status, response.statusText);
     const errorMessage = result.errors?.[0]?.message || `${response.status} ${response.statusText}`;
     throw new Error(`Railway API error: ${errorMessage}`);
   }
-  
+
   if (result.errors && result.errors.length > 0) {
     console.error('Railway GraphQL errors:', JSON.stringify(result.errors, null, 2));
     throw new Error(`Railway API error: ${result.errors[0]?.message || 'Unknown error'}`);
@@ -106,7 +111,7 @@ async function railwayQuery<T>(query: string, variables: Record<string, unknown>
 export async function addCustomDomain(domain: string): Promise<CustomDomainResult> {
   try {
     const config = getConfig();
-    
+
     const mutation = `
       mutation customDomainCreate($input: CustomDomainCreateInput!) {
         customDomainCreate(input: $input) {
@@ -177,7 +182,7 @@ export async function addCustomDomain(domain: string): Promise<CustomDomainResul
 export async function removeCustomDomain(domain: string): Promise<CustomDomainResult> {
   try {
     const config = getConfig();
-    
+
     // First, get the domain ID using the domains query
     const domainsQuery = `
       query domains($projectId: String!, $serviceId: String!, $environmentId: String!) {
@@ -200,9 +205,7 @@ export async function removeCustomDomain(domain: string): Promise<CustomDomainRe
       environmentId: config.environmentId,
     });
 
-    const domainEntry = domainsResult.domains.customDomains.find(
-      (d) => d.domain === domain
-    );
+    const domainEntry = domainsResult.domains.customDomains.find((d) => d.domain === domain);
 
     if (!domainEntry) {
       return {
@@ -239,7 +242,7 @@ export async function removeCustomDomain(domain: string): Promise<CustomDomainRe
 export async function getDomainStatus(domain: string): Promise<DomainStatus | null> {
   try {
     const config = getConfig();
-    
+
     // Use the domains query with all three required IDs
     const query = `
       query domains($projectId: String!, $serviceId: String!, $environmentId: String!) {
@@ -285,9 +288,7 @@ export async function getDomainStatus(domain: string): Promise<DomainStatus | nu
       environmentId: config.environmentId,
     });
 
-    const domainEntry = result.domains.customDomains.find(
-      (d) => d.domain === domain
-    );
+    const domainEntry = result.domains.customDomains.find((d) => d.domain === domain);
 
     if (!domainEntry) {
       return null;
@@ -325,4 +326,3 @@ export function isRailwayConfigured(): boolean {
     process.env.RAILWAY_PROJECT_ID
   );
 }
-

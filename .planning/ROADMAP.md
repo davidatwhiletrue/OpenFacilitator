@@ -31,5 +31,5 @@ See: milestones/v1.2-ROADMAP.md for archived v1.2 phase details.
 
 ---
 
-*Next milestone: Run `/gsd:new-milestone` to define*
-*Last updated: 2026-01-23 — v1.2 milestone archived*
+_Next milestone: Run `/gsd:new-milestone` to define_
+_Last updated: 2026-01-23 — v1.2 milestone archived_

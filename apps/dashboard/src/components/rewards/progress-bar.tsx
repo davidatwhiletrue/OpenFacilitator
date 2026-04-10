@@ -33,9 +33,7 @@ export function ProgressBar({ current, threshold, className }: ProgressBarProps)
         <span className="font-medium">
           {formatUSDC(current)} / {formatUSDC(threshold)}
         </span>
-        <span className="text-muted-foreground">
-          ({percentage.toFixed(1)}%)
-        </span>
+        <span className="text-muted-foreground">({percentage.toFixed(1)}%)</span>
       </div>
 
       {/* Progress bar */}

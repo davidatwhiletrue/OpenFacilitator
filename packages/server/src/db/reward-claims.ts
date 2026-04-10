@@ -52,11 +52,16 @@ export function getRewardClaimsByUser(userId: string): RewardClaimRecord[] {
 
 export function getRewardClaimsByCampaign(campaignId: string): RewardClaimRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM reward_claims WHERE campaign_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM reward_claims WHERE campaign_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(campaignId) as RewardClaimRecord[];
 }
 
-export function getRewardClaimByUserAndCampaign(userId: string, campaignId: string): RewardClaimRecord | null {
+export function getRewardClaimByUserAndCampaign(
+  userId: string,
+  campaignId: string
+): RewardClaimRecord | null {
   const db = getDatabase();
   const stmt = db.prepare('SELECT * FROM reward_claims WHERE user_id = ? AND campaign_id = ?');
   return (stmt.get(userId, campaignId) as RewardClaimRecord) || null;

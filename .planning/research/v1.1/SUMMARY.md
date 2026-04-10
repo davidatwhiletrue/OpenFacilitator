@@ -20,6 +20,7 @@ For refund documentation, the existing MDX documentation structure provides a cl
 The SDK already uses the correct stack. Updates involve type definitions only, no new dependencies required.
 
 **Core technologies:**
+
 - **@x402/core@2.2.0**: Source of truth for PaymentPayload types - re-export or align with these types
 - **TypeScript discriminated unions**: Standard pattern for versioned types with literal discriminants
 - **MDX documentation**: Dashboard already uses MDX for docs, continue same pattern
@@ -29,18 +30,21 @@ See [STACK.md](../STACK.md) for verified type definitions from @x402/core.
 ### Expected Features
 
 **Must have (table stakes):**
+
 - Type-safe version discrimination (consumers need TypeScript to narrow types correctly)
 - Backward compatible `verify()` and `settle()` (existing v1 code must not break)
 - Helper to extract scheme/network (version-agnostic utility function)
 - Refund guide covering setup, integration, and claim lifecycle
 
 **Should have (differentiators):**
+
 - Type guards `isPaymentPayloadV1()` and `isPaymentPayloadV2()` (enable manual discrimination)
 - Version-specific type exports (allow consumers to be explicit)
 - Exhaustive checking utilities (`assertNever` helper for switch statements)
 - Code examples for Hono, Express, and manual integration patterns
 
 **Defer (v2+):**
+
 - Auto-migration of payloads between versions (creates hidden complexity, signatures would be invalid)
 - Deprecation warnings for v1 (v1 is still valid, support both equally)
 - Video/screenshot documentation (code examples sufficient for v1.1)
@@ -52,6 +56,7 @@ See [FEATURES.md](../FEATURES.md) for feature analysis and recommended type patt
 The SDK is a standalone package (`packages/sdk/`) with clear boundaries. Type changes are isolated to `types.ts` and `utils.ts`. Documentation lives in `apps/dashboard/src/app/docs/` as MDX files with sidebar navigation managed in `Sidebar.tsx`.
 
 **Major components affected:**
+
 1. **types.ts** - Add PaymentPayloadV1, PaymentPayloadV2 interfaces with literal discriminants
 2. **utils.ts** - Update isPaymentPayload, add version-specific guards
 3. **docs/sdk/refunds/page.mdx** - New refund documentation page
@@ -82,6 +87,7 @@ Based on research, suggested phase structure:
 **Rationale:** Type definitions are foundational. Type guards and other utilities depend on correct interface definitions.
 
 **Delivers:**
+
 - PaymentPayloadV1 interface with `x402Version: 1` literal discriminant
 - PaymentPayloadV2 interface with `x402Version: 2` literal and `accepted` structure
 - PaymentPayload union type
@@ -96,6 +102,7 @@ Based on research, suggested phase structure:
 **Rationale:** Depends on Phase 1 types. Guards enable consumers to properly narrow unions.
 
 **Delivers:**
+
 - `isPaymentPayloadV1()` and `isPaymentPayloadV2()` type guards
 - Updated `isPaymentPayload()` that composes version-specific guards
 - `getSchemeNetwork()` version-agnostic helper
@@ -110,6 +117,7 @@ Based on research, suggested phase structure:
 **Rationale:** Final SDK phase. Verify all exports, run build, update version.
 
 **Delivers:**
+
 - Updated `index.ts` with all new type exports
 - Successful SDK build (`pnpm --filter=@openfacilitator/sdk build`)
 - Updated package version (minor bump - additive changes only)
@@ -121,6 +129,7 @@ Based on research, suggested phase structure:
 **Rationale:** Independent of SDK type changes. Can be done in parallel or after SDK phases.
 
 **Delivers:**
+
 - `docs/sdk/refunds/page.mdx` with full refund how-to guide
 - Updated sidebar navigation
 - Updated mobile navigation menu
@@ -139,6 +148,7 @@ Based on research, suggested phase structure:
 ### Research Flags
 
 Phases with standard patterns (skip research-phase):
+
 - **Phase 1-3 (SDK):** TypeScript discriminated union patterns are well-documented. Research complete.
 - **Phase 4 (Docs):** MDX documentation follows existing pattern in codebase. No research needed.
 
@@ -146,12 +156,12 @@ No phases require additional research. Both deliverables have clear implementati
 
 ## Confidence Assessment
 
-| Area | Confidence | Notes |
-|------|------------|-------|
-| Stack | HIGH | @x402/core types verified from npm package source |
-| Features | HIGH | Clear table stakes vs differentiators based on SDK consumer needs |
-| Architecture | HIGH | Codebase grep found all integration points |
-| Pitfalls | HIGH | TypeScript handbook + multiple GitHub issues verified patterns |
+| Area         | Confidence | Notes                                                             |
+| ------------ | ---------- | ----------------------------------------------------------------- |
+| Stack        | HIGH       | @x402/core types verified from npm package source                 |
+| Features     | HIGH       | Clear table stakes vs differentiators based on SDK consumer needs |
+| Architecture | HIGH       | Codebase grep found all integration points                        |
+| Pitfalls     | HIGH       | TypeScript handbook + multiple GitHub issues verified patterns    |
 
 **Overall confidence:** HIGH
 
@@ -164,20 +174,24 @@ No phases require additional research. Both deliverables have clear implementati
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - @x402/core@2.2.0 npm package (dist/cjs/mechanisms-CzuGzYsS.d.ts) - verified type definitions
 - TypeScript Handbook: Narrowing - official documentation
 - semver-ts.org: Breaking Changes - formal specification
 
 ### Secondary (MEDIUM confidence)
+
 - x402 GitHub Repository (github.com/coinbase/x402) - protocol source
 - Effective TypeScript: Type Guards - verified pattern guidance
 - TkDodo: Omit for Discriminated Unions - utility type limitations
 
 ### Tertiary (verified via TypeScript issues)
+
 - TypeScript #54745: Spreading widens discriminated unions
 - TypeScript #48522: Non-literal discriminants don't narrow
 - TypeScript #51197: Boolean discriminants unreliable
 
 ---
-*Research completed: 2026-01-20*
-*Ready for roadmap: yes*
+
+_Research completed: 2026-01-20_
+_Ready for roadmap: yes_

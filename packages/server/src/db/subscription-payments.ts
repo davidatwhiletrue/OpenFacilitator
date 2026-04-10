@@ -101,7 +101,7 @@ export function getSubscriptionPaymentsByUser(
 
   const payments = stmt.all(userId, limit, offset) as SubscriptionPaymentRow[];
 
-  return payments.map(p => ({
+  return payments.map((p) => ({
     ...p,
     is_fallback: Boolean(p.is_fallback),
   }));
@@ -110,7 +110,10 @@ export function getSubscriptionPaymentsByUser(
 /**
  * Get recent payment attempts for a user (for retry logic)
  */
-export function getRecentPaymentAttempts(userId: string, hours: number = 24): SubscriptionPayment[] {
+export function getRecentPaymentAttempts(
+  userId: string,
+  hours: number = 24
+): SubscriptionPayment[] {
   const db = getDatabase();
   const stmt = db.prepare(`
     SELECT * FROM subscription_payments
@@ -121,7 +124,7 @@ export function getRecentPaymentAttempts(userId: string, hours: number = 24): Su
 
   const payments = stmt.all(userId, hours) as SubscriptionPaymentRow[];
 
-  return payments.map(p => ({
+  return payments.map((p) => ({
     ...p,
     is_fallback: Boolean(p.is_fallback),
   }));

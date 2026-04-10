@@ -99,12 +99,7 @@ export function AddressCard({ address, onRemoveClick, onVerify }: AddressCardPro
 
       <div className="flex items-center gap-2">
         {!isVerified && onVerify && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 text-xs"
-            onClick={onVerify}
-          >
+          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={onVerify}>
             Verify
           </Button>
         )}
@@ -112,11 +107,7 @@ export function AddressCard({ address, onRemoveClick, onVerify }: AddressCardPro
         {onRemoveClick && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground"
-              >
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>

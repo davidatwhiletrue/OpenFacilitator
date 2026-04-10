@@ -30,10 +30,7 @@ export default function RewardsPage() {
         ) : !isEnrolled ? (
           <>
             <RewardsLandingPage onEnroll={() => setEnrollmentModalOpen(true)} />
-            <EnrollmentModal
-              open={enrollmentModalOpen}
-              onOpenChange={setEnrollmentModalOpen}
-            />
+            <EnrollmentModal open={enrollmentModalOpen} onOpenChange={setEnrollmentModalOpen} />
           </>
         ) : (
           <RewardsDashboard />

@@ -44,7 +44,12 @@ const BALANCE_OF_ABI = [
  * Check if a network is a Solana network
  */
 function isSolanaNetwork(network: string): boolean {
-  return network === 'solana' || network === 'solana-mainnet' || network === 'solana-devnet' || network.startsWith('solana:');
+  return (
+    network === 'solana' ||
+    network === 'solana-mainnet' ||
+    network === 'solana-devnet' ||
+    network.startsWith('solana:')
+  );
 }
 
 /**
@@ -138,14 +143,14 @@ export async function getRefundWalletBalance(
 /**
  * Get all refund wallets for a resource owner with their balances
  */
-export async function getRefundWalletBalances(
-  resourceOwnerId: string
-): Promise<Array<{
-  network: string;
-  address: string;
-  balance: string;
-  createdAt: string;
-}>> {
+export async function getRefundWalletBalances(resourceOwnerId: string): Promise<
+  Array<{
+    network: string;
+    address: string;
+    balance: string;
+    createdAt: string;
+  }>
+> {
   const wallets = getRefundWalletsByResourceOwner(resourceOwnerId);
 
   const results = await Promise.all(
@@ -186,4 +191,4 @@ export function deleteRefundWallet(resourceOwnerId: string, network: string): bo
  * Supported networks for refund wallets
  */
 export const SUPPORTED_REFUND_NETWORKS = ['base', 'solana', 'stacks'] as const;
-export type SupportedRefundNetwork = typeof SUPPORTED_REFUND_NETWORKS[number];
+export type SupportedRefundNetwork = (typeof SUPPORTED_REFUND_NETWORKS)[number];

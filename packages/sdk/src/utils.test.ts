@@ -415,16 +415,12 @@ describe('assertNever', () => {
   it('throws with default message including value', () => {
     // We need to cast to never to test this
     const value = { foo: 'bar' } as never;
-    expect(() => assertNever(value)).toThrow(
-      'Unhandled discriminated union member: {"foo":"bar"}'
-    );
+    expect(() => assertNever(value)).toThrow('Unhandled discriminated union member: {"foo":"bar"}');
   });
 
   it('throws with custom message when provided', () => {
     const value = 'unexpected' as never;
-    expect(() => assertNever(value, 'Custom error message')).toThrow(
-      'Custom error message'
-    );
+    expect(() => assertNever(value, 'Custom error message')).toThrow('Custom error message');
   });
 
   it('is used for exhaustiveness checking in switch statements', () => {

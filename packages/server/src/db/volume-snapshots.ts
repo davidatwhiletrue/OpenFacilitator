@@ -42,13 +42,17 @@ export function getVolumeSnapshotById(id: string): VolumeSnapshotRecord | null {
 
 export function getVolumeSnapshotsByAddress(rewardAddressId: string): VolumeSnapshotRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM volume_snapshots WHERE reward_address_id = ? ORDER BY snapshot_date DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM volume_snapshots WHERE reward_address_id = ? ORDER BY snapshot_date DESC'
+  );
   return stmt.all(rewardAddressId) as VolumeSnapshotRecord[];
 }
 
 export function getVolumeSnapshotsByCampaign(campaignId: string): VolumeSnapshotRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM volume_snapshots WHERE campaign_id = ? ORDER BY snapshot_date DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM volume_snapshots WHERE campaign_id = ? ORDER BY snapshot_date DESC'
+  );
   return stmt.all(campaignId) as VolumeSnapshotRecord[];
 }
 
@@ -96,7 +100,10 @@ export function upsertVolumeSnapshot(data: {
   }
 }
 
-export function getUserVolumeForCampaign(userId: string, campaignId: string): {
+export function getUserVolumeForCampaign(
+  userId: string,
+  campaignId: string
+): {
   total_volume: string;
   unique_payers: number;
 } {

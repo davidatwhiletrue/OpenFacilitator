@@ -122,7 +122,10 @@ export function FacilitatorRewardsSection({ facilitatorId }: FacilitatorRewardsS
               <Trophy className="h-5 w-5" />
               Rewards Progress
             </CardTitle>
-            <Badge variant="secondary" className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-0">
+            <Badge
+              variant="secondary"
+              className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-0"
+            >
               <Sparkles className="h-3 w-3 mr-1" />
               {multiplier}x multiplier
             </Badge>
@@ -138,10 +141,7 @@ export function FacilitatorRewardsSection({ facilitatorId }: FacilitatorRewardsS
             </div>
           ) : (
             <>
-              <ProgressBar
-                current={facilitatorVolume}
-                threshold={campaign.threshold_amount}
-              />
+              <ProgressBar current={facilitatorVolume} threshold={campaign.threshold_amount} />
 
               {/* Threshold Status Message */}
               <div
@@ -157,7 +157,8 @@ export function FacilitatorRewardsSection({ facilitatorId }: FacilitatorRewardsS
                   </p>
                 ) : (
                   <p className="font-medium text-amber-700 dark:text-amber-400">
-                    {formatUSDC((remainingToThreshold * 1_000_000).toString())} more volume needed to qualify
+                    {formatUSDC((remainingToThreshold * 1_000_000).toString())} more volume needed
+                    to qualify
                   </p>
                 )}
               </div>
@@ -173,16 +174,15 @@ export function FacilitatorRewardsSection({ facilitatorId }: FacilitatorRewardsS
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-3">
-            <span className="text-2xl font-bold text-primary">
-              ~{formattedReward} $OPEN
-            </span>
+            <span className="text-2xl font-bold text-primary">~{formattedReward} $OPEN</span>
             <Badge variant="secondary" className="bg-primary/10 text-primary border-0">
               <Sparkles className="h-3 w-3 mr-1" />
               {multiplier}x applied
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            *based on current volume ({formatUSDC(facilitatorVolume)} × {multiplier} = {formatUSDC((facilitatorVolumeNum * multiplier * 1_000_000).toString())} effective)
+            *based on current volume ({formatUSDC(facilitatorVolume)} × {multiplier} ={' '}
+            {formatUSDC((facilitatorVolumeNum * multiplier * 1_000_000).toString())} effective)
           </p>
           {!metThreshold && (
             <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">

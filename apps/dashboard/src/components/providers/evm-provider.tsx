@@ -5,7 +5,7 @@ import { wagmiConfig } from '@/config/wagmi';
 
 export function EVMProvider({
   children,
-  initialState
+  initialState,
 }: {
   children: React.ReactNode;
   initialState?: State;

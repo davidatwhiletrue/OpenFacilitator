@@ -16,7 +16,7 @@ The @x402/core package v2.2.0 defines clear type definitions for both v1 and v2 
 ### Network Type
 
 ```typescript
-type Network = `${string}:${string}`;  // CAIP-2 format, e.g., "eip155:8453", "solana:mainnet"
+type Network = `${string}:${string}`; // CAIP-2 format, e.g., "eip155:8453", "solana:mainnet"
 ```
 
 ### PaymentPayloadV1 (x402 Version 1)
@@ -31,6 +31,7 @@ type PaymentPayloadV1 = {
 ```
 
 **Key characteristics:**
+
 - `x402Version` is literal `1` (not generic number)
 - `scheme` and `network` at top level (flat structure)
 - `payload` is generic `Record<string, unknown>`
@@ -54,6 +55,7 @@ interface ResourceInfo {
 ```
 
 **Key characteristics:**
+
 - `x402Version` is generic `number` (not literal `2`)
 - `resource` contains URL, description, mimeType (new in v2)
 - `accepted` contains the selected PaymentRequirements (nested structure)
@@ -169,28 +171,28 @@ type SupportedResponse = {
 
 ### PaymentPayload Discrepancies
 
-| Field | Current SDK | @x402/core v2 | @x402/core v1 | Action |
-|-------|-------------|---------------|---------------|--------|
-| `x402Version` | `1 \| 2` | `number` | `1` (literal) | Keep union for SDK, matches both |
-| `scheme` | top-level | in `accepted` | top-level | Move to union type |
-| `network` | top-level | in `accepted` | top-level | Move to union type |
-| `resource` | absent | `ResourceInfo` | absent | Add to v2 type |
-| `accepted` | absent | `PaymentRequirements` | absent | Add to v2 type |
-| `extensions` | absent | optional | absent | Add to v2 type |
-| `payload.signature` | typed | `Record<string, unknown>` | generic | Keep generic |
-| `payload.authorization` | typed | `Record<string, unknown>` | generic | Keep generic |
+| Field                   | Current SDK | @x402/core v2             | @x402/core v1 | Action                           |
+| ----------------------- | ----------- | ------------------------- | ------------- | -------------------------------- |
+| `x402Version`           | `1 \| 2`    | `number`                  | `1` (literal) | Keep union for SDK, matches both |
+| `scheme`                | top-level   | in `accepted`             | top-level     | Move to union type               |
+| `network`               | top-level   | in `accepted`             | top-level     | Move to union type               |
+| `resource`              | absent      | `ResourceInfo`            | absent        | Add to v2 type                   |
+| `accepted`              | absent      | `PaymentRequirements`     | absent        | Add to v2 type                   |
+| `extensions`            | absent      | optional                  | absent        | Add to v2 type                   |
+| `payload.signature`     | typed       | `Record<string, unknown>` | generic       | Keep generic                     |
+| `payload.authorization` | typed       | `Record<string, unknown>` | generic       | Keep generic                     |
 
 ### PaymentRequirements Discrepancies
 
-| Field | Current SDK | @x402/core v2 | Action |
-|-------|-------------|---------------|--------|
-| `maxAmountRequired` | present | absent (use `amount`) | v1 only |
-| `amount` | absent | present | Add for v2 |
-| `resource` | optional string | absent (in parent) | v1 only |
-| `description` | optional | absent (in parent) | v1 only |
-| `mimeType` | optional | absent (in parent) | v1 only |
-| `outputSchema` | optional | absent | v1 only |
-| `extra` | optional | required | Make required |
+| Field               | Current SDK     | @x402/core v2         | Action        |
+| ------------------- | --------------- | --------------------- | ------------- |
+| `maxAmountRequired` | present         | absent (use `amount`) | v1 only       |
+| `amount`            | absent          | present               | Add for v2    |
+| `resource`          | optional string | absent (in parent)    | v1 only       |
+| `description`       | optional        | absent (in parent)    | v1 only       |
+| `mimeType`          | optional        | absent (in parent)    | v1 only       |
+| `outputSchema`      | optional        | absent                | v1 only       |
+| `extra`             | optional        | required              | Make required |
 
 ---
 
@@ -213,12 +215,7 @@ import type {
 } from '@x402/core/types';
 
 // Re-export for SDK consumers
-export type {
-  VerifyResponse,
-  SettleResponse,
-  SupportedResponse,
-  Network,
-};
+export type { VerifyResponse, SettleResponse, SupportedResponse, Network };
 
 // Union types for methods that handle both versions
 export type PaymentPayload = X402PaymentPayloadV1 | X402PaymentPayloadV2;
@@ -263,7 +260,7 @@ export { PaymentPayloadV1, PaymentRequirementsV1 } from '@x402/core/types/v1';
 ```typescript
 interface SchemeNetworkFacilitator {
   readonly scheme: string;
-  readonly caipFamily: string;  // e.g., "eip155:*", "solana:*"
+  readonly caipFamily: string; // e.g., "eip155:*", "solana:*"
   getExtra(network: Network): Record<string, unknown> | undefined;
   getSigners(network: string): string[];
   verify(payload: PaymentPayload, requirements: PaymentRequirements): Promise<VerifyResponse>;
@@ -279,7 +276,7 @@ interface SchemeNetworkClient {
   createPaymentPayload(
     x402Version: number,
     paymentRequirements: PaymentRequirements
-  ): Promise<Pick<PaymentPayload, "x402Version" | "payload">>;
+  ): Promise<Pick<PaymentPayload, 'x402Version' | 'payload'>>;
 }
 ```
 
@@ -387,6 +384,7 @@ function isV1Payload(p: PaymentPayloadV1 | PaymentPayload): p is PaymentPayloadV
 ### 4. Deprecate Custom PaymentAuthorization
 
 The current SDK defines a custom `PaymentAuthorization` type. In @x402/core, the payload is `Record<string, unknown>`. Either:
+
 - Keep as convenience type but mark as SDK-specific
 - Remove and use generic payload typing
 

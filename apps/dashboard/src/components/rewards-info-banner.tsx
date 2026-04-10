@@ -24,9 +24,12 @@ export function RewardsInfoBanner() {
   // Fetch addresses when component mounts or enrollment changes
   useEffect(() => {
     if (isAuthenticated) {
-      api.getRewardsStatus().then((status) => {
-        setAddresses(status.addresses);
-      }).catch(console.error);
+      api
+        .getRewardsStatus()
+        .then((status) => {
+          setAddresses(status.addresses);
+        })
+        .catch(console.error);
     }
   }, [isAuthenticated, isEnrolled]);
 
@@ -94,13 +97,11 @@ export function RewardsInfoBanner() {
               View Progress
               <ArrowRight className="h-3 w-3" />
             </Link>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setExpanded(!expanded)}
-            >
+            <Button variant="ghost" size="sm" onClick={() => setExpanded(!expanded)}>
               {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              <span className="ml-1">{addresses.length} address{addresses.length !== 1 ? 'es' : ''}</span>
+              <span className="ml-1">
+                {addresses.length} address{addresses.length !== 1 ? 'es' : ''}
+              </span>
             </Button>
           </div>
         </div>
@@ -116,10 +117,7 @@ export function RewardsInfoBanner() {
           </div>
         )}
 
-        <EnrollmentModal
-          open={enrollmentOpen}
-          onOpenChange={handleEnrollmentClose}
-        />
+        <EnrollmentModal open={enrollmentOpen} onOpenChange={handleEnrollmentClose} />
       </div>
     );
   }
@@ -137,15 +135,10 @@ export function RewardsInfoBanner() {
             </p>
           </div>
         </div>
-        <Button onClick={() => setEnrollmentOpen(true)}>
-          Get Started
-        </Button>
+        <Button onClick={() => setEnrollmentOpen(true)}>Get Started</Button>
       </div>
 
-      <EnrollmentModal
-        open={enrollmentOpen}
-        onOpenChange={handleEnrollmentClose}
-      />
+      <EnrollmentModal open={enrollmentOpen} onOpenChange={handleEnrollmentClose} />
     </div>
   );
 }

@@ -28,14 +28,17 @@ const paymentMiddleware = createPaymentMiddleware({
 
 app.post('/api/premium-data', paymentMiddleware, (req, res) => {
   // Payment is verified and settled at this point
-  const { transactionHash, userWallet, amount } =
-    (req as unknown as { paymentContext: PaymentContext }).paymentContext;
+  const { transactionHash, userWallet, amount } = (
+    req as unknown as { paymentContext: PaymentContext }
+  ).paymentContext;
 
   res.json({
     success: true,
     txHash: transactionHash,
     payer: userWallet,
-    data: { /* your premium content */ },
+    data: {
+      /* your premium content */
+    },
   });
 });
 
@@ -56,25 +59,31 @@ import type { PaymentContext } from '@openfacilitator/sdk';
 type Env = { Variables: { paymentContext: PaymentContext } };
 const app = new Hono<Env>();
 
-app.post('/api/premium-data', honoPaymentMiddleware({
-  facilitator: 'https://pay.openfacilitator.io',
-  getRequirements: (c) => ({
-    scheme: 'exact',
-    network: 'base',
-    maxAmountRequired: '1000000', // $1 USDC
-    asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
-    payTo: '0xYOUR_WALLET_ADDRESS',
+app.post(
+  '/api/premium-data',
+  honoPaymentMiddleware({
+    facilitator: 'https://pay.openfacilitator.io',
+    getRequirements: (c) => ({
+      scheme: 'exact',
+      network: 'base',
+      maxAmountRequired: '1000000', // $1 USDC
+      asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+      payTo: '0xYOUR_WALLET_ADDRESS',
+    }),
   }),
-}), async (c) => {
-  const { transactionHash, userWallet } = c.get('paymentContext');
+  async (c) => {
+    const { transactionHash, userWallet } = c.get('paymentContext');
 
-  return c.json({
-    success: true,
-    txHash: transactionHash,
-    payer: userWallet,
-    data: { /* your premium content */ },
-  });
-});
+    return c.json({
+      success: true,
+      txHash: transactionHash,
+      payer: userWallet,
+      data: {
+        /* your premium content */
+      },
+    });
+  }
+);
 
 export default app;
 ```
@@ -109,18 +118,23 @@ app.post('/api/unlock-content', async (c) => {
 
   // No payment header? Return 402 with requirements
   if (!xPayment) {
-    return c.json({
-      x402Version: 2,
-      error: 'Payment Required',
-      accepts: [{
-        scheme: requirements.scheme,
-        network: requirements.network,
-        amount: requirements.maxAmountRequired,
-        asset: requirements.asset,
-        payTo: requirements.payTo,
-        maxTimeoutSeconds: 300,
-      }],
-    }, 402);
+    return c.json(
+      {
+        x402Version: 2,
+        error: 'Payment Required',
+        accepts: [
+          {
+            scheme: requirements.scheme,
+            network: requirements.network,
+            amount: requirements.maxAmountRequired,
+            asset: requirements.asset,
+            payTo: requirements.payTo,
+            maxTimeoutSeconds: 300,
+          },
+        ],
+      },
+      402
+    );
   }
 
   // Decode the payment payload
@@ -134,10 +148,13 @@ app.post('/api/unlock-content', async (c) => {
   // Step 1: Verify the payment is valid (does NOT settle)
   const verifyResult = await facilitator.verify(paymentPayload, requirements);
   if (!verifyResult.isValid) {
-    return c.json({
-      error: 'Payment verification failed',
-      reason: verifyResult.invalidReason,
-    }, 402);
+    return c.json(
+      {
+        error: 'Payment verification failed',
+        reason: verifyResult.invalidReason,
+      },
+      402
+    );
   }
 
   // Step 2: Business logic — safe to do here because payment is verified
@@ -161,10 +178,13 @@ app.post('/api/unlock-content', async (c) => {
   if (!settleResult.success) {
     // Rollback: mark purchase as failed
     await db.purchases.updateStatus(verifyResult.payer, contentId, 'settlement_failed');
-    return c.json({
-      error: 'Settlement failed',
-      reason: settleResult.errorReason,
-    }, 500);
+    return c.json(
+      {
+        error: 'Settlement failed',
+        reason: settleResult.errorReason,
+      },
+      500
+    );
   }
 
   // Step 4: Finalize
@@ -208,14 +228,16 @@ app.post('/api/unlock-content', async (req, res) => {
     return res.status(402).json({
       x402Version: 2,
       error: 'Payment Required',
-      accepts: [{
-        scheme: requirements.scheme,
-        network: requirements.network,
-        amount: requirements.maxAmountRequired,
-        asset: requirements.asset,
-        payTo: requirements.payTo,
-        maxTimeoutSeconds: 300,
-      }],
+      accepts: [
+        {
+          scheme: requirements.scheme,
+          network: requirements.network,
+          amount: requirements.maxAmountRequired,
+          asset: requirements.asset,
+          payTo: requirements.payTo,
+          maxTimeoutSeconds: 300,
+        },
+      ],
     });
   }
 
@@ -267,34 +289,38 @@ Use `getRequirements` to set price per-request.
 ```typescript
 import { honoPaymentMiddleware } from '@openfacilitator/sdk';
 
-app.post('/api/generate', honoPaymentMiddleware({
-  facilitator: 'https://pay.openfacilitator.io',
-  getRequirements: async (c) => {
+app.post(
+  '/api/generate',
+  honoPaymentMiddleware({
+    facilitator: 'https://pay.openfacilitator.io',
+    getRequirements: async (c) => {
+      const body = await c.req.json();
+      const model = body.model || 'gpt-4';
+
+      // Price based on model
+      const prices: Record<string, string> = {
+        'gpt-3.5': '100000', // $0.10
+        'gpt-4': '500000', // $0.50
+        'claude-3': '1000000', // $1.00
+      };
+
+      return {
+        scheme: 'exact',
+        network: 'base',
+        maxAmountRequired: prices[model] || '500000',
+        asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+        payTo: '0xYOUR_WALLET_ADDRESS',
+      };
+    },
+  }),
+  async (c) => {
+    const { transactionHash } = c.get('paymentContext');
     const body = await c.req.json();
-    const model = body.model || 'gpt-4';
 
-    // Price based on model
-    const prices: Record<string, string> = {
-      'gpt-3.5': '100000',    // $0.10
-      'gpt-4': '500000',      // $0.50
-      'claude-3': '1000000',  // $1.00
-    };
-
-    return {
-      scheme: 'exact',
-      network: 'base',
-      maxAmountRequired: prices[model] || '500000',
-      asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
-      payTo: '0xYOUR_WALLET_ADDRESS',
-    };
-  },
-}), async (c) => {
-  const { transactionHash } = c.get('paymentContext');
-  const body = await c.req.json();
-
-  const result = await generateWithModel(body.model, body.prompt);
-  return c.json({ result, txHash: transactionHash });
-});
+    const result = await generateWithModel(body.model, body.prompt);
+    return c.json({ result, txHash: transactionHash });
+  }
+);
 ```
 
 ---
@@ -308,25 +334,29 @@ Automatically report failures for refund when your handler throws.
 ```typescript
 import { honoPaymentMiddleware } from '@openfacilitator/sdk';
 
-app.post('/api/resource', honoPaymentMiddleware({
-  facilitator: 'https://pay.openfacilitator.io',
-  getRequirements: (c) => ({
-    scheme: 'exact',
-    network: 'base',
-    maxAmountRequired: '1000000',
-    asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
-    payTo: '0xYOUR_WALLET_ADDRESS',
+app.post(
+  '/api/resource',
+  honoPaymentMiddleware({
+    facilitator: 'https://pay.openfacilitator.io',
+    getRequirements: (c) => ({
+      scheme: 'exact',
+      network: 'base',
+      maxAmountRequired: '1000000',
+      asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+      payTo: '0xYOUR_WALLET_ADDRESS',
+    }),
+    refundProtection: {
+      apiKey: process.env.REFUND_API_KEY!,
+      // facilitatorUrl is inherited from the facilitator config
+    },
   }),
-  refundProtection: {
-    apiKey: process.env.REFUND_API_KEY!,
-    // facilitatorUrl is inherited from the facilitator config
-  },
-}), async (c) => {
-  // If this handler throws, the middleware automatically calls reportFailure()
-  // with the payment context (txHash, wallet, amount, etc.)
-  const result = await riskyOperation();
-  return c.json(result);
-});
+  async (c) => {
+    // If this handler throws, the middleware automatically calls reportFailure()
+    // with the payment context (txHash, wallet, amount, etc.)
+    const result = await riskyOperation();
+    return c.json(result);
+  }
+);
 ```
 
 ### Standalone Refund Wrapper (manual flow)
@@ -343,11 +373,7 @@ app.post('/api/resource', async (c) => {
   const settleResult = await facilitator.settle(paymentPayload, requirements);
 
   // Create payment context from settle result
-  const paymentContext = createPaymentContext(
-    settleResult,
-    paymentPayload,
-    requirements,
-  );
+  const paymentContext = createPaymentContext(settleResult, paymentPayload, requirements);
 
   // Wrap your business logic with refund protection
   const protectedHandler = withRefundProtection(
@@ -358,7 +384,7 @@ app.post('/api/resource', async (c) => {
     async (ctx) => {
       // If this throws, failure is reported automatically
       return await doBusinessLogic(ctx);
-    },
+    }
   );
 
   const result = await protectedHandler(paymentContext);
@@ -396,36 +422,40 @@ try {
 Accept payment on multiple chains. Return an array from `getRequirements`.
 
 ```typescript
-app.post('/api/resource', honoPaymentMiddleware({
-  facilitator: 'https://pay.openfacilitator.io',
-  getRequirements: (c) => [
-    {
-      scheme: 'exact',
-      network: 'base',
-      maxAmountRequired: '1000000',
-      asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
-      payTo: '0xYOUR_EVM_WALLET',
-    },
-    {
-      scheme: 'exact',
-      network: 'solana',
-      maxAmountRequired: '1000000',
-      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
-      payTo: 'YOUR_SOLANA_WALLET_ADDRESS',
-    },
-    {
-      scheme: 'exact',
-      network: 'stacks',
-      maxAmountRequired: '1000000',
-      asset: 'STX',
-      payTo: 'YOUR_STACKS_WALLET_ADDRESS',
-    },
-  ],
-}), async (c) => {
-  // The middleware matches the incoming payment to the right network
-  const { transactionHash, network, userWallet } = c.get('paymentContext');
-  return c.json({ success: true, txHash: transactionHash, network });
-});
+app.post(
+  '/api/resource',
+  honoPaymentMiddleware({
+    facilitator: 'https://pay.openfacilitator.io',
+    getRequirements: (c) => [
+      {
+        scheme: 'exact',
+        network: 'base',
+        maxAmountRequired: '1000000',
+        asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+        payTo: '0xYOUR_EVM_WALLET',
+      },
+      {
+        scheme: 'exact',
+        network: 'solana',
+        maxAmountRequired: '1000000',
+        asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+        payTo: 'YOUR_SOLANA_WALLET_ADDRESS',
+      },
+      {
+        scheme: 'exact',
+        network: 'stacks',
+        maxAmountRequired: '1000000',
+        asset: 'STX',
+        payTo: 'YOUR_STACKS_WALLET_ADDRESS',
+      },
+    ],
+  }),
+  async (c) => {
+    // The middleware matches the incoming payment to the right network
+    const { transactionHash, network, userWallet } = c.get('paymentContext');
+    return c.json({ success: true, txHash: transactionHash, network });
+  }
+);
 ```
 
 The 402 response will include all accepted payment methods:
@@ -435,9 +465,30 @@ The 402 response will include all accepted payment methods:
   "x402Version": 2,
   "error": "Payment Required",
   "accepts": [
-    { "scheme": "exact", "network": "base", "amount": "1000000", "asset": "0x833...", "payTo": "0x...", "maxTimeoutSeconds": 300 },
-    { "scheme": "exact", "network": "solana", "amount": "1000000", "asset": "EPjF...", "payTo": "...", "maxTimeoutSeconds": 300 },
-    { "scheme": "exact", "network": "stacks", "amount": "1000000", "asset": "STX", "payTo": "...", "maxTimeoutSeconds": 300 }
+    {
+      "scheme": "exact",
+      "network": "base",
+      "amount": "1000000",
+      "asset": "0x833...",
+      "payTo": "0x...",
+      "maxTimeoutSeconds": 300
+    },
+    {
+      "scheme": "exact",
+      "network": "solana",
+      "amount": "1000000",
+      "asset": "EPjF...",
+      "payTo": "...",
+      "maxTimeoutSeconds": 300
+    },
+    {
+      "scheme": "exact",
+      "network": "stacks",
+      "amount": "1000000",
+      "asset": "STX",
+      "payTo": "...",
+      "maxTimeoutSeconds": 300
+    }
   ]
 }
 ```
@@ -455,18 +506,22 @@ const facilitator = new OpenFacilitator();
 const feePayer = await facilitator.getFeePayer('solana');
 // Returns the facilitator's Solana address that will pay gas, or undefined
 
-app.post('/api/resource', honoPaymentMiddleware({
-  facilitator,
-  getRequirements: (c) => ({
-    scheme: 'exact',
-    network: 'solana',
-    maxAmountRequired: '1000000',
-    asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
-    payTo: 'YOUR_SOLANA_ADDRESS',
+app.post(
+  '/api/resource',
+  honoPaymentMiddleware({
+    facilitator,
+    getRequirements: (c) => ({
+      scheme: 'exact',
+      network: 'solana',
+      maxAmountRequired: '1000000',
+      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+      payTo: 'YOUR_SOLANA_ADDRESS',
+    }),
   }),
-}), async (c) => {
-  return c.json({ success: true });
-});
+  async (c) => {
+    return c.json({ success: true });
+  }
+);
 ```
 
 The free facilitator at `pay.openfacilitator.io` provides Solana fee payer support. The `feePayer` address is included in the 402 response under `extra.feePayer` so clients know to structure the transaction accordingly.
@@ -478,19 +533,23 @@ The free facilitator at `pay.openfacilitator.io` provides Solana fee payer suppo
 Accept STX, sBTC, or USDCx payments on Stacks.
 
 ```typescript
-app.post('/api/resource', honoPaymentMiddleware({
-  facilitator: 'https://pay.openfacilitator.io',
-  getRequirements: (c) => ({
-    scheme: 'exact',
-    network: 'stacks',
-    maxAmountRequired: '1000000', // 1 STX (6 decimals)
-    asset: 'STX',
-    payTo: 'YOUR_STACKS_ADDRESS',
+app.post(
+  '/api/resource',
+  honoPaymentMiddleware({
+    facilitator: 'https://pay.openfacilitator.io',
+    getRequirements: (c) => ({
+      scheme: 'exact',
+      network: 'stacks',
+      maxAmountRequired: '1000000', // 1 STX (6 decimals)
+      asset: 'STX',
+      payTo: 'YOUR_STACKS_ADDRESS',
+    }),
   }),
-}), async (c) => {
-  const { transactionHash } = c.get('paymentContext');
-  return c.json({ success: true, txHash: transactionHash });
-});
+  async (c) => {
+    const { transactionHash } = c.get('paymentContext');
+    return c.json({ success: true, txHash: transactionHash });
+  }
+);
 ```
 
 For sBTC:
@@ -519,7 +578,9 @@ import { OpenFacilitator, createPaymentMiddleware } from '@openfacilitator/sdk';
 // Option 1: Pass URL string directly
 const middleware = createPaymentMiddleware({
   facilitator: 'https://pay.yourdomain.com',
-  getRequirements: () => ({ /* ... */ }),
+  getRequirements: () => ({
+    /* ... */
+  }),
 });
 
 // Option 2: Create an instance with custom config
@@ -531,6 +592,8 @@ const facilitator = new OpenFacilitator({
 
 const middleware = createPaymentMiddleware({
   facilitator,
-  getRequirements: () => ({ /* ... */ }),
+  getRequirements: () => ({
+    /* ... */
+  }),
 });
 ```

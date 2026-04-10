@@ -59,8 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             const eligibility = await api.getClaimEligibility(campaign.id);
             // Has claimable if eligible and claim is pending (or null - not yet created)
             setHasClaimable(
-              eligibility.eligible &&
-              (!eligibility.claim || eligibility.claim.status === 'pending')
+              eligibility.eligible && (!eligibility.claim || eligibility.claim.status === 'pending')
             );
           } else {
             setHasClaimable(false);

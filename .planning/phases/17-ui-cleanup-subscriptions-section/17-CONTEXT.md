@@ -14,12 +14,14 @@ Remove legacy embedded wallet UI from header; create new Subscriptions section i
 ## Implementation Decisions
 
 ### Subscriptions page layout
+
 - Multiple cards layout (separate cards for Status, Billing Info, Payment History)
 - Card arrangement: Claude's discretion based on content hierarchy
 - Visual style: Use existing dashboard card styles (standard components)
 - Page header: Title + description ("Subscriptions" + brief explainer text)
 
 ### Status display
+
 - Four distinct status states with visual treatment:
   - Active (green)
   - Pending (yellow) — awaiting payment or in grace period
@@ -31,12 +33,14 @@ Remove legacy embedded wallet UI from header; create new Subscriptions section i
 - Status prominence, CTAs for inactive/pending, and next billing date placement: Claude's discretion
 
 ### Payment history presentation
+
 - Include ALL payment attempts (both successful and failed)
 - Failed payments shown with clear "Failed" status
 - Transaction hashes: Truncated display (0x1234...abcd) that links to block explorer
 - Display format and default history length: Claude's discretion
 
 ### Header redesign (legacy wallet removal)
+
 - Remove embedded wallet button from header entirely
 - Replace with user icon + dropdown menu
 - Dropdown contains:
@@ -46,6 +50,7 @@ Remove legacy embedded wallet UI from header; create new Subscriptions section i
 - No transition notice for users about the change
 
 ### Claude's Discretion
+
 - Card arrangement within the page
 - Status badge prominence/sizing
 - Appropriate CTAs for inactive/pending states
@@ -74,5 +79,5 @@ Remove legacy embedded wallet UI from header; create new Subscriptions section i
 
 ---
 
-*Phase: 17-ui-cleanup-subscriptions-section*
-*Context gathered: 2026-01-22*
+_Phase: 17-ui-cleanup-subscriptions-section_
+_Context gathered: 2026-01-22_

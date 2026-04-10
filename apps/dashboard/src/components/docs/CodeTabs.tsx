@@ -22,11 +22,7 @@ export function CodeTabs({ defaultValue, children }: CodeTabsProps) {
 }
 
 export function CodeTabsList({ children }: { children: React.ReactNode }) {
-  return (
-    <TabsList className="mb-5">
-      {children}
-    </TabsList>
-  );
+  return <TabsList className="mb-5">{children}</TabsList>;
 }
 
 export function CodeTab({ value, label }: { value: string; label: string }) {
@@ -34,5 +30,9 @@ export function CodeTab({ value, label }: { value: string; label: string }) {
 }
 
 export function CodeTabContent({ value, children }: { value: string; children: React.ReactNode }) {
-  return <TabsContent value={value} className="mt-0 [&>h2:first-child]:mt-0 [&>h3:first-child]:mt-0">{children}</TabsContent>;
+  return (
+    <TabsContent value={value} className="mt-0 [&>h2:first-child]:mt-0 [&>h3:first-child]:mt-0">
+      {children}
+    </TabsContent>
+  );
 }

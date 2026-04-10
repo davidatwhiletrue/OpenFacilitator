@@ -12,15 +12,14 @@ import {
   isUserEnrolledInRewards,
 } from '../db/reward-addresses.js';
 import { isFacilitatorOwner } from '../db/facilitators.js';
+import { verifySolanaSignature, createVerificationMessage } from '../utils/solana-verify.js';
+import { verifyEVMSignature, createEVMVerificationMessage } from '../utils/evm-verify.js';
 import {
-  verifySolanaSignature,
-  createVerificationMessage,
-} from '../utils/solana-verify.js';
-import {
-  verifyEVMSignature,
-  createEVMVerificationMessage,
-} from '../utils/evm-verify.js';
-import { createDailySnapshots, getUserTotalVolume, getVolumeBreakdownByUser, getTotalPoolVolume } from '../db/volume-aggregation.js';
+  createDailySnapshots,
+  getUserTotalVolume,
+  getVolumeBreakdownByUser,
+  getTotalPoolVolume,
+} from '../db/volume-aggregation.js';
 import {
   createCampaign,
   getCampaignById,
@@ -32,10 +31,7 @@ import {
   deleteCampaign,
   type CampaignStatus,
 } from '../db/campaigns.js';
-import {
-  createCampaignAudit,
-  getCampaignAuditHistory,
-} from '../db/campaign-audit.js';
+import { createCampaignAudit, getCampaignAuditHistory } from '../db/campaign-audit.js';
 import {
   getRewardClaimsByUser,
   getRewardClaimsByCampaign,
@@ -44,10 +40,7 @@ import {
   getRewardClaimByUserAndCampaign,
 } from '../db/reward-claims.js';
 import { getDatabase } from '../db/index.js';
-import {
-  checkClaimEligibility,
-  createOrGetClaimRecord,
-} from '../services/reward-claims.js';
+import { checkClaimEligibility, createOrGetClaimRecord } from '../services/reward-claims.js';
 import { executeRewardTransfer } from '../services/reward-transfer.js';
 
 const router: IRouter = Router();
@@ -366,23 +359,26 @@ router.get('/volume/breakdown', requireAuth, async (req: Request, res: Response)
  * Get volume for a specific facilitator
  * Returns the volume processed through this facilitator since enrollment
  */
-router.get('/volume/facilitator/:facilitatorId', requireAuth, async (req: Request, res: Response) => {
-  try {
-    const userId = req.user!.id;
-    const { facilitatorId } = req.params;
-    const campaignId = req.query.campaignId as string;
+router.get(
+  '/volume/facilitator/:facilitatorId',
+  requireAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const { facilitatorId } = req.params;
+      const campaignId = req.query.campaignId as string;
 
-    if (!campaignId) {
-      res.status(400).json({
-        error: 'Validation error',
-        message: 'campaignId query parameter is required',
-      });
-      return;
-    }
+      if (!campaignId) {
+        res.status(400).json({
+          error: 'Validation error',
+          message: 'campaignId query parameter is required',
+        });
+        return;
+      }
 
-    // Get enrollment date for this user (when they enrolled in rewards)
-    const db = getDatabase();
-    const enrollmentStmt = db.prepare(`
+      // Get enrollment date for this user (when they enrolled in rewards)
+      const db = getDatabase();
+      const enrollmentStmt = db.prepare(`
       SELECT ra.created_at
       FROM reward_addresses ra
       WHERE ra.user_id = ?
@@ -390,39 +386,40 @@ router.get('/volume/facilitator/:facilitatorId', requireAuth, async (req: Reques
         AND ra.chain_type = 'facilitator'
       LIMIT 1
     `);
-    const enrollment = enrollmentStmt.get(userId) as { created_at: string } | undefined;
+      const enrollment = enrollmentStmt.get(userId) as { created_at: string } | undefined;
 
-    if (!enrollment) {
+      if (!enrollment) {
+        res.json({
+          facilitatorId,
+          campaignId,
+          volume: '0',
+          uniquePayers: 0,
+          enrolled: false,
+        });
+        return;
+      }
+
+      // Import the function dynamically to avoid circular dependency
+      const { getVolumeByFacilitator } = await import('../db/volume-aggregation.js');
+      const volumeData = getVolumeByFacilitator(facilitatorId, enrollment.created_at);
+
       res.json({
         facilitatorId,
         campaignId,
-        volume: '0',
-        uniquePayers: 0,
-        enrolled: false,
+        volume: volumeData.volume,
+        uniquePayers: volumeData.unique_payers,
+        enrolled: true,
+        enrolledAt: enrollment.created_at,
       });
-      return;
+    } catch (error) {
+      console.error('Error getting facilitator volume:', error);
+      res.status(500).json({
+        error: 'Internal server error',
+        message: 'Failed to get facilitator volume',
+      });
     }
-
-    // Import the function dynamically to avoid circular dependency
-    const { getVolumeByFacilitator } = await import('../db/volume-aggregation.js');
-    const volumeData = getVolumeByFacilitator(facilitatorId, enrollment.created_at);
-
-    res.json({
-      facilitatorId,
-      campaignId,
-      volume: volumeData.volume,
-      uniquePayers: volumeData.unique_payers,
-      enrolled: true,
-      enrolledAt: enrollment.created_at,
-    });
-  } catch (error) {
-    console.error('Error getting facilitator volume:', error);
-    res.status(500).json({
-      error: 'Internal server error',
-      message: 'Failed to get facilitator volume',
-    });
   }
-});
+);
 
 // ============================================================================
 // Campaign API Routes
@@ -495,12 +492,10 @@ router.get('/campaigns/history', requireAuth, async (req: Request, res: Response
 
     // Get user's claims for context
     const userClaims = getRewardClaimsByUser(userId);
-    const claimsByChunk = new Map(
-      userClaims.map(c => [c.campaign_id, c])
-    );
+    const claimsByChunk = new Map(userClaims.map((c) => [c.campaign_id, c]));
 
     // Build history with user stats per campaign
-    const history = campaigns.map(campaign => {
+    const history = campaigns.map((campaign) => {
       const claim = claimsByChunk.get(campaign.id);
       const volumeData = getUserTotalVolume(userId, campaign.id);
 
@@ -519,12 +514,14 @@ router.get('/campaigns/history', requireAuth, async (req: Request, res: Response
           volume: volumeData.total_volume,
           uniquePayers: volumeData.unique_payers,
           meetsThreshold: BigInt(volumeData.total_volume) >= BigInt(campaign.threshold_amount),
-          claim: claim ? {
-            status: claim.status,
-            rewardAmount: claim.final_reward_amount,
-            multiplier: claim.multiplier,
-            claimedAt: claim.claimed_at,
-          } : null,
+          claim: claim
+            ? {
+                status: claim.status,
+                rewardAmount: claim.final_reward_amount,
+                multiplier: claim.multiplier,
+                claimedAt: claim.claimed_at,
+              }
+            : null,
         },
       };
     });
@@ -639,7 +636,8 @@ router.post('/campaigns', requireAuth, async (req: Request, res: Response) => {
       return;
     }
 
-    const { name, pool_amount, threshold_amount, multiplier_facilitator, starts_at, ends_at } = parseResult.data;
+    const { name, pool_amount, threshold_amount, multiplier_facilitator, starts_at, ends_at } =
+      parseResult.data;
 
     // Create campaign with status='draft'
     const campaign = createCampaign({
@@ -801,11 +799,23 @@ router.patch('/campaigns/:id', requireAuth, async (req: Request, res: Response) 
     if (updates.pool_amount !== undefined && updates.pool_amount !== oldCampaign.pool_amount) {
       changes.pool_amount = { from: oldCampaign.pool_amount, to: updates.pool_amount };
     }
-    if (updates.threshold_amount !== undefined && updates.threshold_amount !== oldCampaign.threshold_amount) {
-      changes.threshold_amount = { from: oldCampaign.threshold_amount, to: updates.threshold_amount };
+    if (
+      updates.threshold_amount !== undefined &&
+      updates.threshold_amount !== oldCampaign.threshold_amount
+    ) {
+      changes.threshold_amount = {
+        from: oldCampaign.threshold_amount,
+        to: updates.threshold_amount,
+      };
     }
-    if (updates.multiplier_facilitator !== undefined && updates.multiplier_facilitator !== oldCampaign.multiplier_facilitator) {
-      changes.multiplier_facilitator = { from: oldCampaign.multiplier_facilitator, to: updates.multiplier_facilitator };
+    if (
+      updates.multiplier_facilitator !== undefined &&
+      updates.multiplier_facilitator !== oldCampaign.multiplier_facilitator
+    ) {
+      changes.multiplier_facilitator = {
+        from: oldCampaign.multiplier_facilitator,
+        to: updates.multiplier_facilitator,
+      };
     }
     if (updates.starts_at !== undefined && updates.starts_at !== oldCampaign.starts_at) {
       changes.starts_at = { from: oldCampaign.starts_at, to: updates.starts_at };
@@ -1147,9 +1157,10 @@ router.post('/claims/:id/initiate', requireAuth, async (req: Request, res: Respo
       });
     } else {
       // Transfer failed - determine if retryable or permanent failure
-      const isPermanent = transferResult.error?.includes('insufficient') ||
-                         transferResult.error?.includes('invalid') ||
-                         transferResult.error?.includes('Invalid');
+      const isPermanent =
+        transferResult.error?.includes('insufficient') ||
+        transferResult.error?.includes('invalid') ||
+        transferResult.error?.includes('Invalid');
 
       if (isPermanent) {
         // Permanent error - mark as failed
@@ -1189,12 +1200,12 @@ router.get('/campaigns/:id/eligibility', requireAuth, async (req: Request, res: 
     const eligibilityResult = checkClaimEligibility(userId, campaignId);
 
     // If eligible and has calculated reward but no claim yet, create the claim record
-    if (eligibilityResult.eligible && eligibilityResult.calculatedReward && !eligibilityResult.claim) {
-      const claim = createOrGetClaimRecord(
-        userId,
-        campaignId,
-        eligibilityResult.calculatedReward
-      );
+    if (
+      eligibilityResult.eligible &&
+      eligibilityResult.calculatedReward &&
+      !eligibilityResult.claim
+    ) {
+      const claim = createOrGetClaimRecord(userId, campaignId, eligibilityResult.calculatedReward);
 
       res.json({
         eligible: true,
@@ -1253,7 +1264,7 @@ router.get('/claims/history', requireAuth, async (req: Request, res: Response) =
     const claims = getRewardClaimsByUser(userId);
 
     // Enrich with campaign info
-    const enrichedClaims = claims.map(claim => {
+    const enrichedClaims = claims.map((claim) => {
       const campaign = getCampaignById(claim.campaign_id);
       return {
         ...claim,

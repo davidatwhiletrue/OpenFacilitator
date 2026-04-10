@@ -2,7 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User, LogOut, LayoutDashboard, CreditCard, Trophy, ChevronDown, Sun, Moon, Monitor } from 'lucide-react';
+import {
+  User,
+  LogOut,
+  LayoutDashboard,
+  CreditCard,
+  Trophy,
+  ChevronDown,
+  Sun,
+  Moon,
+  Monitor,
+} from 'lucide-react';
 import { useTheme } from 'next-themes';
 import {
   DropdownMenu,

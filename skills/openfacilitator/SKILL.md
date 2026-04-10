@@ -51,8 +51,9 @@ const paymentMiddleware = createPaymentMiddleware({
 
 app.post('/api/resource', paymentMiddleware, (req, res) => {
   // Payment verified & settled. Access context:
-  const { transactionHash, userWallet, amount } =
-    (req as unknown as { paymentContext: PaymentContext }).paymentContext;
+  const { transactionHash, userWallet, amount } = (
+    req as unknown as { paymentContext: PaymentContext }
+  ).paymentContext;
   res.json({ success: true, txHash: transactionHash });
 });
 ```
@@ -67,19 +68,23 @@ import type { PaymentContext } from '@openfacilitator/sdk';
 type Env = { Variables: { paymentContext: PaymentContext } };
 const app = new Hono<Env>();
 
-app.post('/api/resource', honoPaymentMiddleware({
-  facilitator: 'https://pay.openfacilitator.io',
-  getRequirements: (c) => ({
-    scheme: 'exact',
-    network: 'base',
-    maxAmountRequired: '1000000',
-    asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
-    payTo: '0xYOUR_WALLET_ADDRESS',
+app.post(
+  '/api/resource',
+  honoPaymentMiddleware({
+    facilitator: 'https://pay.openfacilitator.io',
+    getRequirements: (c) => ({
+      scheme: 'exact',
+      network: 'base',
+      maxAmountRequired: '1000000',
+      asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+      payTo: '0xYOUR_WALLET_ADDRESS',
+    }),
   }),
-}), async (c) => {
-  const ctx = c.get('paymentContext');
-  return c.json({ success: true, txHash: ctx.transactionHash });
-});
+  async (c) => {
+    const ctx = c.get('paymentContext');
+    return c.json({ success: true, txHash: ctx.transactionHash });
+  }
+);
 ```
 
 ## Quick Start — Manual Verify + Settle
@@ -115,17 +120,17 @@ if (!settleResult.success) {
 
 ## Pattern Selection Guide
 
-| Use Case | Pattern | See |
-|----------|---------|-----|
-| Simple API paywall | Middleware | `references/patterns.md` §1-2 |
-| Business logic between verify and settle | Manual verify + settle | `references/patterns.md` §3 |
-| Per-request dynamic pricing | Middleware with dynamic `getRequirements` | `references/patterns.md` §4 |
-| Refund protection | Either pattern + refund config | `references/patterns.md` §5 |
-| Accept multiple chains | Either pattern + array requirements | `references/patterns.md` §6 |
-| Build EVM payment payload (ERC-3009) | Client construction | `references/client-construction.md` §1 |
-| Build Solana payment payload | Client construction | `references/client-construction.md` §2 |
-| Server-side signing (Openfort/Privy/Turnkey) | Custodial pattern | `references/client-construction.md` §3 |
-| Solana gas-free with fee payer | Fee payer integration | `references/client-construction.md` §2 |
+| Use Case                                     | Pattern                                   | See                                    |
+| -------------------------------------------- | ----------------------------------------- | -------------------------------------- |
+| Simple API paywall                           | Middleware                                | `references/patterns.md` §1-2          |
+| Business logic between verify and settle     | Manual verify + settle                    | `references/patterns.md` §3            |
+| Per-request dynamic pricing                  | Middleware with dynamic `getRequirements` | `references/patterns.md` §4            |
+| Refund protection                            | Either pattern + refund config            | `references/patterns.md` §5            |
+| Accept multiple chains                       | Either pattern + array requirements       | `references/patterns.md` §6            |
+| Build EVM payment payload (ERC-3009)         | Client construction                       | `references/client-construction.md` §1 |
+| Build Solana payment payload                 | Client construction                       | `references/client-construction.md` §2 |
+| Server-side signing (Openfort/Privy/Turnkey) | Custodial pattern                         | `references/client-construction.md` §3 |
+| Solana gas-free with fee payer               | Fee payer integration                     | `references/client-construction.md` §2 |
 
 ## Key Facts
 
@@ -138,11 +143,11 @@ if (!settleResult.success) {
 
 ## Common USDC Addresses
 
-| Chain | Asset Address | Decimals |
-|-------|--------------|----------|
-| Base | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | 6 |
-| Ethereum | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | 6 |
-| Solana | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | 6 |
+| Chain    | Asset Address                                  | Decimals |
+| -------- | ---------------------------------------------- | -------- |
+| Base     | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`   | 6        |
+| Ethereum | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`   | 6        |
+| Solana   | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` | 6        |
 
 See `references/schemas.md` for the full chain and token table.
 

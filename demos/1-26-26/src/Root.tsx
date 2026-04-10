@@ -1,5 +1,5 @@
-import { Composition } from "remotion";
-import { OpenFacilitatorHypeV2 } from "./OpenFacilitatorHypeV2";
+import { Composition } from 'remotion';
+import { OpenFacilitatorHypeV2 } from './OpenFacilitatorHypeV2';
 
 export const RemotionRoot = () => {
   return (

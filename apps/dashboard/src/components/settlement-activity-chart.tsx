@@ -80,7 +80,8 @@ export function SettlementActivityChart({ facilitatorId }: SettlementActivityCha
               Settlement Activity
             </CardTitle>
             <CardDescription>
-              {formatCurrency(totalSettled)} settled across {totalSettlements.toLocaleString()} transactions
+              {formatCurrency(totalSettled)} settled across {totalSettlements.toLocaleString()}{' '}
+              transactions
             </CardDescription>
           </div>
           <div className="flex gap-1">

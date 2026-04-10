@@ -15,11 +15,13 @@ The primary work is authoring a single MDX page that follows existing documentat
 ## Docs Structure
 
 ### Location and Naming
+
 - **Directory:** `apps/dashboard/src/app/docs/sdk/refunds/`
 - **File:** `page.mdx` (Next.js App Router convention)
 - **Route:** `/docs/sdk/refunds`
 
 ### Existing SDK Docs Structure
+
 ```
 apps/dashboard/src/app/docs/
 ├── sdk/
@@ -35,12 +37,14 @@ apps/dashboard/src/app/docs/
 ```
 
 ### Sidebar Configuration
+
 - **File:** `apps/dashboard/src/components/docs/Sidebar.tsx`
 - **Pattern:** Static `navigation` array with `NavItem` objects
 - **SDK children:** Listed under `{ title: 'SDK', href: '/docs/sdk', children: [...] }`
 - **Action required:** Add `{ title: 'Refunds', href: '/docs/sdk/refunds' }` to SDK children array
 
 ### MDX Components Available
+
 - `<PageHeader title="..." description="..." />` - Required at top of every page
 - `<Callout type="info|warning|tip|danger">` - For callouts/admonitions
 - Standard markdown: code blocks, tables, lists, links
@@ -48,33 +52,37 @@ apps/dashboard/src/app/docs/
 ## reportFailure API
 
 ### Function Signature
+
 ```typescript
 // Source: packages/sdk/src/claims.ts (lines 55-103)
-export async function reportFailure(params: ReportFailureParams): Promise<ReportFailureResponse>
+export async function reportFailure(params: ReportFailureParams): Promise<ReportFailureResponse>;
 ```
 
 ### Parameters (ReportFailureParams)
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `facilitatorUrl` | `string` | Yes | The facilitator URL (e.g., `https://api.openfacilitator.io`) |
-| `apiKey` | `string` | Yes | The API key from server registration |
-| `originalTxHash` | `string` | Yes | The original transaction hash that failed |
-| `userWallet` | `string` | Yes | The user's wallet address to receive the refund |
-| `amount` | `string` | Yes | The amount to refund (in atomic units, e.g., "1000000" for $1 USDC) |
-| `asset` | `string` | Yes | The asset address (token contract) |
-| `network` | `string` | Yes | The network (e.g., "base", "solana", or CAIP-2 format) |
-| `reason` | `string` | No | Optional reason for the failure |
+
+| Parameter        | Type     | Required | Description                                                         |
+| ---------------- | -------- | -------- | ------------------------------------------------------------------- |
+| `facilitatorUrl` | `string` | Yes      | The facilitator URL (e.g., `https://api.openfacilitator.io`)        |
+| `apiKey`         | `string` | Yes      | The API key from server registration                                |
+| `originalTxHash` | `string` | Yes      | The original transaction hash that failed                           |
+| `userWallet`     | `string` | Yes      | The user's wallet address to receive the refund                     |
+| `amount`         | `string` | Yes      | The amount to refund (in atomic units, e.g., "1000000" for $1 USDC) |
+| `asset`          | `string` | Yes      | The asset address (token contract)                                  |
+| `network`        | `string` | Yes      | The network (e.g., "base", "solana", or CAIP-2 format)              |
+| `reason`         | `string` | No       | Optional reason for the failure                                     |
 
 ### Response (ReportFailureResponse)
+
 ```typescript
 interface ReportFailureResponse {
   success: boolean;
-  claimId?: string;  // Present if success: true
-  error?: string;    // Present if success: false
+  claimId?: string; // Present if success: true
+  error?: string; // Present if success: false
 }
 ```
 
 ### Import Path
+
 ```typescript
 // Primary import
 import { reportFailure } from '@openfacilitator/sdk';
@@ -84,28 +92,31 @@ import type { ReportFailureParams, ReportFailureResponse } from '@openfacilitato
 ```
 
 ### Error Scenarios
-| Scenario | Error Message |
-|----------|---------------|
-| Invalid/missing API key | "Invalid API key" |
-| Inactive server | "Server is not active" |
-| Refunds disabled | "Refunds are not enabled for this facilitator" |
-| Duplicate claim | "Claim already exists for this transaction" |
-| No refund wallet | "No refund wallet configured for network: {network}" |
+
+| Scenario                | Error Message                                        |
+| ----------------------- | ---------------------------------------------------- |
+| Invalid/missing API key | "Invalid API key"                                    |
+| Inactive server         | "Server is not active"                               |
+| Refunds disabled        | "Refunds are not enabled for this facilitator"       |
+| Duplicate claim         | "Claim already exists for this transaction"          |
+| No refund wallet        | "No refund wallet configured for network: {network}" |
 
 **Note:** `reportFailure` does NOT throw exceptions - it returns `{ success: false, error: "..." }` on failure.
 
 ## withRefundProtection Middleware
 
 ### Function Signature
+
 ```typescript
 // Source: packages/sdk/src/middleware.ts (lines 70-115)
 export function withRefundProtection<T>(
   config: RefundProtectionConfig,
   handler: (context: PaymentContext) => Promise<T>
-): (context: PaymentContext) => Promise<T>
+): (context: PaymentContext) => Promise<T>;
 ```
 
 ### RefundProtectionConfig
+
 ```typescript
 interface RefundProtectionConfig {
   /** The API key from server registration (required) */
@@ -122,6 +133,7 @@ interface RefundProtectionConfig {
 ```
 
 ### PaymentContext
+
 ```typescript
 interface PaymentContext {
   /** Transaction hash from settlement */
@@ -138,19 +150,21 @@ interface PaymentContext {
 ```
 
 ### Behavior
+
 1. Wraps an async handler function
 2. If handler throws, automatically calls `reportFailure` with error details
 3. Always re-throws the original error after reporting
 4. Optional callbacks for reporting success/failure
 
 ### Helper: createPaymentContext
+
 ```typescript
 // Source: packages/sdk/src/middleware.ts (lines 302-332)
 export function createPaymentContext(
   settleResponse: { transaction: string; payer: string; network: string },
   paymentPayload: Record<string, unknown>,
   requirements?: { maxAmountRequired?: string; amount?: string; asset?: string }
-): PaymentContext
+): PaymentContext;
 ```
 
 This helper extracts `PaymentContext` from settle response and payment payload.
@@ -160,11 +174,13 @@ This helper extracts `PaymentContext` from settle response and payment payload.
 ### Existing Pattern (from verify/page.mdx, settle/page.mdx)
 
 1. **Page header**
+
 ```mdx
 <PageHeader title="Title" description="Brief description." />
 ```
 
 2. **Usage section** - minimal snippet
+
 ```mdx
 ## Usage
 
@@ -174,26 +190,29 @@ const result = await facilitator.method(args);
 ```
 
 3. **Parameters table**
+
 ```mdx
 ## Parameters
 
-| Name | Type | Description |
-| ---- | ---- | ----------- |
+| Name    | Type   | Description |
+| ------- | ------ | ----------- |
 | `param` | `Type` | Description |
 ```
 
 4. **Response interface**
+
 ```mdx
 ## Response
 
 \`\`\`typescript
 interface ResponseType {
-  // fields
+// fields
 }
 \`\`\`
 ```
 
 5. **Full example**
+
 ```mdx
 ## Example
 
@@ -203,6 +222,7 @@ interface ResponseType {
 ```
 
 6. **Error handling**
+
 ```mdx
 ## Errors
 
@@ -210,13 +230,13 @@ Description of errors, with code example of handling.
 ```
 
 7. **Callouts for tips/warnings**
+
 ```mdx
-<Callout type="tip">
-Tip content here.
-</Callout>
+<Callout type="tip">Tip content here.</Callout>
 ```
 
 ### Code Style
+
 - TypeScript with full type annotations
 - Import statements at top of examples
 - Comments for clarity where needed
@@ -225,28 +245,20 @@ Tip content here.
 ## Relevant Types
 
 ### From SDK exports (packages/sdk/src/index.ts)
+
 ```typescript
 // Core types needed for refund docs
-export type {
-  PaymentPayload,
-  PaymentRequirements,
-  SettleResponse,
-} from './types.js';
+export type { PaymentPayload, PaymentRequirements, SettleResponse } from './types.js';
 
 // Claims types
-export type {
-  ReportFailureParams,
-  ReportFailureResponse,
-} from './claims.js';
+export type { ReportFailureParams, ReportFailureResponse } from './claims.js';
 
 // Middleware types
-export type {
-  RefundProtectionConfig,
-  PaymentContext,
-} from './middleware.js';
+export type { RefundProtectionConfig, PaymentContext } from './middleware.js';
 ```
 
 ### Type Definitions to Show in Docs
+
 1. **ReportFailureParams** - already documented above
 2. **ReportFailureResponse** - already documented above
 3. **RefundProtectionConfig** - already documented above
@@ -257,7 +269,9 @@ These should be shown inline in the docs (following verify/page.mdx pattern).
 ## Error Handling
 
 ### reportFailure Error Pattern
+
 `reportFailure` does NOT throw - returns error in response:
+
 ```typescript
 const result = await reportFailure({...});
 
@@ -268,7 +282,9 @@ if (!result.success) {
 ```
 
 ### withRefundProtection Error Pattern
+
 The wrapper catches errors, reports them, then re-throws:
+
 ```typescript
 const protectedHandler = withRefundProtection(config, async (ctx) => {
   // If this throws, failure is auto-reported
@@ -284,7 +300,9 @@ try {
 ```
 
 ### Partial Failure Warning
+
 Critical scenario to document: Payment succeeded but service failed:
+
 - User paid via x402
 - Payment was settled successfully (funds transferred)
 - Then your service logic fails
@@ -295,12 +313,15 @@ This is THE use case for refund protection.
 ## Planning Implications
 
 ### Files to Create
+
 1. `apps/dashboard/src/app/docs/sdk/refunds/page.mdx` - main documentation page
 
 ### Files to Modify
+
 1. `apps/dashboard/src/components/docs/Sidebar.tsx` - add navigation entry
 
 ### Page Structure (Recommended Flow)
+
 1. PageHeader - "Refund Protection"
 2. Brief intro paragraph (why refunds matter in x402)
 3. **Setup** - prerequisites (API key registration, refund wallet)
@@ -318,6 +339,7 @@ This is THE use case for refund protection.
 7. **Troubleshooting** - common issues and solutions
 
 ### Key Points to Cover
+
 1. **When to use which approach:**
    - `reportFailure`: Direct control, custom error handling
    - `withRefundProtection`: Automatic reporting on any thrown error
@@ -352,13 +374,13 @@ This is THE use case for refund protection.
 
 ### Confidence Assessment
 
-| Area | Level | Reason |
-|------|-------|--------|
-| Docs Structure | HIGH | Verified by reading existing files |
-| reportFailure API | HIGH | Directly read SDK source code |
-| withRefundProtection API | HIGH | Directly read SDK source code |
-| Example Patterns | HIGH | Verified from multiple existing docs |
-| Error Handling | HIGH | Read both client and server implementations |
+| Area                     | Level | Reason                                      |
+| ------------------------ | ----- | ------------------------------------------- |
+| Docs Structure           | HIGH  | Verified by reading existing files          |
+| reportFailure API        | HIGH  | Directly read SDK source code               |
+| withRefundProtection API | HIGH  | Directly read SDK source code               |
+| Example Patterns         | HIGH  | Verified from multiple existing docs        |
+| Error Handling           | HIGH  | Read both client and server implementations |
 
 ### Open Questions
 

@@ -16,53 +16,54 @@ score: 11/11 must-haves verified
 
 ### Observable Truths
 
-| #   | Truth                                                         | Status      | Evidence                                                                                                     |
-| --- | ------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
-| 1   | Notifications table exists in database                        | ✓ VERIFIED  | Table schema in db/index.ts (lines 729-743) with all required columns and constraints                       |
-| 2   | Notifications can be created, fetched, and dismissed via API  | ✓ VERIFIED  | Full CRUD in db/notifications.ts (185 lines) + API routes in routes/notifications.ts (95 lines)             |
-| 3   | Payment events generate notifications automatically           | ✓ VERIFIED  | createNotification calls in subscription-billing.ts for success (line 280) and failure (line 126)           |
-| 4   | Low balance warnings are created during billing               | ✓ VERIFIED  | Low balance check in subscription-billing.ts (line 296) with $10 threshold and 24h duplicate prevention     |
-| 5   | Expiration reminders are created 3 days before expiry         | ✓ VERIFIED  | Expiration reminder in routes/subscriptions.ts (line 327) with 72h duplicate prevention                     |
-| 6   | User sees bell icon in header next to user menu               | ✓ VERIFIED  | NotificationBell imported and placed in navbar.tsx (lines 125, 192) for desktop and mobile                  |
-| 7   | Clicking bell shows notification dropdown with list           | ✓ VERIFIED  | NotificationBell wraps NotificationCenter in Popover (notification-bell.tsx lines 16-33)                    |
-| 8   | Unread notifications show count badge on bell icon            | ✓ VERIFIED  | Badge renders when unreadCount > 0 (notification-bell.tsx lines 23-27) with 99+ overflow                    |
-| 9   | User can dismiss individual notifications                     | ✓ VERIFIED  | Dismiss button in NotificationItem (line 64-72) calls dismiss mutation                                      |
-| 10  | User can mark all notifications as read                       | ✓ VERIFIED  | "Mark all as read" button in NotificationCenter (lines 33-40) calls markAllRead mutation                    |
-| 11  | Notifications show severity-based styling (green/amber/red)   | ✓ VERIFIED  | CVA variants in notification-item.tsx (lines 8-28) with success/warning/error/info color mapping            |
+| #   | Truth                                                        | Status     | Evidence                                                                                                |
+| --- | ------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------- |
+| 1   | Notifications table exists in database                       | ✓ VERIFIED | Table schema in db/index.ts (lines 729-743) with all required columns and constraints                   |
+| 2   | Notifications can be created, fetched, and dismissed via API | ✓ VERIFIED | Full CRUD in db/notifications.ts (185 lines) + API routes in routes/notifications.ts (95 lines)         |
+| 3   | Payment events generate notifications automatically          | ✓ VERIFIED | createNotification calls in subscription-billing.ts for success (line 280) and failure (line 126)       |
+| 4   | Low balance warnings are created during billing              | ✓ VERIFIED | Low balance check in subscription-billing.ts (line 296) with $10 threshold and 24h duplicate prevention |
+| 5   | Expiration reminders are created 3 days before expiry        | ✓ VERIFIED | Expiration reminder in routes/subscriptions.ts (line 327) with 72h duplicate prevention                 |
+| 6   | User sees bell icon in header next to user menu              | ✓ VERIFIED | NotificationBell imported and placed in navbar.tsx (lines 125, 192) for desktop and mobile              |
+| 7   | Clicking bell shows notification dropdown with list          | ✓ VERIFIED | NotificationBell wraps NotificationCenter in Popover (notification-bell.tsx lines 16-33)                |
+| 8   | Unread notifications show count badge on bell icon           | ✓ VERIFIED | Badge renders when unreadCount > 0 (notification-bell.tsx lines 23-27) with 99+ overflow                |
+| 9   | User can dismiss individual notifications                    | ✓ VERIFIED | Dismiss button in NotificationItem (line 64-72) calls dismiss mutation                                  |
+| 10  | User can mark all notifications as read                      | ✓ VERIFIED | "Mark all as read" button in NotificationCenter (lines 33-40) calls markAllRead mutation                |
+| 11  | Notifications show severity-based styling (green/amber/red)  | ✓ VERIFIED | CVA variants in notification-item.tsx (lines 8-28) with success/warning/error/info color mapping        |
 
 **Score:** 11/11 truths verified
 
 ### Required Artifacts
 
-| Artifact                                                      | Expected                             | Status      | Details                                                                  |
-| ------------------------------------------------------------- | ------------------------------------ | ----------- | ------------------------------------------------------------------------ |
-| `packages/server/src/db/notifications.ts`                     | Notification CRUD operations         | ✓ VERIFIED  | 185 lines, all 7 required exports present, no stubs                     |
-| `packages/server/src/routes/notifications.ts`                 | Notification API endpoints           | ✓ VERIFIED  | 95 lines, 4 endpoints (GET, POST read, POST dismiss, POST mark-all)     |
-| `packages/server/src/db/index.ts`                             | Notifications table schema           | ✓ VERIFIED  | Table created (lines 729-743) with proper indexes (745-747)              |
-| `apps/dashboard/src/components/notifications/notification-bell.tsx` | Bell icon with badge trigger  | ✓ VERIFIED  | 35 lines, imports useNotifications, renders badge conditionally          |
-| `apps/dashboard/src/components/notifications/notification-center.tsx` | Popover content with list   | ✓ VERIFIED  | 54 lines, handles loading/empty/list states, mark all read button       |
-| `apps/dashboard/src/components/notifications/notification-item.tsx` | Individual notification card | ✓ VERIFIED  | 76 lines, CVA severity variants, dismiss button, relative timestamps     |
-| `apps/dashboard/src/hooks/use-notifications.ts`               | React Query hook                     | ✓ VERIFIED  | 35 lines, exports useNotifications with mutations and query              |
-| `apps/dashboard/src/lib/api.ts`                               | API methods                          | ✓ VERIFIED  | Notification types and 4 methods added (getNotifications, etc.)          |
-| `apps/dashboard/src/components/ui/popover.tsx`                | Popover component                    | ✓ VERIFIED  | Radix UI popover installed and configured                                |
+| Artifact                                                              | Expected                     | Status     | Details                                                              |
+| --------------------------------------------------------------------- | ---------------------------- | ---------- | -------------------------------------------------------------------- |
+| `packages/server/src/db/notifications.ts`                             | Notification CRUD operations | ✓ VERIFIED | 185 lines, all 7 required exports present, no stubs                  |
+| `packages/server/src/routes/notifications.ts`                         | Notification API endpoints   | ✓ VERIFIED | 95 lines, 4 endpoints (GET, POST read, POST dismiss, POST mark-all)  |
+| `packages/server/src/db/index.ts`                                     | Notifications table schema   | ✓ VERIFIED | Table created (lines 729-743) with proper indexes (745-747)          |
+| `apps/dashboard/src/components/notifications/notification-bell.tsx`   | Bell icon with badge trigger | ✓ VERIFIED | 35 lines, imports useNotifications, renders badge conditionally      |
+| `apps/dashboard/src/components/notifications/notification-center.tsx` | Popover content with list    | ✓ VERIFIED | 54 lines, handles loading/empty/list states, mark all read button    |
+| `apps/dashboard/src/components/notifications/notification-item.tsx`   | Individual notification card | ✓ VERIFIED | 76 lines, CVA severity variants, dismiss button, relative timestamps |
+| `apps/dashboard/src/hooks/use-notifications.ts`                       | React Query hook             | ✓ VERIFIED | 35 lines, exports useNotifications with mutations and query          |
+| `apps/dashboard/src/lib/api.ts`                                       | API methods                  | ✓ VERIFIED | Notification types and 4 methods added (getNotifications, etc.)      |
+| `apps/dashboard/src/components/ui/popover.tsx`                        | Popover component            | ✓ VERIFIED | Radix UI popover installed and configured                            |
 
 **All artifacts pass 3-level verification:**
+
 - Level 1 (Exists): All files present
 - Level 2 (Substantive): All meet minimum lines, no stubs, proper exports
 - Level 3 (Wired): All imported and used correctly
 
 ### Key Link Verification
 
-| From                                  | To                              | Via                        | Status      | Details                                                                 |
-| ------------------------------------- | ------------------------------- | -------------------------- | ----------- | ----------------------------------------------------------------------- |
-| subscription-billing.ts               | db/notifications.ts             | createNotification calls   | ✓ WIRED     | 3 call sites: payment success (280), failure (126), low balance (296)  |
-| routes/subscriptions.ts               | db/notifications.ts             | createNotification calls   | ✓ WIRED     | 2 call sites: expiration reminder (327), restored (419)                 |
-| routes/notifications.ts               | db/notifications.ts             | CRUD operations            | ✓ WIRED     | All 5 CRUD functions imported and used in routes                       |
-| notification-bell.tsx                 | use-notifications.ts            | useNotifications hook      | ✓ WIRED     | Hook called (line 13), unreadCount destructured and used                |
-| notification-center.tsx               | use-notifications.ts            | useNotifications hook      | ✓ WIRED     | Hook called (line 9), all returns used (notifications, dismiss, etc.)   |
-| navbar.tsx                            | notification-bell.tsx           | Component import           | ✓ WIRED     | Imported (line 10) and rendered in 2 places (desktop + mobile)          |
-| use-notifications.ts                  | lib/api.ts                      | API calls                  | ✓ WIRED     | api.getNotifications, api.dismissNotification, api.markAllRead all used |
-| server.ts                             | routes/notifications.ts         | Router mount               | ✓ WIRED     | notificationsRouter imported (line 10) and mounted (line 89)            |
+| From                    | To                      | Via                      | Status  | Details                                                                 |
+| ----------------------- | ----------------------- | ------------------------ | ------- | ----------------------------------------------------------------------- |
+| subscription-billing.ts | db/notifications.ts     | createNotification calls | ✓ WIRED | 3 call sites: payment success (280), failure (126), low balance (296)   |
+| routes/subscriptions.ts | db/notifications.ts     | createNotification calls | ✓ WIRED | 2 call sites: expiration reminder (327), restored (419)                 |
+| routes/notifications.ts | db/notifications.ts     | CRUD operations          | ✓ WIRED | All 5 CRUD functions imported and used in routes                        |
+| notification-bell.tsx   | use-notifications.ts    | useNotifications hook    | ✓ WIRED | Hook called (line 13), unreadCount destructured and used                |
+| notification-center.tsx | use-notifications.ts    | useNotifications hook    | ✓ WIRED | Hook called (line 9), all returns used (notifications, dismiss, etc.)   |
+| navbar.tsx              | notification-bell.tsx   | Component import         | ✓ WIRED | Imported (line 10) and rendered in 2 places (desktop + mobile)          |
+| use-notifications.ts    | lib/api.ts              | API calls                | ✓ WIRED | api.getNotifications, api.dismissNotification, api.markAllRead all used |
+| server.ts               | routes/notifications.ts | Router mount             | ✓ WIRED | notificationsRouter imported (line 10) and mounted (line 89)            |
 
 **All key links verified and wired correctly.**
 
@@ -88,6 +89,7 @@ score: 11/11 must-haves verified
 ### Anti-Patterns Found
 
 No anti-patterns detected. All files are production-ready with:
+
 - No TODO/FIXME comments
 - No placeholder content
 - No stub patterns
@@ -149,6 +151,7 @@ No anti-patterns detected. All files are production-ready with:
 All 11 must-haves verified. Phase goal achieved.
 
 **Backend Infrastructure:**
+
 - Notifications table exists in database with proper schema and indexes
 - Full CRUD operations implemented with ownership verification
 - API endpoints functional and mounted at /api/notifications
@@ -156,6 +159,7 @@ All 11 must-haves verified. Phase goal achieved.
 - Duplicate prevention logic working (24h for low_balance, 72h for expiration_reminder)
 
 **Frontend UI:**
+
 - Bell icon integrated into navbar for authenticated users (desktop + mobile)
 - Notification popover with list, empty state, and loading state
 - Severity-based styling (green/amber/red/neutral) with CVA variants
@@ -165,6 +169,7 @@ All 11 must-haves verified. Phase goal achieved.
 - React Query integration with optimistic updates
 
 **Integration Points:**
+
 - Payment success notification created on successful subscription payment
 - Payment failure notification created when both chains insufficient
 - Low balance warning created when balance < $10 (2x subscription cost)
@@ -172,6 +177,7 @@ All 11 must-haves verified. Phase goal achieved.
 - Subscription restored notification created on reactivation
 
 **Code Quality:**
+
 - No stubs or placeholders
 - All exports present and wired correctly
 - No anti-patterns detected
@@ -180,6 +186,7 @@ All 11 must-haves verified. Phase goal achieved.
 
 **Human Testing Recommended:**
 While all automated checks pass, human verification is recommended for:
+
 1. Visual styling and icon placement
 2. Interactive popover behavior
 3. Automatic notification generation during billing
@@ -188,5 +195,6 @@ While all automated checks pass, human verification is recommended for:
 Phase 21 goal "Users receive timely notifications about payment status and subscription health" is achieved. Ready to proceed.
 
 ---
+
 _Verified: 2026-01-23T03:10:00Z_
 _Verifier: Claude (gsd-verifier)_

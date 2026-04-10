@@ -19,9 +19,9 @@ import crypto from 'crypto';
 const account = privateKeyToAccount(privateKey as `0x${string}`);
 
 const authorization = {
-  from: account.address,                         // Payer address
-  to: '0xRECIPIENT_ADDRESS',                     // Where funds go
-  value: parseUnits('1.00', 6).toString(),        // $1 USDC (6 decimals)
+  from: account.address, // Payer address
+  to: '0xRECIPIENT_ADDRESS', // Where funds go
+  value: parseUnits('1.00', 6).toString(), // $1 USDC (6 decimals)
   validAfter: Math.floor(Date.now() / 1000) - 60, // Valid from 1 min ago
   validBefore: Math.floor(Date.now() / 1000) + 3600, // Expires in 1 hour
   nonce: toHex(crypto.getRandomValues(new Uint8Array(32))), // Random 32-byte nonce
@@ -30,9 +30,9 @@ const authorization = {
 // Step 2: Sign EIP-712 typed data
 const signature = await account.signTypedData({
   domain: {
-    name: 'USD Coin',       // USDC contract name
-    version: '2',           // USDC EIP-712 version
-    chainId: BigInt(8453),  // Base chain ID
+    name: 'USD Coin', // USDC contract name
+    version: '2', // USDC EIP-712 version
+    chainId: BigInt(8453), // Base chain ID
     verifyingContract: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as `0x${string}`, // USDC on Base
   },
   types: {
@@ -68,11 +68,11 @@ const encoded = Buffer.from(JSON.stringify(paymentPayload)).toString('base64');
 
 ### EIP-712 Domain Values by Chain
 
-| Chain | `name` | `version` | `chainId` | USDC `verifyingContract` |
-|-------|--------|-----------|-----------|--------------------------|
-| Base | `USD Coin` | `2` | `8453` | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
-| Ethereum | `USD Coin` | `2` | `1` | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` |
-| Base Sepolia | `USD Coin` | `2` | `84532` | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
+| Chain        | `name`     | `version` | `chainId` | USDC `verifyingContract`                     |
+| ------------ | ---------- | --------- | --------- | -------------------------------------------- |
+| Base         | `USD Coin` | `2`       | `8453`    | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` |
+| Ethereum     | `USD Coin` | `2`       | `1`       | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` |
+| Base Sepolia | `USD Coin` | `2`       | `84532`   | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
 
 ### Key Details
 
@@ -90,13 +90,7 @@ Solana payments use pre-signed transactions. The payer builds and signs a SPL to
 ### Complete Example (Payer Pays Gas)
 
 ```typescript
-import {
-  Connection,
-  Keypair,
-  PublicKey,
-  Transaction,
-  ComputeBudgetProgram,
-} from '@solana/web3.js';
+import { Connection, Keypair, PublicKey, Transaction, ComputeBudgetProgram } from '@solana/web3.js';
 import {
   getAssociatedTokenAddress,
   createTransferInstruction,
@@ -107,9 +101,9 @@ import bs58 from 'bs58';
 const USDC_MINT = new PublicKey('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
 
 async function buildSolanaPayment(
-  privateKey: string,    // Base58 private key
-  recipient: string,     // Recipient wallet address
-  amount: bigint,        // Amount in atomic units (1000000 = $1 USDC)
+  privateKey: string, // Base58 private key
+  recipient: string, // Recipient wallet address
+  amount: bigint // Amount in atomic units (1000000 = $1 USDC)
 ): Promise<string> {
   const connection = new Connection('https://api.mainnet-beta.solana.com', 'confirmed');
   const keypair = Keypair.fromSecretKey(bs58.decode(privateKey));
@@ -126,14 +120,12 @@ async function buildSolanaPayment(
     keypair.publicKey,
     amount,
     [],
-    TOKEN_PROGRAM_ID,
+    TOKEN_PROGRAM_ID
   );
 
   // Build transaction
   const transaction = new Transaction();
-  transaction.add(
-    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }),
-  );
+  transaction.add(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }));
   transaction.add(transferIx);
 
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
@@ -170,7 +162,7 @@ import { OpenFacilitator } from '@openfacilitator/sdk';
 async function buildGasFreeSolanaPayment(
   privateKey: string,
   recipient: string,
-  amount: bigint,
+  amount: bigint
 ): Promise<string> {
   const connection = new Connection('https://api.mainnet-beta.solana.com', 'confirmed');
   const keypair = Keypair.fromSecretKey(bs58.decode(privateKey));
@@ -181,9 +173,7 @@ async function buildGasFreeSolanaPayment(
   const feePayerAddress = await facilitator.getFeePayer('solana');
   // Returns the facilitator's Solana address, or undefined if not supported
 
-  const feePayerPubkey = feePayerAddress
-    ? new PublicKey(feePayerAddress)
-    : keypair.publicKey; // Fall back to self-pay
+  const feePayerPubkey = feePayerAddress ? new PublicKey(feePayerAddress) : keypair.publicKey; // Fall back to self-pay
   const isFacilitatorFeePayer = feePayerAddress && feePayerAddress !== keypair.publicKey.toBase58();
 
   // Step 2: Build token accounts and transfer instruction
@@ -196,14 +186,12 @@ async function buildGasFreeSolanaPayment(
     keypair.publicKey,
     amount,
     [],
-    TOKEN_PROGRAM_ID,
+    TOKEN_PROGRAM_ID
   );
 
   // Step 3: Build transaction with facilitator as fee payer
   const transaction = new Transaction();
-  transaction.add(
-    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }),
-  );
+  transaction.add(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }));
   transaction.add(transferIx);
 
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
@@ -365,9 +353,7 @@ app.post('/api/pay-for-user', async (c) => {
 
   // Step 1: Get fee payer (optional, for gas-free)
   const feePayerAddress = await facilitator.getFeePayer('solana');
-  const feePayerPubkey = feePayerAddress
-    ? new PublicKey(feePayerAddress)
-    : keypair.publicKey;
+  const feePayerPubkey = feePayerAddress ? new PublicKey(feePayerAddress) : keypair.publicKey;
   const isFacilitatorFeePayer = feePayerAddress !== undefined;
 
   // Step 2: Build SPL transfer
@@ -379,14 +365,16 @@ app.post('/api/pay-for-user', async (c) => {
   const recipientATA = await getAssociatedTokenAddress(USDC_MINT, recipientPubkey);
 
   const transaction = new Transaction();
-  transaction.add(
-    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }),
-  );
+  transaction.add(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50000 }));
   transaction.add(
     createTransferInstruction(
-      senderATA, recipientATA, keypair.publicKey,
-      BigInt(requirements.maxAmountRequired), [], TOKEN_PROGRAM_ID,
-    ),
+      senderATA,
+      recipientATA,
+      keypair.publicKey,
+      BigInt(requirements.maxAmountRequired),
+      [],
+      TOKEN_PROGRAM_ID
+    )
   );
 
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
@@ -475,6 +463,8 @@ const response = await fetch('https://api.example.com/paid-endpoint', {
     'X-PAYMENT': encoded,
     'Content-Type': 'application/json',
   },
-  body: JSON.stringify({ /* your request body */ }),
+  body: JSON.stringify({
+    /* your request body */
+  }),
 });
 ```

@@ -1,10 +1,10 @@
 import { createPublicClient, http, type Hex, type Address, type Chain, defineChain } from 'viem';
-import { 
-  avalanche, 
+import {
+  avalanche,
   avalancheFuji,
-  base, 
-  baseSepolia, 
-  mainnet, 
+  base,
+  baseSepolia,
+  mainnet,
   polygon,
   polygonAmoy,
   sepolia,
@@ -20,14 +20,17 @@ import {
   type X402PaymentPayload,
   type ChainId,
 } from './types.js';
-import { getChainIdFromNetwork, getNetworkFromChainId, getCaip2FromNetwork, defaultChains, isStacksChain } from './chains.js';
+import {
+  getChainIdFromNetwork,
+  getNetworkFromChainId,
+  getCaip2FromNetwork,
+  defaultChains,
+  isStacksChain,
+} from './chains.js';
 import { executeERC3009Settlement } from './erc3009.js';
 import { executeSolanaSettlement } from './solana.js';
 import { executeStacksSettlement } from './stacks.js';
-import {
-  deserializeSolanaTransaction,
-  validateSolanaTransaction,
-} from './solana-validation.js';
+import { deserializeSolanaTransaction, validateSolanaTransaction } from './solana-validation.js';
 import { PublicKey, Transaction, VersionedTransaction } from '@solana/web3.js';
 
 /**
@@ -79,7 +82,9 @@ const xlayerTestnet = defineChain({
   name: 'XLayer Testnet',
   nativeCurrency: { name: 'OKB', symbol: 'OKB', decimals: 18 },
   rpcUrls: { default: { http: ['https://testrpc.xlayer.tech'] } },
-  blockExplorers: { default: { name: 'OKX Explorer', url: 'https://www.okx.com/explorer/xlayer-test' } },
+  blockExplorers: {
+    default: { name: 'OKX Explorer', url: 'https://www.okx.com/explorer/xlayer-test' },
+  },
   testnet: true,
 });
 
@@ -210,10 +215,7 @@ export class Facilitator {
   /**
    * Verify a payment payload
    */
-  async verify(
-    paymentPayload: string,
-    requirements: PaymentRequirements
-  ): Promise<VerifyResponse> {
+  async verify(paymentPayload: string, requirements: PaymentRequirements): Promise<VerifyResponse> {
     try {
       // Parse the base64-encoded payment payload
       const decoded = Buffer.from(paymentPayload, 'base64').toString('utf-8');
@@ -229,9 +231,7 @@ export class Facilitator {
       }
 
       // Check if chain is supported by this facilitator
-      const isSupported = this.config.supportedChains.some(
-        (c) => String(c) === String(chainId)
-      );
+      const isSupported = this.config.supportedChains.some((c) => String(c) === String(chainId));
       if (!isSupported) {
         return {
           isValid: false,
@@ -329,7 +329,7 @@ export class Facilitator {
         if (!authorization && payload.payload) {
           authorization = payload.payload.authorization;
         }
-        
+
         if (!authorization) {
           return {
             isValid: false,
@@ -527,7 +527,10 @@ export class Facilitator {
         const payerAddress = authorization.from as string;
 
         // Debug logging for EVM authorization
-        console.log('[Facilitator] EVM authorization received:', JSON.stringify(authorization, null, 2));
+        console.log(
+          '[Facilitator] EVM authorization received:',
+          JSON.stringify(authorization, null, 2)
+        );
         console.log('[Facilitator] EVM signature received:', signature);
 
         const result = await executeERC3009Settlement({

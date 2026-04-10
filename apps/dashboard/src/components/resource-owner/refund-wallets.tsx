@@ -1,14 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Wallet,
-  Plus,
-  Copy,
-  Check,
-  MoreVertical,
-  Trash2,
-} from 'lucide-react';
+import { Wallet, Plus, Copy, Check, MoreVertical, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -54,8 +47,8 @@ export function RefundWallets({
     }
   };
 
-  const existingWalletNetworks = new Set(wallets.map(w => w.network));
-  const availableNetworks = supportedNetworks.filter(n => !existingWalletNetworks.has(n));
+  const existingWalletNetworks = new Set(wallets.map((w) => w.network));
+  const availableNetworks = supportedNetworks.filter((n) => !existingWalletNetworks.has(n));
 
   return (
     <Card>
@@ -73,7 +66,9 @@ export function RefundWallets({
           {wallets.map((wallet) => (
             <div key={wallet.network} className="p-4 rounded-lg border bg-card">
               <div className="flex items-center justify-between mb-2">
-                <Badge variant="outline" className="capitalize">{wallet.network}</Badge>
+                <Badge variant="outline" className="capitalize">
+                  {wallet.network}
+                </Badge>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="sm">

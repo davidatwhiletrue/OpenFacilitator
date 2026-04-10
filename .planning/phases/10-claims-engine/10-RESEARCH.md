@@ -17,27 +17,31 @@ The implementation requires: (1) eligibility calculation combining threshold che
 The established libraries/tools for this domain:
 
 ### Core (Already in Project)
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| @solana/web3.js | ^1.98.4 | Solana RPC, transactions, keypairs | Official Solana SDK |
-| @solana/spl-token | ^0.4.14 | SPL token transfers, ATA management | Official SPL library |
-| @solana/wallet-adapter-react | (existing) | Wallet connection in dashboard | Already used in Phase 9 |
+
+| Library                      | Version    | Purpose                             | Why Standard            |
+| ---------------------------- | ---------- | ----------------------------------- | ----------------------- |
+| @solana/web3.js              | ^1.98.4    | Solana RPC, transactions, keypairs  | Official Solana SDK     |
+| @solana/spl-token            | ^0.4.14    | SPL token transfers, ATA management | Official SPL library    |
+| @solana/wallet-adapter-react | (existing) | Wallet connection in dashboard      | Already used in Phase 9 |
 
 ### New Dependencies for Phase 10
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| canvas-confetti | ^1.9.3 | Confetti animation on success | Lightweight, no canvas setup needed |
-| OR react-confetti-explosion | ^2.1.2 | CSS-based confetti (alternative) | Lighter, no canvas, CSS only |
+
+| Library                     | Version | Purpose                          | When to Use                         |
+| --------------------------- | ------- | -------------------------------- | ----------------------------------- |
+| canvas-confetti             | ^1.9.3  | Confetti animation on success    | Lightweight, no canvas setup needed |
+| OR react-confetti-explosion | ^2.1.2  | CSS-based confetti (alternative) | Lighter, no canvas, CSS only        |
 
 **Recommendation:** Use `canvas-confetti` for its simplicity and existing pattern usage in the ecosystem. It works with any framework and doesn't require React bindings.
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| canvas-confetti | react-confetti | react-confetti needs width/height props, more setup |
-| Manual Twitter URL | react-share | Adds dependency for a single window.open() call |
+
+| Instead of         | Could Use      | Tradeoff                                            |
+| ------------------ | -------------- | --------------------------------------------------- |
+| canvas-confetti    | react-confetti | react-confetti needs width/height props, more setup |
+| Manual Twitter URL | react-share    | Adds dependency for a single window.open() call     |
 
 **Installation:**
+
 ```bash
 # From apps/dashboard
 pnpm add canvas-confetti
@@ -47,6 +51,7 @@ pnpm add -D @types/canvas-confetti
 ## Architecture Patterns
 
 ### Recommended Flow Structure
+
 ```
 User clicks Claim
     |
@@ -83,21 +88,23 @@ Frontend: Show confetti + success with explorer link + share button
 ```
 
 ### Pattern 1: Reward Calculation (Proportional Share)
+
 **What:** Calculate user's share of reward pool based on weighted volume
 **When to use:** When campaign ends, creating claim records
 
 ```typescript
 // Source: CONTEXT.md decisions + existing volume-aggregation.ts pattern
 function calculateReward(
-  userVolume: string,     // User's raw volume
+  userVolume: string, // User's raw volume
   totalPoolVolume: string, // Sum of all qualifying users' volumes
-  poolAmount: string,      // Campaign pool_amount
+  poolAmount: string, // Campaign pool_amount
   isFacilitatorOwner: boolean,
-  multiplier: number       // campaign.multiplier_facilitator (default 2.0)
+  multiplier: number // campaign.multiplier_facilitator (default 2.0)
 ): { baseReward: string; finalReward: string; effectiveMultiplier: number } {
   // Apply multiplier to get effective volume
   const effectiveMultiplier = isFacilitatorOwner ? multiplier : 1;
-  const effectiveVolume = BigInt(userVolume) * BigInt(Math.floor(effectiveMultiplier * 100)) / 100n;
+  const effectiveVolume =
+    (BigInt(userVolume) * BigInt(Math.floor(effectiveMultiplier * 100))) / 100n;
 
   // Proportional share: (effectiveVolume / totalPoolVolume) * poolAmount
   // Note: totalPoolVolume should already include multiplied volumes
@@ -113,6 +120,7 @@ function calculateReward(
 ```
 
 ### Pattern 2: SPL Token Transfer (Existing Pattern)
+
 **What:** Transfer $OPEN tokens from rewards wallet to user's claim wallet
 **When to use:** When executing a claim payout
 
@@ -129,12 +137,15 @@ import {
 } from '@solana/spl-token';
 
 async function executeRewardTransfer(params: {
-  rewardsWalletPrivateKey: string;  // Base58 encoded
+  rewardsWalletPrivateKey: string; // Base58 encoded
   recipientAddress: string;
-  amount: string;  // In atomic units (9 decimals for $OPEN)
-  tokenMint: string;  // $OPEN token mint address
+  amount: string; // In atomic units (9 decimals for $OPEN)
+  tokenMint: string; // $OPEN token mint address
 }): Promise<{ success: boolean; signature?: string; error?: string }> {
-  const connection = new Connection(process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com', 'confirmed');
+  const connection = new Connection(
+    process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com',
+    'confirmed'
+  );
   const rewardsKeypair = Keypair.fromSecretKey(bs58.decode(params.rewardsWalletPrivateKey));
   const recipientPubkey = new PublicKey(params.recipientAddress);
   const mintPubkey = new PublicKey(params.tokenMint);
@@ -152,7 +163,7 @@ async function executeRewardTransfer(params: {
     // Create ATA for recipient (rewards wallet pays)
     transaction.add(
       createAssociatedTokenAccountInstruction(
-        rewardsKeypair.publicKey,  // Payer
+        rewardsKeypair.publicKey, // Payer
         recipientAta,
         recipientPubkey,
         mintPubkey
@@ -184,6 +195,7 @@ async function executeRewardTransfer(params: {
 ```
 
 ### Pattern 3: Confetti Animation
+
 **What:** Celebratory confetti on successful claim
 **When to use:** When claim completes successfully
 
@@ -196,7 +208,7 @@ function celebrateClaim() {
   confetti({
     particleCount: 100,
     spread: 70,
-    origin: { y: 0.6 }
+    origin: { y: 0.6 },
   });
 
   // Optional: multiple bursts
@@ -205,28 +217,26 @@ function celebrateClaim() {
       particleCount: 50,
       angle: 60,
       spread: 55,
-      origin: { x: 0 }
+      origin: { x: 0 },
     });
     confetti({
       particleCount: 50,
       angle: 120,
       spread: 55,
-      origin: { x: 1 }
+      origin: { x: 1 },
     });
   }, 200);
 }
 ```
 
 ### Pattern 4: Twitter/X Share Intent
+
 **What:** Pre-filled tweet for sharing claim success
 **When to use:** On claim success modal
 
 ```typescript
 // Source: X Developer Platform Web Intent documentation
-function shareOnTwitter(params: {
-  amount: string;
-  txSignature: string;
-}) {
+function shareOnTwitter(params: { amount: string; txSignature: string }) {
   const text = `I just claimed ${params.amount} $OPEN tokens from @OpenFacilitator rewards!`;
   const url = `https://solscan.io/tx/${params.txSignature}`;
 
@@ -243,6 +253,7 @@ function shareOnTwitter(params: {
 ```
 
 ### Pattern 5: Claim Eligibility Check
+
 **What:** Determine if user can claim for a campaign
 **When to use:** Before enabling claim button, before processing claim
 
@@ -259,10 +270,7 @@ interface EligibilityResult {
   claim?: RewardClaimRecord;
 }
 
-function checkClaimEligibility(
-  userId: string,
-  campaignId: string
-): EligibilityResult {
+function checkClaimEligibility(userId: string, campaignId: string): EligibilityResult {
   const campaign = getCampaignById(campaignId);
   if (!campaign) return { eligible: false, reason: 'Campaign not found' };
 
@@ -295,7 +303,7 @@ function checkClaimEligibility(
   if (BigInt(volumeData.total_volume) < BigInt(campaign.threshold_amount)) {
     return {
       eligible: false,
-      reason: `Volume ${volumeData.total_volume} below threshold ${campaign.threshold_amount}`
+      reason: `Volume ${volumeData.total_volume} below threshold ${campaign.threshold_amount}`,
     };
   }
 
@@ -304,6 +312,7 @@ function checkClaimEligibility(
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Double claiming:** Always check for existing claim record before creating new one
 - **Race conditions:** Use database transactions or claim status checks to prevent concurrent claim processing
 - **Floating point for tokens:** Use BigInt for all token amount calculations (9 decimals = multiply by 1e9)
@@ -314,70 +323,81 @@ function checkClaimEligibility(
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Token transfers | Manual instruction building | @solana/spl-token helpers | ATA creation, instruction construction handled |
-| Confetti animation | CSS keyframes, canvas drawing | canvas-confetti library | Cross-browser, performance optimized |
-| Twitter sharing | Embed SDK | Web Intent URL | No external script loading, simpler |
-| Wallet address validation | Regex only | bs58 decode + length check | Base58 has specific character set |
+| Problem                   | Don't Build                   | Use Instead                | Why                                            |
+| ------------------------- | ----------------------------- | -------------------------- | ---------------------------------------------- |
+| Token transfers           | Manual instruction building   | @solana/spl-token helpers  | ATA creation, instruction construction handled |
+| Confetti animation        | CSS keyframes, canvas drawing | canvas-confetti library    | Cross-browser, performance optimized           |
+| Twitter sharing           | Embed SDK                     | Web Intent URL             | No external script loading, simpler            |
+| Wallet address validation | Regex only                    | bs58 decode + length check | Base58 has specific character set              |
 
 **Key insight:** The codebase already has SPL token transfer logic in `services/claims.ts`. Reuse that pattern rather than building from scratch.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Insufficient SOL for Transaction Fees
+
 **What goes wrong:** Rewards wallet has tokens but no SOL for fees
 **Why it happens:** Forgot to fund rewards wallet with SOL, or SOL depleted over time
 **How to avoid:**
+
 - Check SOL balance before attempting transfer
 - Return clear error message: "Rewards wallet needs SOL for transaction fees"
 - Consider monitoring/alerting on low SOL balance
-**Warning signs:** Transfers fail with "insufficient funds for fees"
+  **Warning signs:** Transfers fail with "insufficient funds for fees"
 
 ### Pitfall 2: Missing Token Account Creation
+
 **What goes wrong:** Transfer fails because recipient doesn't have ATA for $OPEN
 **Why it happens:** First-time claimant, ATA doesn't exist yet
 **How to avoid:** Always check for ATA existence, create if needed (pattern above handles this)
 **Warning signs:** "Account not found" errors on transfer
 
 ### Pitfall 3: Race Condition on Claim Status
+
 **What goes wrong:** User clicks claim button twice, two transfers initiated
 **Why it happens:** No locking between status check and status update
 **How to avoid:**
+
 - Update status to 'processing' atomically before starting transfer
 - Disable button immediately on click (frontend)
 - Backend: reject if status !== 'pending'
-**Warning signs:** Duplicate claims, double payouts
+  **Warning signs:** Duplicate claims, double payouts
 
 ### Pitfall 4: BigInt Conversion Errors
+
 **What goes wrong:** Calculation produces wrong amounts due to precision loss
 **Why it happens:** Using Number instead of BigInt for large token amounts
 **How to avoid:**
+
 - All token amounts as strings in DB and API
 - Convert to BigInt for calculations
 - $OPEN has 9 decimals: 1 token = 1_000_000_000 atomic units
-**Warning signs:** Amounts like 1.9999999999 instead of 2
+  **Warning signs:** Amounts like 1.9999999999 instead of 2
 
 ### Pitfall 5: Claim Window Expiry Not Checked
+
 **What goes wrong:** User claims after 30-day window, system allows it
 **Why it happens:** Backend doesn't validate claim window
 **How to avoid:** Check `now <= campaign.ends_at + 30 days` in eligibility check
 **Warning signs:** Very late claims being processed
 
 ### Pitfall 6: Wrong Token Decimals
+
 **What goes wrong:** User receives 1 billion tokens instead of 1
 **Why it happens:** Confusing $OPEN (9 decimals) with USDC (6 decimals)
 **How to avoid:**
+
 - $OPEN uses 9 decimals (standard SPL token)
 - USDC uses 6 decimals
 - Keep these separate, use named constants
-**Warning signs:** Massive over/under payments
+  **Warning signs:** Massive over/under payments
 
 ## Code Examples
 
 Verified patterns from the existing codebase:
 
 ### Existing Claim Initiation Endpoint
+
 ```typescript
 // Source: packages/server/src/routes/rewards.ts lines 996-1075
 // Already implemented - sets claim_wallet and status='processing'
@@ -389,6 +409,7 @@ router.post('/claims/:id/initiate', requireAuth, async (req, res) => {
 ```
 
 ### Existing Claim Record Structure
+
 ```typescript
 // Source: packages/server/src/db/types.ts
 interface RewardClaimRecord {
@@ -408,6 +429,7 @@ interface RewardClaimRecord {
 ```
 
 ### Existing Frontend Claim Flow
+
 ```typescript
 // Source: apps/dashboard/src/components/rewards/claim-modal.tsx
 // Phase 9 implementation - wallet connect + initiate claim API call
@@ -416,12 +438,13 @@ interface RewardClaimRecord {
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Token2022 complexity | Standard SPL Token | Stable | $OPEN uses standard SPL, simpler |
-| Manual ATA creation | @solana/spl-token helpers | v0.4+ | createAssociatedTokenAccountInstruction simplifies |
+| Old Approach         | Current Approach          | When Changed | Impact                                             |
+| -------------------- | ------------------------- | ------------ | -------------------------------------------------- |
+| Token2022 complexity | Standard SPL Token        | Stable       | $OPEN uses standard SPL, simpler                   |
+| Manual ATA creation  | @solana/spl-token helpers | v0.4+        | createAssociatedTokenAccountInstruction simplifies |
 
 **Deprecated/outdated:**
+
 - Direct `transfer` instructions without ATA check (fails on new recipients)
 - Using `SystemProgram.transfer` for SPL tokens (wrong program)
 
@@ -451,21 +474,25 @@ Things that require implementation decisions:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - Existing codebase: `packages/server/src/services/claims.ts` - SPL transfer pattern
 - Existing codebase: `packages/server/src/db/reward-claims.ts` - Claim record CRUD
 - Existing codebase: `packages/server/src/routes/rewards.ts` - API patterns
 - Existing codebase: `apps/dashboard/src/components/rewards/claim-modal.tsx` - UI pattern
 
 ### Secondary (MEDIUM confidence)
+
 - [X Developer Platform - Web Intent](https://developer.x.com/en/docs/x-for-websites/tweet-button/guides/web-intent) - Twitter share URL format
 - [canvas-confetti npm](https://www.npmjs.com/package/canvas-confetti) - Confetti library
 
 ### Tertiary (LOW confidence)
+
 - General WebSearch for confetti libraries - verified against npm
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - Already in codebase, proven patterns
 - Architecture: HIGH - Follows existing patterns, clear flow
 - Pitfalls: HIGH - Derived from existing code and Solana best practices

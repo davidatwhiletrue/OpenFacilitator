@@ -75,7 +75,8 @@ export function CampaignHistory({ history }: CampaignHistoryProps) {
                 <TrendingUp className="h-5 w-5 text-primary" />
               </div>
               <p className="text-2xl font-bold">
-                ${lifetimeStats.totalVolume.toLocaleString('en-US', {
+                $
+                {lifetimeStats.totalVolume.toLocaleString('en-US', {
                   minimumFractionDigits: 0,
                   maximumFractionDigits: 0,
                 })}

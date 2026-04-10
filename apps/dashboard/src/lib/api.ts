@@ -252,7 +252,13 @@ export interface ChainPreferenceUpdateResponse {
 export interface Notification {
   id: string;
   user_id: string;
-  type: 'payment_success' | 'payment_failed' | 'low_balance' | 'expiration_reminder' | 'subscription_restored' | 'subscription_expired';
+  type:
+    | 'payment_success'
+    | 'payment_failed'
+    | 'low_balance'
+    | 'expiration_reminder'
+    | 'subscription_restored'
+    | 'subscription_expired';
   title: string;
   message: string;
   severity: 'success' | 'warning' | 'error' | 'info';
@@ -393,7 +399,7 @@ export interface Product {
   description: string | null;
   imageUrl: string | null;
   slug: string | null;
-  linkType: ProductType;  // Keep as linkType for API compatibility
+  linkType: ProductType; // Keep as linkType for API compatibility
   amount: string;
   asset: string;
   network: string;
@@ -402,7 +408,7 @@ export interface Product {
   method: string;
   headersForward: string[];
   accessTtl: number;
-  groupName: string | null;  // Group name for product variants
+  groupName: string | null; // Group name for product variants
   webhookId: string | null;
   webhookUrl: string | null;
   active: boolean;
@@ -446,7 +452,7 @@ export interface CreateProductRequest {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'ANY';
   headersForward?: string[];
   accessTtl?: number;
-  groupName?: string;  // Group name for product variants
+  groupName?: string; // Group name for product variants
   webhookId?: string;
   webhookUrl?: string;
 }
@@ -733,16 +739,16 @@ class ApiClient {
     facilitatorId: string,
     limit = 50,
     offset = 0
-  ): Promise<{ 
-    transactions: Transaction[]; 
-    stats: { 
-      totalVerifications: number; 
-      totalSettlements: number; 
-      totalFailed: number; 
+  ): Promise<{
+    transactions: Transaction[];
+    stats: {
+      totalVerifications: number;
+      totalSettlements: number;
+      totalFailed: number;
       total: number;
       totalAmountSettled: string;
     };
-    pagination: { limit: number; offset: number } 
+    pagination: { limit: number; offset: number };
   }> {
     return this.request(
       `/api/admin/facilitators/${facilitatorId}/transactions?limit=${limit}&offset=${offset}`
@@ -765,13 +771,21 @@ class ApiClient {
   }
 
   // Domain Management
-  async setupDomain(facilitatorId: string): Promise<{ success: boolean; domain?: string; status?: string; message?: string; error?: string }> {
+  async setupDomain(facilitatorId: string): Promise<{
+    success: boolean;
+    domain?: string;
+    status?: string;
+    message?: string;
+    error?: string;
+  }> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/domain`, {
       method: 'POST',
     });
   }
 
-  async removeDomain(facilitatorId: string): Promise<{ success: boolean; message?: string; error?: string }> {
+  async removeDomain(
+    facilitatorId: string
+  ): Promise<{ success: boolean; message?: string; error?: string }> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/domain`, {
       method: 'DELETE',
     });
@@ -832,7 +846,10 @@ class ApiClient {
     });
   }
 
-  async importSolanaWallet(facilitatorId: string, privateKey: string): Promise<WalletGenerateResponse> {
+  async importSolanaWallet(
+    facilitatorId: string,
+    privateKey: string
+  ): Promise<WalletGenerateResponse> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/wallet/solana/import`, {
       method: 'POST',
       body: JSON.stringify({ privateKey }),
@@ -867,38 +884,48 @@ class ApiClient {
     });
   }
 
-  async deleteStacksWallet(
-    facilitatorId: string
-  ): Promise<{ success: boolean; message: string }> {
+  async deleteStacksWallet(facilitatorId: string): Promise<{ success: boolean; message: string }> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/wallet/stacks`, {
       method: 'DELETE',
     });
   }
 
   // Favicon Management
-  async getFavicon(facilitatorId: string): Promise<{ hasFavicon: boolean; favicon: string | null }> {
+  async getFavicon(
+    facilitatorId: string
+  ): Promise<{ hasFavicon: boolean; favicon: string | null }> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/favicon`);
   }
 
-  async uploadFavicon(facilitatorId: string, faviconBase64: string): Promise<{ success: boolean; message?: string; error?: string }> {
+  async uploadFavicon(
+    facilitatorId: string,
+    faviconBase64: string
+  ): Promise<{ success: boolean; message?: string; error?: string }> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/favicon`, {
       method: 'POST',
       body: JSON.stringify({ favicon: faviconBase64 }),
     });
   }
 
-  async removeFavicon(facilitatorId: string): Promise<{ success: boolean; message?: string; error?: string }> {
+  async removeFavicon(
+    facilitatorId: string
+  ): Promise<{ success: boolean; message?: string; error?: string }> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/favicon`, {
       method: 'DELETE',
     });
   }
 
   // Webhook Management
-  async getWebhook(facilitatorId: string): Promise<{ webhookUrl: string | null; hasSecret: boolean }> {
+  async getWebhook(
+    facilitatorId: string
+  ): Promise<{ webhookUrl: string | null; hasSecret: boolean }> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/webhook`);
   }
 
-  async setWebhook(facilitatorId: string, url: string | null): Promise<{
+  async setWebhook(
+    facilitatorId: string,
+    url: string | null
+  ): Promise<{
     success: boolean;
     webhookUrl: string | null;
     webhookSecret: string | null;
@@ -955,7 +982,9 @@ class ApiClient {
     }
   }
 
-  async createSubscriptionWallet(chain: 'solana' | 'base'): Promise<SubscriptionWalletCreateResponse> {
+  async createSubscriptionWallet(
+    chain: 'solana' | 'base'
+  ): Promise<SubscriptionWalletCreateResponse> {
     return this.request(`/api/admin/wallets/${chain}/create`, {
       method: 'POST',
     });
@@ -1008,7 +1037,10 @@ class ApiClient {
     return this.request('/api/subscriptions/history');
   }
 
-  async getSubscriptionPayments(limit?: number, offset?: number): Promise<{ payments: SubscriptionPaymentAttempt[]; total: number }> {
+  async getSubscriptionPayments(
+    limit?: number,
+    offset?: number
+  ): Promise<{ payments: SubscriptionPaymentAttempt[]; total: number }> {
     const params = new URLSearchParams();
     if (limit) params.append('limit', limit.toString());
     if (offset) params.append('offset', offset.toString());
@@ -1016,7 +1048,11 @@ class ApiClient {
     return this.request(`/api/subscriptions/payments${query ? `?${query}` : ''}`);
   }
 
-  async reactivateSubscription(): Promise<{ success: boolean; error?: string; subscription?: { tier: string; expires: string } }> {
+  async reactivateSubscription(): Promise<{
+    success: boolean;
+    error?: string;
+    subscription?: { tier: string; expires: string };
+  }> {
     const response = await fetch(`${this.baseUrl}/api/subscriptions/reactivate`, {
       method: 'POST',
       credentials: 'include',
@@ -1057,7 +1093,9 @@ class ApiClient {
     return this.request('/api/admin/preference');
   }
 
-  async updateChainPreference(chain: 'base' | 'solana' | 'stacks'): Promise<ChainPreferenceUpdateResponse> {
+  async updateChainPreference(
+    chain: 'base' | 'solana' | 'stacks'
+  ): Promise<ChainPreferenceUpdateResponse> {
     return this.request('/api/admin/preference', {
       method: 'PUT',
       body: JSON.stringify({ preferredChain: chain }),
@@ -1166,17 +1204,26 @@ class ApiClient {
     });
   }
 
-  async regenerateWebhookEntitySecret(facilitatorId: string, webhookId: string): Promise<{
+  async regenerateWebhookEntitySecret(
+    facilitatorId: string,
+    webhookId: string
+  ): Promise<{
     success: boolean;
     secret: string;
     message: string;
   }> {
-    return this.request(`/api/admin/facilitators/${facilitatorId}/webhooks/${webhookId}/regenerate-secret`, {
-      method: 'POST',
-    });
+    return this.request(
+      `/api/admin/facilitators/${facilitatorId}/webhooks/${webhookId}/regenerate-secret`,
+      {
+        method: 'POST',
+      }
+    );
   }
 
-  async testWebhookEntity(facilitatorId: string, webhookId: string): Promise<{
+  async testWebhookEntity(
+    facilitatorId: string,
+    webhookId: string
+  ): Promise<{
     success: boolean;
     message: string;
     error?: string;
@@ -1236,14 +1283,20 @@ class ApiClient {
     return this.request(`/api/admin/facilitators/${facilitatorId}/storefronts`);
   }
 
-  async createStorefront(facilitatorId: string, data: CreateStorefrontRequest): Promise<Storefront> {
+  async createStorefront(
+    facilitatorId: string,
+    data: CreateStorefrontRequest
+  ): Promise<Storefront> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/storefronts`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
-  async getStorefront(facilitatorId: string, storefrontId: string): Promise<StorefrontDetailResponse> {
+  async getStorefront(
+    facilitatorId: string,
+    storefrontId: string
+  ): Promise<StorefrontDetailResponse> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/storefronts/${storefrontId}`);
   }
 
@@ -1270,17 +1323,31 @@ class ApiClient {
     });
   }
 
-  async addProductToStorefront(facilitatorId: string, storefrontId: string, productId: string): Promise<void> {
-    return this.request(`/api/admin/facilitators/${facilitatorId}/storefronts/${storefrontId}/products`, {
-      method: 'POST',
-      body: JSON.stringify({ productId }),
-    });
+  async addProductToStorefront(
+    facilitatorId: string,
+    storefrontId: string,
+    productId: string
+  ): Promise<void> {
+    return this.request(
+      `/api/admin/facilitators/${facilitatorId}/storefronts/${storefrontId}/products`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ productId }),
+      }
+    );
   }
 
-  async removeProductFromStorefront(facilitatorId: string, storefrontId: string, productId: string): Promise<void> {
-    return this.request(`/api/admin/facilitators/${facilitatorId}/storefronts/${storefrontId}/products/${productId}`, {
-      method: 'DELETE',
-    });
+  async removeProductFromStorefront(
+    facilitatorId: string,
+    storefrontId: string,
+    productId: string
+  ): Promise<void> {
+    return this.request(
+      `/api/admin/facilitators/${facilitatorId}/storefronts/${storefrontId}/products/${productId}`,
+      {
+        method: 'DELETE',
+      }
+    );
   }
 
   // Refund Config
@@ -1288,7 +1355,10 @@ class ApiClient {
     return this.request(`/api/admin/facilitators/${facilitatorId}/refunds/config`);
   }
 
-  async updateRefundConfig(facilitatorId: string, data: { enabled: boolean }): Promise<RefundConfig> {
+  async updateRefundConfig(
+    facilitatorId: string,
+    data: { enabled: boolean }
+  ): Promise<RefundConfig> {
     return this.request(`/api/admin/facilitators/${facilitatorId}/refunds/config`, {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1305,8 +1375,13 @@ class ApiClient {
     return this.request(`/api/admin/facilitators/${facilitatorId}/resource-owners`);
   }
 
-  async getResourceOwner(facilitatorId: string, resourceOwnerId: string): Promise<ResourceOwnerDetail> {
-    return this.request(`/api/admin/facilitators/${facilitatorId}/resource-owners/${resourceOwnerId}`);
+  async getResourceOwner(
+    facilitatorId: string,
+    resourceOwnerId: string
+  ): Promise<ResourceOwnerDetail> {
+    return this.request(
+      `/api/admin/facilitators/${facilitatorId}/resource-owners/${resourceOwnerId}`
+    );
   }
 
   // Current user's resource owner management
@@ -1318,14 +1393,19 @@ class ApiClient {
     }
   }
 
-  async registerAsResourceOwner(facilitatorSubdomain: string, data: { name?: string; refundAddress?: string }): Promise<MyResourceOwner> {
+  async registerAsResourceOwner(
+    facilitatorSubdomain: string,
+    data: { name?: string; refundAddress?: string }
+  ): Promise<MyResourceOwner> {
     return this.request('/api/resource-owners/register', {
       method: 'POST',
       body: JSON.stringify({ facilitator: facilitatorSubdomain, ...data }),
     });
   }
 
-  async getMyWallets(resourceOwnerId: string): Promise<{ wallets: RefundWallet[]; supportedNetworks: string[] }> {
+  async getMyWallets(
+    resourceOwnerId: string
+  ): Promise<{ wallets: RefundWallet[]; supportedNetworks: string[] }> {
     return this.request(`/api/resource-owners/${resourceOwnerId}/wallets`);
   }
 
@@ -1346,7 +1426,10 @@ class ApiClient {
     return this.request(`/api/resource-owners/${resourceOwnerId}/servers`);
   }
 
-  async registerMyServer(resourceOwnerId: string, data: { url?: string; name?: string }): Promise<{ server: RegisteredServer; apiKey: string }> {
+  async registerMyServer(
+    resourceOwnerId: string,
+    data: { url?: string; name?: string }
+  ): Promise<{ server: RegisteredServer; apiKey: string }> {
     return this.request(`/api/resource-owners/${resourceOwnerId}/servers`, {
       method: 'POST',
       body: JSON.stringify(data),
@@ -1359,23 +1442,37 @@ class ApiClient {
     });
   }
 
-  async regenerateMyServerApiKey(resourceOwnerId: string, serverId: string): Promise<{ apiKey: string }> {
-    return this.request(`/api/resource-owners/${resourceOwnerId}/servers/${serverId}/regenerate-key`, {
-      method: 'POST',
-    });
+  async regenerateMyServerApiKey(
+    resourceOwnerId: string,
+    serverId: string
+  ): Promise<{ apiKey: string }> {
+    return this.request(
+      `/api/resource-owners/${resourceOwnerId}/servers/${serverId}/regenerate-key`,
+      {
+        method: 'POST',
+      }
+    );
   }
 
-  async renameMyServer(resourceOwnerId: string, serverId: string, name: string): Promise<RegisteredServer> {
+  async renameMyServer(
+    resourceOwnerId: string,
+    serverId: string,
+    name: string
+  ): Promise<RegisteredServer> {
     return this.request(`/api/resource-owners/${resourceOwnerId}/servers/${serverId}`, {
       method: 'PATCH',
       body: JSON.stringify({ name }),
     });
   }
 
-  async getMyClaims(resourceOwnerId: string, status?: string): Promise<{ claims: Claim[]; stats: ClaimStats }> {
-    const url = status && status !== 'all'
-      ? `/api/resource-owners/${resourceOwnerId}/claims?status=${status}`
-      : `/api/resource-owners/${resourceOwnerId}/claims`;
+  async getMyClaims(
+    resourceOwnerId: string,
+    status?: string
+  ): Promise<{ claims: Claim[]; stats: ClaimStats }> {
+    const url =
+      status && status !== 'all'
+        ? `/api/resource-owners/${resourceOwnerId}/claims?status=${status}`
+        : `/api/resource-owners/${resourceOwnerId}/claims`;
     return this.request(url);
   }
 
@@ -1504,7 +1601,10 @@ class ApiClient {
     return this.request(`/api/rewards/volume/breakdown?campaignId=${campaignId}`);
   }
 
-  async getFacilitatorVolume(facilitatorId: string, campaignId: string): Promise<{
+  async getFacilitatorVolume(
+    facilitatorId: string,
+    campaignId: string
+  ): Promise<{
     facilitatorId: string;
     campaignId: string;
     volume: string;
@@ -1512,7 +1612,9 @@ class ApiClient {
     enrolled: boolean;
     enrolledAt?: string;
   }> {
-    return this.request(`/api/rewards/volume/facilitator/${facilitatorId}?campaignId=${campaignId}`);
+    return this.request(
+      `/api/rewards/volume/facilitator/${facilitatorId}?campaignId=${campaignId}`
+    );
   }
 
   // Claim endpoints
@@ -1555,4 +1657,3 @@ class ApiClient {
 }
 
 export const api = new ApiClient(API_BASE);
-

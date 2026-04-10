@@ -20,7 +20,8 @@ export function createClaim(data: {
   const id = nanoid();
 
   // Default expiration is 30 days from now
-  const expiresAt = data.expires_at || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt =
+    data.expires_at || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
   const stmt = db.prepare(`
     INSERT INTO claims (id, resource_owner_id, server_id, original_tx_hash, user_wallet, amount, asset, network, reason, expires_at)
@@ -100,10 +101,7 @@ export function getClaimsByResourceOwner(
 /**
  * Get claims by user wallet
  */
-export function getClaimsByUserWallet(
-  wallet: string,
-  resourceOwnerId?: string
-): ClaimRecord[] {
+export function getClaimsByUserWallet(wallet: string, resourceOwnerId?: string): ClaimRecord[] {
   const db = getDatabase();
 
   let query = 'SELECT * FROM claims WHERE user_wallet = ?';
@@ -123,10 +121,7 @@ export function getClaimsByUserWallet(
 /**
  * Get claimable (pending or approved) claims for a user
  */
-export function getClaimableByUserWallet(
-  wallet: string,
-  resourceOwnerId?: string
-): ClaimRecord[] {
+export function getClaimableByUserWallet(wallet: string, resourceOwnerId?: string): ClaimRecord[] {
   const db = getDatabase();
 
   let query = `

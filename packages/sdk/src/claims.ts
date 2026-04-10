@@ -53,16 +53,8 @@ export interface ReportFailureResponse {
  * ```
  */
 export async function reportFailure(params: ReportFailureParams): Promise<ReportFailureResponse> {
-  const {
-    facilitatorUrl,
-    apiKey,
-    originalTxHash,
-    userWallet,
-    amount,
-    asset,
-    network,
-    reason,
-  } = params;
+  const { facilitatorUrl, apiKey, originalTxHash, userWallet, amount, asset, network, reason } =
+    params;
 
   // Normalize URL
   const baseUrl = facilitatorUrl.replace(/\/$/, '');
@@ -170,7 +162,9 @@ export interface GetClaimHistoryResponse {
 /**
  * Get claim history for a wallet
  */
-export async function getClaimHistory(params: GetClaimableParams): Promise<GetClaimHistoryResponse> {
+export async function getClaimHistory(
+  params: GetClaimableParams
+): Promise<GetClaimHistoryResponse> {
   const { facilitatorUrl, wallet, facilitator } = params;
   const baseUrl = facilitatorUrl.replace(/\/$/, '');
 

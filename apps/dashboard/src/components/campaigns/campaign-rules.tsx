@@ -93,7 +93,9 @@ export function CampaignRules({
           <div className="text-center p-3 rounded-lg bg-muted/50">
             <Clock className="h-5 w-5 mx-auto mb-1 text-primary" />
             <p className="text-lg font-bold">{hasEnded ? 'Ended' : `${daysRemaining}d`}</p>
-            <p className="text-xs text-muted-foreground">{hasEnded ? 'Campaign Over' : 'Remaining'}</p>
+            <p className="text-xs text-muted-foreground">
+              {hasEnded ? 'Campaign Over' : 'Remaining'}
+            </p>
           </div>
         </div>
 
@@ -132,8 +134,8 @@ export function CampaignRules({
             </p>
           ) : (
             <p className="font-medium text-amber-700 dark:text-amber-400">
-              Process {formatUSDC((remainingToThreshold * 1_000_000).toString())} more to qualify for
-              rewards.
+              Process {formatUSDC((remainingToThreshold * 1_000_000).toString())} more to qualify
+              for rewards.
             </p>
           )}
         </div>
@@ -148,9 +150,7 @@ export function CampaignRules({
             </div>
             {isFacilitatorOwner && campaign.multiplier_facilitator > 1 && (
               <div className="flex justify-between text-primary">
-                <span>
-                  With {campaign.multiplier_facilitator}x multiplier:
-                </span>
+                <span>With {campaign.multiplier_facilitator}x multiplier:</span>
                 <span className="font-mono">
                   {formatUSDC((effectiveVolume * 1_000_000).toString())}
                 </span>

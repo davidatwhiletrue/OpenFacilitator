@@ -1,8 +1,5 @@
 // Re-export types from central API types
-export type {
-  Claim,
-  ClaimStats,
-} from '@/lib/api';
+export type { Claim, ClaimStats } from '@/lib/api';
 
 // Component-specific types (not in api.ts)
 export interface RefundWallet {

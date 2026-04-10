@@ -73,10 +73,15 @@ export function getProductById(id: string): ProductRecord | null {
 /**
  * Get a product by ID or slug
  */
-export function getProductByIdOrSlug(facilitatorId: string, idOrSlug: string): ProductRecord | null {
+export function getProductByIdOrSlug(
+  facilitatorId: string,
+  idOrSlug: string
+): ProductRecord | null {
   const db = getDatabase();
   // Try by ID first, then by slug
-  const stmt = db.prepare('SELECT * FROM products WHERE (id = ? OR (facilitator_id = ? AND slug = ?))');
+  const stmt = db.prepare(
+    'SELECT * FROM products WHERE (id = ? OR (facilitator_id = ? AND slug = ?))'
+  );
   return (stmt.get(idOrSlug, facilitatorId, idOrSlug) as ProductRecord) || null;
 }
 
@@ -92,10 +97,16 @@ export function getProductBySlug(facilitatorId: string, slug: string): ProductRe
 /**
  * Check if slug is unique for facilitator
  */
-export function isProductSlugUnique(facilitatorId: string, slug: string, excludeId?: string): boolean {
+export function isProductSlugUnique(
+  facilitatorId: string,
+  slug: string,
+  excludeId?: string
+): boolean {
   const db = getDatabase();
   if (excludeId) {
-    const stmt = db.prepare('SELECT id FROM products WHERE facilitator_id = ? AND slug = ? AND id != ?');
+    const stmt = db.prepare(
+      'SELECT id FROM products WHERE facilitator_id = ? AND slug = ? AND id != ?'
+    );
     return !stmt.get(facilitatorId, slug, excludeId);
   }
   const stmt = db.prepare('SELECT id FROM products WHERE facilitator_id = ? AND slug = ?');
@@ -107,7 +118,9 @@ export function isProductSlugUnique(facilitatorId: string, slug: string, exclude
  */
 export function getProductsByFacilitator(facilitatorId: string): ProductRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM products WHERE facilitator_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM products WHERE facilitator_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(facilitatorId) as ProductRecord[];
 }
 
@@ -116,7 +129,9 @@ export function getProductsByFacilitator(facilitatorId: string): ProductRecord[]
  */
 export function getActiveProducts(facilitatorId: string): ProductRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM products WHERE facilitator_id = ? AND active = 1 ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM products WHERE facilitator_id = ? AND active = 1 ORDER BY created_at DESC'
+  );
   return stmt.all(facilitatorId) as ProductRecord[];
 }
 
@@ -125,7 +140,9 @@ export function getActiveProducts(facilitatorId: string): ProductRecord[] {
  */
 export function getProductsByGroup(facilitatorId: string, groupName: string): ProductRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM products WHERE facilitator_id = ? AND group_name = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM products WHERE facilitator_id = ? AND group_name = ? ORDER BY created_at DESC'
+  );
   return stmt.all(facilitatorId, groupName) as ProductRecord[];
 }
 
@@ -134,9 +151,11 @@ export function getProductsByGroup(facilitatorId: string, groupName: string): Pr
  */
 export function getProductGroups(facilitatorId: string): string[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT DISTINCT group_name FROM products WHERE facilitator_id = ? AND group_name IS NOT NULL ORDER BY group_name');
+  const stmt = db.prepare(
+    'SELECT DISTINCT group_name FROM products WHERE facilitator_id = ? AND group_name IS NOT NULL ORDER BY group_name'
+  );
   const results = stmt.all(facilitatorId) as { group_name: string }[];
-  return results.map(r => r.group_name);
+  return results.map((r) => r.group_name);
 }
 
 /**
@@ -321,9 +340,15 @@ export function getProductPaymentById(id: string): ProductPaymentRecord | null {
 /**
  * Get all payments for a product
  */
-export function getProductPayments(productId: string, limit = 50, offset = 0): ProductPaymentRecord[] {
+export function getProductPayments(
+  productId: string,
+  limit = 50,
+  offset = 0
+): ProductPaymentRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM product_payments WHERE product_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?');
+  const stmt = db.prepare(
+    'SELECT * FROM product_payments WHERE product_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?'
+  );
   return stmt.all(productId, limit, offset) as ProductPaymentRecord[];
 }
 

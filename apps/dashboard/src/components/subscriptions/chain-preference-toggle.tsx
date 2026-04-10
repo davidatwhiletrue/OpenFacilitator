@@ -68,9 +68,7 @@ export function ChainPreferenceToggle({
 
   return (
     <div className="flex flex-col items-center gap-2 py-4">
-      <label className="text-sm font-medium text-muted-foreground">
-        Preferred Chain
-      </label>
+      <label className="text-sm font-medium text-muted-foreground">Preferred Chain</label>
 
       <div className="flex items-center gap-3">
         <span
@@ -116,9 +114,7 @@ export function ChainPreferenceToggle({
         </span>
       </div>
 
-      <p className="text-xs text-muted-foreground mt-1">
-        Used for automatic subscription payments
-      </p>
+      <p className="text-xs text-muted-foreground mt-1">Used for automatic subscription payments</p>
     </div>
   );
 }

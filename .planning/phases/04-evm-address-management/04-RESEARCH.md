@@ -23,27 +23,31 @@ The main work is: (1) Add wagmi provider with EVM config to dashboard, (2) Creat
 The established libraries/tools for this domain:
 
 ### Core (Already Installed)
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| `wagmi` | ^2.14.1 | React hooks for EVM wallet interaction | Already in dashboard, standard for React dApps |
-| `viem` | ^2.21.0 | EVM utilities including signature verification | Already in dashboard, server, and core packages |
-| `@tanstack/react-query` | ^5.x | Async state management for wagmi | Already installed for existing queries |
+
+| Library                 | Version | Purpose                                        | Why Standard                                    |
+| ----------------------- | ------- | ---------------------------------------------- | ----------------------------------------------- |
+| `wagmi`                 | ^2.14.1 | React hooks for EVM wallet interaction         | Already in dashboard, standard for React dApps  |
+| `viem`                  | ^2.21.0 | EVM utilities including signature verification | Already in dashboard, server, and core packages |
+| `@tanstack/react-query` | ^5.x    | Async state management for wagmi               | Already installed for existing queries          |
 
 ### No Additional Installation Required
-| Library | Status | Notes |
-|---------|--------|-------|
-| `wagmi` | Installed | v2.14.1 - modern hooks-based API |
-| `viem` | Installed | v2.21.0 - signature utilities |
+
+| Library                 | Status    | Notes                             |
+| ----------------------- | --------- | --------------------------------- |
+| `wagmi`                 | Installed | v2.14.1 - modern hooks-based API  |
+| `viem`                  | Installed | v2.21.0 - signature utilities     |
 | `@tanstack/react-query` | Installed | Required by wagmi, already in use |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| `wagmi` | `ethers.js` | wagmi is already installed, has React hooks |
-| `viem` | `ethers.js` | viem is already installed, lighter weight |
+
+| Instead of           | Could Use             | Tradeoff                                     |
+| -------------------- | --------------------- | -------------------------------------------- |
+| `wagmi`              | `ethers.js`           | wagmi is already installed, has React hooks  |
+| `viem`               | `ethers.js`           | viem is already installed, lighter weight    |
 | Custom connect modal | RainbowKit/ConnectKit | Adds another dependency, wagmi is sufficient |
 
 **Installation:**
+
 ```bash
 # No installation needed - wagmi and viem already present
 # Just need to configure and use
@@ -52,6 +56,7 @@ The established libraries/tools for this domain:
 ## Architecture Patterns
 
 ### Recommended Project Structure
+
 ```
 apps/dashboard/src/
 ├── components/
@@ -79,9 +84,11 @@ packages/server/src/
 ```
 
 ### Pattern 1: Wagmi Provider Setup with SSR
+
 **What:** Configure wagmi with SSR support for Next.js
 **When to use:** Root provider setup
 **Example:**
+
 ```typescript
 // Source: https://wagmi.sh/react/guides/ssr
 'use client';
@@ -125,9 +132,11 @@ export function EVMProvider({
 ```
 
 ### Pattern 2: Message Signing with useSignMessage
+
 **What:** Sign verification message with connected EVM wallet
 **When to use:** After wallet connection, in enrollment flow
 **Example:**
+
 ```typescript
 // Source: https://wagmi.sh/react/api/hooks/useSignMessage
 'use client';
@@ -176,9 +185,11 @@ export async function signAndEnrollEVM(
 ```
 
 ### Pattern 3: Server-Side EIP-191 Verification
+
 **What:** Verify signature on server before saving address
 **When to use:** In /api/rewards/enroll endpoint for EVM addresses
 **Example:**
+
 ```typescript
 // Source: https://viem.sh/docs/utilities/verifyMessage
 import { verifyMessage, getAddress, isAddress } from 'viem';
@@ -229,9 +240,11 @@ export async function verifyEVMSignature(
 ```
 
 ### Pattern 4: Wallet Connection UI
+
 **What:** Provide wallet selection and connection flow
 **When to use:** In enrollment modal when EVM is selected
 **Example:**
+
 ```typescript
 // Source: https://wagmi.sh/react/guides/connect-wallet
 'use client';
@@ -276,6 +289,7 @@ export function EVMWalletConnect({ onConnected }: { onConnected: (address: strin
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Not normalizing addresses for comparison:** EVM addresses are case-insensitive; normalize to lowercase before DB operations
 - **Checking signature against lowercase address:** verifyMessage needs checksum address; recover then normalize
 - **Not handling user rejection:** Users can cancel signing; handle gracefully without breaking the flow
@@ -286,80 +300,93 @@ export function EVMWalletConnect({ onConnected }: { onConnected: (address: strin
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| EIP-191 message prefix | Manual prefix concatenation | viem `verifyMessage` | Handles prefix automatically |
-| Address checksumming | Custom implementation | viem `getAddress` | EIP-55 compliant |
-| Address validation | Regex patterns | viem `isAddress` | Handles edge cases |
-| Wallet connection | Custom per-wallet code | wagmi connectors | Handles 10+ wallets uniformly |
-| Signature verification | Manual ecrecover | viem `verifyMessage` | Audited, handles edge cases |
+| Problem                | Don't Build                 | Use Instead          | Why                           |
+| ---------------------- | --------------------------- | -------------------- | ----------------------------- |
+| EIP-191 message prefix | Manual prefix concatenation | viem `verifyMessage` | Handles prefix automatically  |
+| Address checksumming   | Custom implementation       | viem `getAddress`    | EIP-55 compliant              |
+| Address validation     | Regex patterns              | viem `isAddress`     | Handles edge cases            |
+| Wallet connection      | Custom per-wallet code      | wagmi connectors     | Handles 10+ wallets uniformly |
+| Signature verification | Manual ecrecover            | viem `verifyMessage` | Audited, handles edge cases   |
 
 **Key insight:** viem and wagmi handle all the complexity of EIP-191 signing and verification. The `verifyMessage` function automatically prefixes the message with the Ethereum Signed Message header.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Address Case Sensitivity in Comparisons
+
 **What goes wrong:** Signature verifies but address comparison fails
 **Why it happens:** `verifyMessage` returns checksummed address, DB stores lowercase
 **How to avoid:**
+
 - Always normalize addresses to lowercase before DB operations
 - Use `getAddress(address).toLowerCase()` for consistent handling
 - Database already normalizes EVM addresses per D-01-01-002
-**Warning signs:** "Address already registered" for addresses that should match
+  **Warning signs:** "Address already registered" for addresses that should match
 
 ### Pitfall 2: SSR Hydration Errors
+
 **What goes wrong:** `Hydration failed because the initial UI does not match` errors
 **Why it happens:** wagmi state differs between server and client renders
 **How to avoid:**
+
 - Use `ssr: true` in wagmi config
 - Use `cookieStorage` for state persistence
 - Pass `initialState` from server to client via cookies
 - Keep EVMProvider as a client component with 'use client'
-**Warning signs:** Console errors about hydration, flash of disconnected state
+  **Warning signs:** Console errors about hydration, flash of disconnected state
 
 ### Pitfall 3: User Rejected Signature Not Handled
+
 **What goes wrong:** App crashes or gets stuck when user cancels signing
 **Why it happens:** Promise rejection not caught properly
 **How to avoid:**
+
 - Wrap `signMessageAsync` in try/catch
 - Check error message for 'rejected', 'denied', 'cancelled' strings
 - Reset UI state and allow retry
 - Show user-friendly error message
-**Warning signs:** Unhandled promise rejection in console
+  **Warning signs:** Unhandled promise rejection in console
 
 ### Pitfall 4: Message Mismatch Between Client and Server
+
 **What goes wrong:** Valid signatures rejected by server
 **Why it happens:** Different message content or encoding
 **How to avoid:**
+
 - Define message template in shared location or duplicate exactly
 - Use identical string including whitespace and newlines
 - Include address in message to bind signature to specific address
 - Test with actual wallet signing
-**Warning signs:** "Invalid signature" for known-good signatures
+  **Warning signs:** "Invalid signature" for known-good signatures
 
 ### Pitfall 5: Wrong Signature Format
+
 **What goes wrong:** Signature verification fails even with correct address
 **Why it happens:** Signature not in `0x${string}` hex format expected by viem
 **How to avoid:**
+
 - wagmi `signMessageAsync` returns hex string with `0x` prefix
 - Cast to `0x${string}` type for viem functions
 - Don't strip or modify the signature
-**Warning signs:** Type errors about signature format
+  **Warning signs:** Type errors about signature format
 
 ### Pitfall 6: Cannot Re-request Signature After Rejection
+
 **What goes wrong:** After user rejects once, subsequent signing requests fail
 **Why it happens:** MetaMask may cache rejection state
 **How to avoid:**
+
 - Disconnect wallet and reconnect for fresh state
 - Use the `reset` function from `useSignMessage`
 - Clear wagmi state before retry
-**Warning signs:** "Method not authorized" errors after previous rejection
+  **Warning signs:** "Method not authorized" errors after previous rejection
 
 ## Code Examples
 
 Verified patterns from official sources:
 
 ### Complete EVM Verification Message Format
+
 ```typescript
 // Client and server must use IDENTICAL message format
 const createVerificationMessage = (address: string): string => {
@@ -373,6 +400,7 @@ This will not cost any ETH.`;
 ```
 
 ### Using wagmi Hooks Together
+
 ```typescript
 // Source: https://wagmi.sh/react/guides/connect-wallet
 'use client';
@@ -399,6 +427,7 @@ function EnrollmentFlow() {
 ```
 
 ### Server-side Verification with Address Normalization
+
 ```typescript
 // packages/server/src/utils/evm-verify.ts
 import { verifyMessage, getAddress, isAddress } from 'viem';
@@ -433,6 +462,7 @@ export function normalizeEVMAddress(address: string): string {
 ```
 
 ### Extending Enroll Endpoint for EVM
+
 ```typescript
 // In packages/server/src/routes/rewards.ts
 if (chain_type === 'evm') {
@@ -444,7 +474,7 @@ if (chain_type === 'evm') {
     });
   }
 
-  if (!await verifyEVMSignature(address, signature, message)) {
+  if (!(await verifyEVMSignature(address, signature, message))) {
     return res.status(400).json({
       error: 'Validation error',
       message: 'Invalid signature - could not verify address ownership',
@@ -455,14 +485,15 @@ if (chain_type === 'evm') {
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| `ethers.js` for everything | `viem` + `wagmi` | 2023+ | Lighter, better TypeScript support |
-| Custom wallet detection | wagmi EIP-6963 discovery | 2024+ | Auto-detects injected wallets |
-| Manual signature prefix | viem auto-prefix | N/A | Less error-prone |
-| Session storage | Cookie storage + SSR | wagmi v2 | Better Next.js App Router support |
+| Old Approach               | Current Approach         | When Changed | Impact                             |
+| -------------------------- | ------------------------ | ------------ | ---------------------------------- |
+| `ethers.js` for everything | `viem` + `wagmi`         | 2023+        | Lighter, better TypeScript support |
+| Custom wallet detection    | wagmi EIP-6963 discovery | 2024+        | Auto-detects injected wallets      |
+| Manual signature prefix    | viem auto-prefix         | N/A          | Less error-prone                   |
+| Session storage            | Cookie storage + SSR     | wagmi v2     | Better Next.js App Router support  |
 
 **Deprecated/outdated:**
+
 - Manual Ethereum message prefix handling (use viem)
 - ethers.js in new wagmi projects (use viem)
 - Web3Modal v2 (superseded by v3+, but wagmi native is sufficient)
@@ -489,6 +520,7 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - [Wagmi Connect Wallet Guide](https://wagmi.sh/react/guides/connect-wallet) - Provider setup, useConnect
 - [Wagmi useSignMessage API](https://wagmi.sh/react/api/hooks/useSignMessage) - Signing hook documentation
 - [Wagmi SSR Guide](https://wagmi.sh/react/guides/ssr) - Next.js App Router configuration
@@ -497,16 +529,19 @@ Things that couldn't be fully resolved:
 - Existing codebase: `packages/server/src/db/reward-addresses.ts`, `apps/dashboard/src/lib/solana/verification.ts`
 
 ### Secondary (MEDIUM confidence)
+
 - [EIP-191 Specification](https://eips.ethereum.org/EIPS/eip-191) - Signed data standard
 - [EIP-55 Checksum](https://eips.ethereum.org/EIPS/eip-55) - Address checksumming
 - [GitHub wagmi Issues](https://github.com/wevm/wagmi/issues/1499) - User rejection handling
 
 ### Tertiary (LOW confidence)
+
 - Medium articles on wagmi v2 setup - general guidance, verified against official docs
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - wagmi and viem already installed, official documentation clear
 - Architecture: HIGH - Mirrors Phase 3 patterns, official wagmi examples
 - Pitfalls: HIGH - Well-documented issues in wagmi GitHub discussions

@@ -20,7 +20,8 @@ export function useDomainStatus(facilitatorId: string | undefined, enabled = tru
   // Status helpers
   const isActive = domainStatus?.status === 'active';
   const isPending = domainStatus?.status === 'pending';
-  const isNotConfigured = domainStatus?.status === 'not_added' || domainStatus?.status === 'unconfigured';
+  const isNotConfigured =
+    domainStatus?.status === 'not_added' || domainStatus?.status === 'unconfigured';
 
   return {
     ...query,

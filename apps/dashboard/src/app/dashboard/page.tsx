@@ -4,11 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Plus,
-  Copy,
-  Check,
-} from 'lucide-react';
+import { Plus, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { api, type Facilitator } from '@/lib/api';
 import { useAuth } from '@/components/auth/auth-provider';
@@ -133,7 +129,8 @@ export default function DashboardPage() {
             <h1 className="text-3xl font-bold">Your Facilitators</h1>
             {hasFacilitators && (
               <p className="text-muted-foreground mt-1">
-                {facilitators.length} facilitator{facilitators.length !== 1 ? 's' : ''} · ${facilitators.length * 5}/month
+                {facilitators.length} facilitator{facilitators.length !== 1 ? 's' : ''} · $
+                {facilitators.length * 5}/month
               </p>
             )}
           </div>

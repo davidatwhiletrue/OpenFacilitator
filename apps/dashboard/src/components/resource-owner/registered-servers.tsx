@@ -140,14 +140,14 @@ export function RegisteredServers({
                 <div
                   key={server.id}
                   className={cn(
-                    "flex items-center justify-between p-4 rounded-lg border",
-                    !server.active && "opacity-60"
+                    'flex items-center justify-between p-4 rounded-lg border',
+                    !server.active && 'opacity-60'
                   )}
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{server.name || 'Unnamed'}</span>
-                      <Badge variant={server.active ? "default" : "secondary"}>
+                      <Badge variant={server.active ? 'default' : 'secondary'}>
                         {server.active ? 'Active' : 'Inactive'}
                       </Badge>
                     </div>
@@ -191,9 +191,7 @@ export function RegisteredServers({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Create API Key</DialogTitle>
-            <DialogDescription>
-              Create an API key for reporting payment failures.
-            </DialogDescription>
+            <DialogDescription>Create an API key for reporting payment failures.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
             <Label htmlFor="serverName">Name</Label>
@@ -234,11 +232,7 @@ export function RegisteredServers({
                   className="font-mono pr-20"
                 />
                 <div className="absolute right-1 top-1/2 -translate-y-1/2 flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowApiKey(!showApiKey)}
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => setShowApiKey(!showApiKey)}>
                     {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
                   <Button
@@ -256,7 +250,9 @@ export function RegisteredServers({
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              Store this key securely. Use it as the <code className="bg-muted px-1 rounded">REFUND_API_KEY</code> environment variable in your server.
+              Store this key securely. Use it as the{' '}
+              <code className="bg-muted px-1 rounded">REFUND_API_KEY</code> environment variable in
+              your server.
             </p>
           </div>
           <DialogFooter>
@@ -270,9 +266,7 @@ export function RegisteredServers({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Rename API Key</DialogTitle>
-            <DialogDescription>
-              Give this API key a descriptive name.
-            </DialogDescription>
+            <DialogDescription>Give this API key a descriptive name.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-2">
             <Label htmlFor="renameName">Name</Label>

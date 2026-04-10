@@ -6,12 +6,7 @@ import type {
   SettleResponse,
   SupportedResponse,
 } from './types.js';
-import {
-  FacilitatorError,
-  NetworkError,
-  VerificationError,
-  SettlementError,
-} from './errors.js';
+import { FacilitatorError, NetworkError, VerificationError, SettlementError } from './errors.js';
 import { buildUrl, normalizeUrl, getVersionSafe } from './utils.js';
 
 const DEFAULT_TIMEOUT = 30000;
@@ -147,7 +142,11 @@ export class OpenFacilitator {
 
     // Look for matching network in kinds (check both exact match and partial match)
     for (const kind of supported.kinds) {
-      if (kind.network === network || kind.network.includes(network) || network.includes(kind.network)) {
+      if (
+        kind.network === network ||
+        kind.network.includes(network) ||
+        network.includes(kind.network)
+      ) {
         if (kind.extra?.feePayer) {
           return kind.extra.feePayer;
         }

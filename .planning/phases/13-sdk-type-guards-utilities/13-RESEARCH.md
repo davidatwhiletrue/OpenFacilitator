@@ -19,21 +19,24 @@ The types defined in Phase 12 use literal discriminants (`x402Version: 1` and `x
 The established libraries/tools for this domain:
 
 ### Core
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| TypeScript | ^5.7.2 | Type predicate syntax | Already in use, enables `value is Type` returns |
+
+| Library    | Version | Purpose               | Why Standard                                    |
+| ---------- | ------- | --------------------- | ----------------------------------------------- |
+| TypeScript | ^5.7.2  | Type predicate syntax | Already in use, enables `value is Type` returns |
 
 ### Supporting
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| vitest | ^1.0.0 | Testing type guards | Verify runtime behavior and type narrowing |
+
+| Library | Version | Purpose             | When to Use                                |
+| ------- | ------- | ------------------- | ------------------------------------------ |
+| vitest  | ^1.0.0  | Testing type guards | Verify runtime behavior and type narrowing |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| Custom `assertNever` | `assert-never` npm package | Custom is simpler, no dependency, full control |
-| `in` operator guards | Object.hasOwn checks | `in` integrates with TypeScript narrowing |
-| Throwing on invalid | Returning undefined | Throwing makes bugs visible; decision: return `false` for guards |
+
+| Instead of           | Could Use                  | Tradeoff                                                         |
+| -------------------- | -------------------------- | ---------------------------------------------------------------- |
+| Custom `assertNever` | `assert-never` npm package | Custom is simpler, no dependency, full control                   |
+| `in` operator guards | Object.hasOwn checks       | `in` integrates with TypeScript narrowing                        |
+| Throwing on invalid  | Returning undefined        | Throwing makes bugs visible; decision: return `false` for guards |
 
 **Installation:**
 No new dependencies required. This phase uses pure TypeScript features.
@@ -41,6 +44,7 @@ No new dependencies required. This phase uses pure TypeScript features.
 ## Architecture Patterns
 
 ### Recommended Project Structure
+
 ```
 packages/sdk/src/
   types.ts        # Existing versioned types (from Phase 12)
@@ -55,6 +59,7 @@ packages/sdk/src/
 **When to use:** When you need to validate unknown input and get type-safe access to properties.
 
 **Example:**
+
 ```typescript
 // Source: TypeScript Handbook, Type Predicates
 import type { PaymentPayloadV1, PaymentPayload } from './types.js';
@@ -62,10 +67,12 @@ import type { PaymentPayloadV1, PaymentPayload } from './types.js';
 export function isPaymentPayloadV1(value: unknown): value is PaymentPayloadV1 {
   if (!value || typeof value !== 'object') return false;
   const obj = value as Record<string, unknown>;
-  return obj.x402Version === 1 &&
-         typeof obj.scheme === 'string' &&
-         typeof obj.network === 'string' &&
-         obj.payload !== undefined;
+  return (
+    obj.x402Version === 1 &&
+    typeof obj.scheme === 'string' &&
+    typeof obj.network === 'string' &&
+    obj.payload !== undefined
+  );
 }
 
 // Usage - TypeScript narrows correctly
@@ -84,21 +91,18 @@ function process(payload: PaymentPayload) {
 **When to use:** When discriminating types by presence of unique fields.
 
 **Example:**
+
 ```typescript
 // Source: TypeScript Handbook, in Operator Narrowing
 import type { PaymentRequirementsV1, PaymentRequirements } from './types.js';
 
-export function isPaymentRequirementsV1(
-  value: unknown
-): value is PaymentRequirementsV1 {
+export function isPaymentRequirementsV1(value: unknown): value is PaymentRequirementsV1 {
   if (!value || typeof value !== 'object') return false;
   // V1 has maxAmountRequired, V2 has amount
   return 'maxAmountRequired' in value;
 }
 
-export function isPaymentRequirementsV2(
-  value: unknown
-): value is PaymentRequirementsV2 {
+export function isPaymentRequirementsV2(value: unknown): value is PaymentRequirementsV2 {
   if (!value || typeof value !== 'object') return false;
   // V2 has amount but NOT maxAmountRequired
   return 'amount' in value && !('maxAmountRequired' in value);
@@ -112,20 +116,22 @@ export function isPaymentRequirementsV2(
 **When to use:** In switch/if-else chains over discriminated unions to ensure all cases are handled.
 
 **Example:**
+
 ```typescript
 // Source: TypeScript Handbook, Exhaustiveness Checking
 export function assertNever(value: never, message?: string): never {
-  throw new Error(
-    message ?? `Unexpected value: ${JSON.stringify(value)}`
-  );
+  throw new Error(message ?? `Unexpected value: ${JSON.stringify(value)}`);
 }
 
 // Usage - compile error if new version added
 function getVersionLabel(payload: PaymentPayload): string {
   switch (payload.x402Version) {
-    case 1: return 'Version 1';
-    case 2: return 'Version 2';
-    default: return assertNever(payload); // Compile error if case missing
+    case 1:
+      return 'Version 1';
+    case 2:
+      return 'Version 2';
+    default:
+      return assertNever(payload); // Compile error if case missing
   }
 }
 ```
@@ -137,12 +143,11 @@ function getVersionLabel(payload: PaymentPayload): string {
 **When to use:** When consumers need version-agnostic access to shared fields.
 
 **Example:**
+
 ```typescript
 import type { PaymentPayload } from './types.js';
 
-export function getSchemeNetwork(
-  payload: PaymentPayload
-): { scheme: string; network: string } {
+export function getSchemeNetwork(payload: PaymentPayload): { scheme: string; network: string } {
   // Both v1 and v2 have scheme/network at top level
   return {
     scheme: payload.scheme,
@@ -167,12 +172,12 @@ export function getVersion(payload: PaymentPayload): 1 | 2 {
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Version checking | Manual if/else chains | `getVersion()` utility | Centralizes logic, easier to maintain |
-| Unknown version handling | Try-catch everywhere | Type guards returning false | Consistent, predictable behavior |
-| Compile-time exhaustiveness | Runtime version validation | `assertNever` | Catches missing cases at compile time |
-| Property extraction | Version-specific code paths | `getSchemeNetwork()` | Version-agnostic, single code path |
+| Problem                     | Don't Build                 | Use Instead                 | Why                                   |
+| --------------------------- | --------------------------- | --------------------------- | ------------------------------------- |
+| Version checking            | Manual if/else chains       | `getVersion()` utility      | Centralizes logic, easier to maintain |
+| Unknown version handling    | Try-catch everywhere        | Type guards returning false | Consistent, predictable behavior      |
+| Compile-time exhaustiveness | Runtime version validation  | `assertNever`               | Catches missing cases at compile time |
+| Property extraction         | Version-specific code paths | `getSchemeNetwork()`        | Version-agnostic, single code path    |
 
 **Key insight:** Type guards create a contract between runtime validation and compile-time types. The guard must be correct in both directions - true means "is this type", false means "is NOT this type". TypeScript trusts your predicate, so incorrect guards cause runtime bugs that TypeScript cannot catch.
 
@@ -185,6 +190,7 @@ Problems that look simple but have existing solutions:
 **Why it happens:** Complex validation logic with combined conditions; TypeScript cannot verify type guard correctness.
 
 **How to avoid:**
+
 ```typescript
 // BAD - combined non-type condition
 function isValidPayloadV1(v: unknown): v is PaymentPayloadV1 {
@@ -210,6 +216,7 @@ function isValidPayloadV1(v: PaymentPayloadV1): boolean {
 **Why it happens:** Accessing properties on the value before checking it exists.
 
 **How to avoid:**
+
 ```typescript
 // BAD - throws on null/undefined
 function isPaymentPayloadV1(value: unknown): value is PaymentPayloadV1 {
@@ -233,6 +240,7 @@ function isPaymentPayloadV1(value: unknown): value is PaymentPayloadV1 {
 **Why it happens:** Assuming PaymentRequirements mirrors PaymentPayload structure.
 
 **How to avoid:**
+
 ```typescript
 // BAD - x402Version doesn't exist on PaymentRequirements
 function isPaymentRequirementsV1(v: unknown): v is PaymentRequirementsV1 {
@@ -255,6 +263,7 @@ function isPaymentRequirementsV1(v: unknown): v is PaymentRequirementsV1 {
 **Why it happens:** Forgetting to add `throw` or using a silent-fail pattern.
 
 **How to avoid:**
+
 ```typescript
 // BAD - doesn't actually fail
 function assertNever(value: never): never {
@@ -277,6 +286,7 @@ function assertNever(value: never, message?: string): never {
 **Why it happens:** Trying to be "more specific" with input types.
 
 **How to avoid:**
+
 ```typescript
 // LESS SAFE - only works with already-typed payloads
 function isPaymentPayloadV1(value: PaymentPayload): value is PaymentPayloadV1 {
@@ -341,9 +351,7 @@ export function isPaymentPayloadV2(value: unknown): value is PaymentPayloadV2 {
 // packages/sdk/src/utils.ts
 import type { PaymentRequirementsV1 } from './types.js';
 
-export function isPaymentRequirementsV1(
-  value: unknown
-): value is PaymentRequirementsV1 {
+export function isPaymentRequirementsV1(value: unknown): value is PaymentRequirementsV1 {
   if (!value || typeof value !== 'object') return false;
   // V1 has maxAmountRequired field
   return 'maxAmountRequired' in value;
@@ -356,9 +364,7 @@ export function isPaymentRequirementsV1(
 // packages/sdk/src/utils.ts
 import type { PaymentRequirementsV2 } from './types.js';
 
-export function isPaymentRequirementsV2(
-  value: unknown
-): value is PaymentRequirementsV2 {
+export function isPaymentRequirementsV2(value: unknown): value is PaymentRequirementsV2 {
   if (!value || typeof value !== 'object') return false;
   // V2 has amount but NOT maxAmountRequired
   return 'amount' in value && !('maxAmountRequired' in value);
@@ -371,9 +377,7 @@ export function isPaymentRequirementsV2(
 // packages/sdk/src/utils.ts
 import type { PaymentPayload } from './types.js';
 
-export function getSchemeNetwork(
-  payload: PaymentPayload
-): { scheme: string; network: string } {
+export function getSchemeNetwork(payload: PaymentPayload): { scheme: string; network: string } {
   return {
     scheme: payload.scheme,
     network: payload.network,
@@ -399,9 +403,7 @@ export function getVersion(payload: PaymentPayload): 1 | 2 {
 // Source: TypeScript Handbook Exhaustiveness Checking
 
 export function assertNever(value: never, message?: string): never {
-  throw new Error(
-    message ?? `Unhandled discriminated union member: ${JSON.stringify(value)}`
-  );
+  throw new Error(message ?? `Unhandled discriminated union member: ${JSON.stringify(value)}`);
 }
 ```
 
@@ -456,13 +458,14 @@ function handleApiResponse(data: unknown) {
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| `typeof` checks only | `value is Type` predicates | TypeScript 1.6 (2015) | Compile-time narrowing in user code |
-| Manual casting after validation | Type guards narrow automatically | Standard practice | No `as` casts needed after guard |
-| Switch exhaustiveness via ESLint | `assertNever` function | ESLint optional, assertNever native | Works without ESLint, runtime safety |
+| Old Approach                     | Current Approach                 | When Changed                        | Impact                               |
+| -------------------------------- | -------------------------------- | ----------------------------------- | ------------------------------------ |
+| `typeof` checks only             | `value is Type` predicates       | TypeScript 1.6 (2015)               | Compile-time narrowing in user code  |
+| Manual casting after validation  | Type guards narrow automatically | Standard practice                   | No `as` casts needed after guard     |
+| Switch exhaustiveness via ESLint | `assertNever` function           | ESLint optional, assertNever native | Works without ESLint, runtime safety |
 
 **Deprecated/outdated:**
+
 - None - type guards and assertNever are the current standard approach
 
 ## Open Questions
@@ -487,22 +490,26 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - TypeScript Handbook: Narrowing - [typescriptlang.org/docs/handbook/2/narrowing.html](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)
 - TypeScript Handbook: Type Predicates - [typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates)
 - Existing SDK code: `/Users/rawgroundbeef/Projects/openfacilitator/packages/sdk/src/utils.ts` (existing `isPaymentPayload` pattern)
 - Existing SDK code: `/Users/rawgroundbeef/Projects/openfacilitator/packages/sdk/src/types.ts` (Phase 12 types)
 
 ### Secondary (MEDIUM confidence)
+
 - Effective TypeScript: Type Guard Safety - [effectivetypescript.com/2024/02/27/type-guards/](https://effectivetypescript.com/2024/02/27/type-guards/)
 - Better Stack: Type Predicates in TypeScript - [betterstack.com/community/guides/scaling-nodejs/type-predicates/](https://betterstack.com/community/guides/scaling-nodejs/type-predicates/)
 - assert-never package (pattern reference) - [github.com/aikoven/assert-never](https://github.com/aikoven/assert-never)
 
 ### Tertiary (LOW confidence)
+
 - Various Medium/DEV.to articles on type guards - patterns verified against official docs
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - Pure TypeScript features, well-documented
 - Architecture: HIGH - Adding to existing utils.ts, matching existing patterns
 - Pitfalls: HIGH - Verified against TypeScript handbook and community resources

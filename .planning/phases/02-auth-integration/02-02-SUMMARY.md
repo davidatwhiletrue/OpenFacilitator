@@ -27,8 +27,8 @@ file-tracking:
 
 decisions:
   - id: D-02-02-001
-    decision: "Rewards banner is informational only - no enrollment action until Phase 3"
-    rationale: "Enrollment requires verified Solana addresses which comes in Phase 3"
+    decision: 'Rewards banner is informational only - no enrollment action until Phase 3'
+    rationale: 'Enrollment requires verified Solana addresses which comes in Phase 3'
 
 metrics:
   duration: 2m 36s
@@ -89,6 +89,7 @@ None - no external service configuration required.
 ## Next Phase Readiness
 
 **Ready for:**
+
 - Phase 03: Solana Address Management will use enrollInRewards() and refetchRewardsStatus()
 - Admin users can see their admin badge in navbar
 - Users can see rewards info banner indicating program is coming
@@ -96,5 +97,6 @@ None - no external service configuration required.
 **No blockers identified.**
 
 ---
-*Phase: 02-auth-integration*
-*Completed: 2026-01-19*
+
+_Phase: 02-auth-integration_
+_Completed: 2026-01-19_

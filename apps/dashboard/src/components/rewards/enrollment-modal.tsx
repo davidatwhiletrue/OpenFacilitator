@@ -22,17 +22,29 @@ export function EnrollmentModal({ open, onOpenChange }: EnrollmentModalProps) {
 
   // Solana wallet hooks
   const wallet = useWallet();
-  const { publicKey, connected, disconnect, select, connect, wallets, connecting, wallet: selectedWallet } = wallet;
+  const {
+    publicKey,
+    connected,
+    disconnect,
+    select,
+    connect,
+    wallets,
+    connecting,
+    wallet: selectedWallet,
+  } = wallet;
   const { refetchRewardsStatus } = useAuth();
 
   // Find Phantom wallet
-  const phantomWallet = wallets.find(
-    (w) => w.adapter.name.toLowerCase() === 'phantom'
-  );
+  const phantomWallet = wallets.find((w) => w.adapter.name.toLowerCase() === 'phantom');
 
   // When Phantom is selected and we're in connecting status, trigger connect
   useEffect(() => {
-    if (status === 'connecting' && selectedWallet?.adapter.name.toLowerCase() === 'phantom' && !connected && !connecting) {
+    if (
+      status === 'connecting' &&
+      selectedWallet?.adapter.name.toLowerCase() === 'phantom' &&
+      !connected &&
+      !connecting
+    ) {
       connect().catch((err) => {
         console.error('Failed to connect:', err);
         if (err instanceof Error && err.message.includes('User rejected')) {
@@ -66,7 +78,7 @@ export function EnrollmentModal({ open, onOpenChange }: EnrollmentModalProps) {
     select(phantomWallet.adapter.name);
 
     // Small delay to let selection register, then connect
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
     try {
       await connect();
@@ -108,14 +120,17 @@ export function EnrollmentModal({ open, onOpenChange }: EnrollmentModalProps) {
     disconnect();
   }, [disconnect]);
 
-  const handleClose = useCallback((newOpen: boolean) => {
-    if (!newOpen) {
-      setStatus('idle');
-      setErrorMessage(null);
-      disconnect();
-    }
-    onOpenChange(newOpen);
-  }, [onOpenChange, disconnect]);
+  const handleClose = useCallback(
+    (newOpen: boolean) => {
+      if (!newOpen) {
+        setStatus('idle');
+        setErrorMessage(null);
+        disconnect();
+      }
+      onOpenChange(newOpen);
+    },
+    [onOpenChange, disconnect]
+  );
 
   const handleDone = useCallback(() => {
     handleClose(false);
@@ -141,9 +156,7 @@ export function EnrollmentModal({ open, onOpenChange }: EnrollmentModalProps) {
                   Connect Phantom
                 </button>
               ) : (
-                <Button
-                  onClick={() => window.open('https://phantom.app/', '_blank')}
-                >
+                <Button onClick={() => window.open('https://phantom.app/', '_blank')}>
                   Install Phantom
                 </Button>
               )}
@@ -153,9 +166,7 @@ export function EnrollmentModal({ open, onOpenChange }: EnrollmentModalProps) {
           {(status === 'connecting' || connecting) && (
             <>
               <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
-              <p className="text-center text-muted-foreground">
-                Connecting to Phantom...
-              </p>
+              <p className="text-center text-muted-foreground">Connecting to Phantom...</p>
             </>
           )}
 

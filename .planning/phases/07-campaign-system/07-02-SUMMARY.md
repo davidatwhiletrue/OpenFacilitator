@@ -36,14 +36,14 @@ key-files:
     - apps/dashboard/src/lib/api.ts
 
 key-decisions:
-  - "D-07-02-001: USDC amounts stored as atomic units (divide by 1e6 for display)"
-  - "D-07-02-002: Worked example shows effective volume with multiplier applied"
-  - "D-07-02-003: Admin page redirects non-admins to /rewards"
+  - 'D-07-02-001: USDC amounts stored as atomic units (divide by 1e6 for display)'
+  - 'D-07-02-002: Worked example shows effective volume with multiplier applied'
+  - 'D-07-02-003: Admin page redirects non-admins to /rewards'
 
 patterns-established:
-  - "Campaign status badges: draft (gray), published (blue), active (green), ended (gray)"
-  - "Confirmation dialog pattern for publish/end/delete actions"
-  - "Lifetime stats summary at top of history view"
+  - 'Campaign status badges: draft (gray), published (blue), active (green), ended (gray)'
+  - 'Confirmation dialog pattern for publish/end/delete actions'
+  - 'Lifetime stats summary at top of history view'
 
 # Metrics
 duration: 5m 56s
@@ -113,5 +113,6 @@ None - no external service configuration required.
 - Rewards banner integration can link to /rewards page
 
 ---
-*Phase: 07-campaign-system*
-*Completed: 2026-01-20*
+
+_Phase: 07-campaign-system_
+_Completed: 2026-01-20_

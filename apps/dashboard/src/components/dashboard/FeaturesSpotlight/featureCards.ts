@@ -25,11 +25,13 @@ export function getFeatureCards(userState: UserState): FeatureCardConfig[] {
     id: 'refunds',
     icon: 'shield',
     headline: 'Refund Protection',
-    description: 'Automatically refund customers when your API fails. Build trust and reduce disputes.',
+    description:
+      'Automatically refund customers when your API fails. Build trust and reduce disputes.',
     ctaText: hasFacilitators ? 'Configure →' : 'Get Started →',
-    ctaHref: hasFacilitators && firstFacilitatorId
-      ? `/dashboard/${firstFacilitatorId}?tab=refunds`
-      : '/refunds/setup?facilitator=pay.openfacilitator.io',
+    ctaHref:
+      hasFacilitators && firstFacilitatorId
+        ? `/dashboard/${firstFacilitatorId}?tab=refunds`
+        : '/refunds/setup?facilitator=pay.openfacilitator.io',
   };
 
   // Own Facilitator card

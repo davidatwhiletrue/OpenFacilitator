@@ -109,7 +109,9 @@ export function getProxyUrlBySlug(facilitatorId: string, slug: string): ProxyUrl
  */
 export function getProxyUrlsByFacilitator(facilitatorId: string): ProxyUrl[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM proxy_urls WHERE facilitator_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM proxy_urls WHERE facilitator_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(facilitatorId) as ProxyUrl[];
 }
 
@@ -193,7 +195,9 @@ export function deleteProxyUrl(id: string): boolean {
 export function isSlugUnique(facilitatorId: string, slug: string, excludeId?: string): boolean {
   const db = getDatabase();
   if (excludeId) {
-    const stmt = db.prepare('SELECT id FROM proxy_urls WHERE facilitator_id = ? AND slug = ? AND id != ?');
+    const stmt = db.prepare(
+      'SELECT id FROM proxy_urls WHERE facilitator_id = ? AND slug = ? AND id != ?'
+    );
     return !stmt.get(facilitatorId, slug, excludeId);
   }
   const stmt = db.prepare('SELECT id FROM proxy_urls WHERE facilitator_id = ? AND slug = ?');

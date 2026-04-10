@@ -9,6 +9,7 @@
 Phase 6 implements volume tracking for the rewards program. The system must aggregate transaction volumes from the existing `transactions` table, filter for qualifying transactions (settle only, success only, verified addresses), exclude self-transfers, and track unique payers per address. The implementation uses daily batch snapshots with a live delta calculation pattern.
 
 Key insights from research:
+
 1. **USD conversion is simplified** because the system only uses USDC (1:1 to USD) - no price API needed for current tokens
 2. **Existing schema is well-suited** - the `volume_snapshots` table already exists with the right structure
 3. **The "snapshot + live delta" pattern** is standard for balancing accuracy and performance
@@ -20,29 +21,33 @@ Key insights from research:
 The established libraries/tools for this domain:
 
 ### Core
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| better-sqlite3 | (existing) | Database operations | Already in use, synchronous API perfect for batch jobs |
-| express | (existing) | HTTP endpoint for cron job trigger | Already in use |
-| nanoid | (existing) | ID generation | Already in use |
+
+| Library        | Version    | Purpose                            | Why Standard                                           |
+| -------------- | ---------- | ---------------------------------- | ------------------------------------------------------ |
+| better-sqlite3 | (existing) | Database operations                | Already in use, synchronous API perfect for batch jobs |
+| express        | (existing) | HTTP endpoint for cron job trigger | Already in use                                         |
+| nanoid         | (existing) | ID generation                      | Already in use                                         |
 
 ### Supporting
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| zod | (existing) | Request validation | For cron job endpoint input validation |
+
+| Library | Version    | Purpose            | When to Use                            |
+| ------- | ---------- | ------------------ | -------------------------------------- |
+| zod     | (existing) | Request validation | For cron job endpoint input validation |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| External cron trigger | node-cron in-process | External is better for serverless/Railway; in-process requires persistent server |
-| Daily batch only | Real-time incremental | Batch is simpler, matches CONTEXT.md decision |
-| Price API (CoinGecko) | Hard-coded rates | USDC is 1:1, no external API needed currently |
+
+| Instead of            | Could Use             | Tradeoff                                                                         |
+| --------------------- | --------------------- | -------------------------------------------------------------------------------- |
+| External cron trigger | node-cron in-process  | External is better for serverless/Railway; in-process requires persistent server |
+| Daily batch only      | Real-time incremental | Batch is simpler, matches CONTEXT.md decision                                    |
+| Price API (CoinGecko) | Hard-coded rates      | USDC is 1:1, no external API needed currently                                    |
 
 **Installation:** No new packages required - all dependencies already exist in the project.
 
 ## Architecture Patterns
 
 ### Recommended Project Structure
+
 ```
 packages/server/src/
   db/
@@ -55,9 +60,11 @@ packages/server/src/
 ```
 
 ### Pattern 1: Snapshot + Live Delta
+
 **What:** Store daily aggregated totals in snapshots, calculate live delta from transactions since last snapshot
 **When to use:** When you need both historical accuracy and real-time visibility
 **Example:**
+
 ```typescript
 // Get user's total volume for a campaign
 function getUserVolume(userId: string, campaignId: string): VolumeResult {
@@ -72,15 +79,17 @@ function getUserVolume(userId: string, campaignId: string): VolumeResult {
     total: BigInt(snapshotTotal) + BigInt(liveDelta),
     snapshotVolume: snapshotTotal,
     liveVolume: liveDelta,
-    lastSnapshotDate
+    lastSnapshotDate,
   };
 }
 ```
 
 ### Pattern 2: Dual Attribution (Address + Facilitator Ownership)
+
 **What:** Volume counts both for verified addresses AND for facilitator owners
 **When to use:** Per CONTEXT.md - both attribution paths are valid, and they stack (2x if user has verified address that is also their facilitator's pay-to)
 **Example:**
+
 ```typescript
 // Volume attribution SQL
 // 1. Address-based: transaction.to_address matches user's verified reward_address
@@ -110,9 +119,11 @@ const volumeByOwnership = `
 ```
 
 ### Pattern 3: Batch Job Endpoint
+
 **What:** HTTP endpoint that triggers daily aggregation, called by external scheduler
 **When to use:** Per CONTEXT.md - daily batch job via external cron/scheduler
 **Example:**
+
 ```typescript
 // POST /api/admin/volume/snapshot
 // Requires admin auth or shared secret for cron service
@@ -136,6 +147,7 @@ router.post('/volume/snapshot', async (req, res) => {
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Real-time aggregation on every request:** Query transactions table for volume on every dashboard load - use snapshots instead
 - **Storing volume in user table:** Denormalizing volume into user record - makes historical tracking impossible
 - **Ignoring enrollment date:** Counting transactions before user enrolled - violates CONTEXT.md "no retroactive credit"
@@ -145,48 +157,54 @@ router.post('/volume/snapshot', async (req, res) => {
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Date formatting | Custom date string manipulation | `new Date().toISOString().split('T')[0]` | ISO format is standard, SQLite-compatible |
-| BigInt arithmetic | Float-based addition for amounts | JavaScript BigInt or string-based SQL SUM | Amounts stored as TEXT for precision (D-01-01-001) |
-| Unique payers count | Manual counting in JS | SQL `COUNT(DISTINCT from_address)` | Database does this efficiently |
-| Address normalization | Custom lowercase logic | Existing pattern in codebase (EVM lowercase, Solana preserve case) | Decision D-01-01-002 already defined |
+| Problem               | Don't Build                      | Use Instead                                                        | Why                                                |
+| --------------------- | -------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------- |
+| Date formatting       | Custom date string manipulation  | `new Date().toISOString().split('T')[0]`                           | ISO format is standard, SQLite-compatible          |
+| BigInt arithmetic     | Float-based addition for amounts | JavaScript BigInt or string-based SQL SUM                          | Amounts stored as TEXT for precision (D-01-01-001) |
+| Unique payers count   | Manual counting in JS            | SQL `COUNT(DISTINCT from_address)`                                 | Database does this efficiently                     |
+| Address normalization | Custom lowercase logic           | Existing pattern in codebase (EVM lowercase, Solana preserve case) | Decision D-01-01-002 already defined               |
 
 **Key insight:** The existing `volume-snapshots.ts` already has the right patterns - `upsertVolumeSnapshot`, `getUserVolumeForCampaign`. Extend these rather than rebuild.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Floating Point Precision Loss
+
 **What goes wrong:** Using JavaScript Number for summing large transaction amounts
 **Why it happens:** Amounts are stored as TEXT strings representing atomic units (e.g., "50000000" = $50 USDC)
 **How to avoid:** Use SQL SUM with CAST, keep as strings until final display
 **Warning signs:** Volume totals that don't match manual addition, off-by-one cents
 
 ### Pitfall 2: Enrollment Date Filtering Omission
+
 **What goes wrong:** Including transactions from before user enrolled
 **Why it happens:** Forgetting the `t.created_at >= ra.created_at` condition
 **How to avoid:** Always join with reward_addresses and filter by enrollment date
 **Warning signs:** New users showing volume from historical transactions
 
 ### Pitfall 3: Self-Transfer Inclusion
+
 **What goes wrong:** Counting transactions where from_address == to_address
 **Why it happens:** Easy to forget the exclusion filter
 **How to avoid:** Add `AND t.from_address != t.to_address` to all volume queries
 **Warning signs:** Suspicious spikes in volume from single addresses
 
 ### Pitfall 4: Double Attribution Without Stacking
+
 **What goes wrong:** Treating address-based and ownership-based attribution as OR instead of AND
 **Why it happens:** Misreading CONTEXT.md - it says they stack (2x when both apply)
 **How to avoid:** Query both attribution types and SUM them (not UNION)
 **Warning signs:** Facilitator owners reporting lower volume than expected
 
 ### Pitfall 5: Missing Verified Address Filter
+
 **What goes wrong:** Counting volume for pending (unverified) addresses
 **Why it happens:** Forgetting `ra.verification_status = 'verified'` filter
 **How to avoid:** Always filter to verified addresses only
 **Warning signs:** Volume appearing before signature verification
 
 ### Pitfall 6: Timezone Issues in Daily Snapshots
+
 **What goes wrong:** Snapshot boundaries inconsistent, transactions counted twice or missed
 **Why it happens:** Mixing local time and UTC
 **How to avoid:** Use UTC for all date calculations and snapshot_date values
@@ -197,6 +215,7 @@ Problems that look simple but have existing solutions:
 Verified patterns from the existing codebase:
 
 ### Volume Aggregation Query
+
 ```typescript
 // Based on existing patterns in transactions.ts
 function getVolumeByAddress(
@@ -234,17 +253,22 @@ function getVolumeByAddress(
 ```
 
 ### Daily Snapshot Creation
+
 ```typescript
 // Based on existing upsertVolumeSnapshot pattern
 function createDailySnapshots(campaignId: string, snapshotDate: string): number {
   const db = getDatabase();
 
   // Get all verified reward addresses
-  const addresses = db.prepare(`
+  const addresses = db
+    .prepare(
+      `
     SELECT ra.id, ra.user_id, ra.address, ra.chain_type, ra.created_at
     FROM reward_addresses ra
     WHERE ra.verification_status = 'verified'
-  `).all() as RewardAddressRecord[];
+  `
+    )
+    .all() as RewardAddressRecord[];
 
   let processed = 0;
 
@@ -279,12 +303,9 @@ function createDailySnapshots(campaignId: string, snapshotDate: string): number 
 ```
 
 ### Live Delta Calculation
+
 ```typescript
-function getLiveVolumeSince(
-  userId: string,
-  campaignId: string,
-  sinceDate: string
-): string {
+function getLiveVolumeSince(userId: string, campaignId: string, sinceDate: string): string {
   const db = getDatabase();
 
   // Get transactions since last snapshot for user's verified addresses
@@ -308,13 +329,14 @@ function getLiveVolumeSince(
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Price API for USDC conversion | Direct 1:1 (USDC = USD) | N/A - USDC only | No external dependency needed |
-| In-process cron (node-cron) | External scheduler endpoint | Modern serverless patterns | Works with Railway, Vercel, any scheduler |
-| Real-time aggregation | Snapshot + delta | Performance optimization | Faster dashboard loads |
+| Old Approach                  | Current Approach            | When Changed               | Impact                                    |
+| ----------------------------- | --------------------------- | -------------------------- | ----------------------------------------- |
+| Price API for USDC conversion | Direct 1:1 (USDC = USD)     | N/A - USDC only            | No external dependency needed             |
+| In-process cron (node-cron)   | External scheduler endpoint | Modern serverless patterns | Works with Railway, Vercel, any scheduler |
+| Real-time aggregation         | Snapshot + delta            | Performance optimization   | Faster dashboard loads                    |
 
 **Deprecated/outdated:**
+
 - node-schedule: Less flexible than external schedulers for serverless
 - Storing amounts as numbers: Decision D-01-01-001 mandates TEXT for precision
 
@@ -354,6 +376,7 @@ CREATE INDEX IF NOT EXISTS idx_reward_addresses_verified
 ```
 
 These indexes support:
+
 1. Address-based volume aggregation (to_address lookup, filtered by type/status)
 2. Facilitator ownership volume aggregation
 3. Verified address lookup
@@ -361,23 +384,27 @@ These indexes support:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - Existing codebase: `/packages/server/src/db/transactions.ts` - Volume aggregation patterns
 - Existing codebase: `/packages/server/src/db/volume-snapshots.ts` - Snapshot CRUD operations
 - Existing codebase: `/packages/server/src/db/types.ts` - Schema definitions
 - CONTEXT.md: Phase 6 decisions (attribution, timing, anti-gaming)
 
 ### Secondary (MEDIUM confidence)
+
 - [SQLite Built-in Aggregate Functions](https://sqlite.org/lang_aggfunc.html) - SUM behavior with TEXT
 - [SQLite Query Optimizer](https://sqlite.org/optoverview.html) - Index optimization for GROUP BY
 - [Use the Index, Luke - Indexed GROUP BY](https://use-the-index-luke.com/sql/sorting-grouping/indexed-group-by) - Aggregation index patterns
 
 ### Tertiary (LOW confidence)
+
 - CoinGecko API documentation - For future price API needs (not needed for USDC)
 - External cron patterns from Vercel/Railway docs - Endpoint trigger pattern
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - All libraries already in use
 - Architecture: HIGH - Based on existing patterns in codebase
 - Pitfalls: HIGH - Derived from CONTEXT.md requirements and SQL best practices

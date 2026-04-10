@@ -52,7 +52,7 @@ function getStatusBadge(status: 'success' | 'failed' | 'pending') {
 function exportToCsv(payments: SubscriptionPaymentAttempt[]) {
   // Generate CSV content
   const headers = ['Date', 'Amount', 'Chain', 'Status', 'Transaction Hash', 'Fallback'];
-  const rows = payments.map(p => [
+  const rows = payments.map((p) => [
     new Date(p.date).toLocaleString(),
     `$${p.amount}`,
     p.chain,
@@ -63,7 +63,7 @@ function exportToCsv(payments: SubscriptionPaymentAttempt[]) {
 
   const csvContent = [
     headers.join(','),
-    ...rows.map(row => row.map(cell => `"${cell}"`).join(',')),
+    ...rows.map((row) => row.map((cell) => `"${cell}"`).join(',')),
   ].join('\n');
 
   // Create blob and download
@@ -114,9 +114,7 @@ export function PaymentHistory({ payments, isLoading }: PaymentHistoryProps) {
       </CardHeader>
       <CardContent>
         {payments.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-8">
-            No payment history yet.
-          </p>
+          <p className="text-sm text-muted-foreground text-center py-8">No payment history yet.</p>
         ) : (
           <div className="border rounded-lg overflow-hidden">
             <table className="w-full text-sm">
@@ -126,18 +124,16 @@ export function PaymentHistory({ payments, isLoading }: PaymentHistoryProps) {
                   <th className="text-right py-3 px-4 font-medium text-muted-foreground">Amount</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">Chain</th>
                   <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
-                  <th className="text-right py-3 px-4 font-medium text-muted-foreground">Transaction</th>
+                  <th className="text-right py-3 px-4 font-medium text-muted-foreground">
+                    Transaction
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {payments.map((payment) => (
                   <tr key={payment.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-4">
-                      {formatDate(payment.date)}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono">
-                      ${payment.amount}
-                    </td>
+                    <td className="py-3 px-4">{formatDate(payment.date)}</td>
+                    <td className="py-3 px-4 text-right font-mono">${payment.amount}</td>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
                         <span className="capitalize">{payment.chain}</span>
@@ -148,9 +144,7 @@ export function PaymentHistory({ payments, isLoading }: PaymentHistoryProps) {
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-4">
-                      {getStatusBadge(payment.status)}
-                    </td>
+                    <td className="py-3 px-4">{getStatusBadge(payment.status)}</td>
                     <td className="py-3 px-4 text-right">
                       {payment.txHash ? (
                         <a

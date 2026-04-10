@@ -56,9 +56,13 @@ export function getRegisteredServerById(id: string): RegisteredServerRecord | nu
 /**
  * Get all registered servers for a resource owner
  */
-export function getRegisteredServersByResourceOwner(resourceOwnerId: string): RegisteredServerRecord[] {
+export function getRegisteredServersByResourceOwner(
+  resourceOwnerId: string
+): RegisteredServerRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM registered_servers WHERE resource_owner_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM registered_servers WHERE resource_owner_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(resourceOwnerId) as RegisteredServerRecord[];
 }
 
@@ -133,7 +137,9 @@ export function deleteRegisteredServer(id: string): boolean {
 /**
  * Regenerate API key for a server
  */
-export function regenerateServerApiKey(id: string): { server: RegisteredServerRecord; apiKey: string } | null {
+export function regenerateServerApiKey(
+  id: string
+): { server: RegisteredServerRecord; apiKey: string } | null {
   const db = getDatabase();
   const apiKey = generateApiKey();
   const apiKeyHash = hashApiKey(apiKey);

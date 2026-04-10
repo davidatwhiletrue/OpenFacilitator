@@ -9,6 +9,7 @@
 Chain preference logic requires three distinct technical domains: (1) a toggle UI component for user selection, (2) a persistence strategy for storing and retrieving the preference across sessions, and (3) fallback logic that attempts the alternate chain when the preferred chain has insufficient funds. The standard approach uses Radix UI Switch (already installed) styled as an iOS-style toggle, persists preferences to the database via API with optimistic UI updates for instant feedback, and implements fallback as a sequential attempt pattern (try preferred → if insufficient, try alternate → if both fail, enter grace period).
 
 **Key technical decisions:**
+
 - Radix UI Switch component (already in dependencies) styled with Tailwind for iOS appearance
 - Database persistence via API endpoint (preference stored with user subscription record)
 - Optimistic UI with React's useOptimistic or TanStack Query's optimistic update pattern
@@ -22,27 +23,31 @@ Chain preference logic requires three distinct technical domains: (1) a toggle U
 The established libraries/tools for this domain:
 
 ### Core
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| @radix-ui/react-switch | ^1.2.6 | Toggle component | Already installed, accessible, unstyled primitive perfect for custom iOS styling |
-| @tanstack/react-query | ^5.62.7 | State management + optimistic updates | Already in use, built-in optimistic update support via `useMutation` |
-| Tailwind CSS | ^3.4.16 | Toggle styling | Already in use, can create iOS-style appearance with utility classes |
+
+| Library                | Version | Purpose                               | Why Standard                                                                     |
+| ---------------------- | ------- | ------------------------------------- | -------------------------------------------------------------------------------- |
+| @radix-ui/react-switch | ^1.2.6  | Toggle component                      | Already installed, accessible, unstyled primitive perfect for custom iOS styling |
+| @tanstack/react-query  | ^5.62.7 | State management + optimistic updates | Already in use, built-in optimistic update support via `useMutation`             |
+| Tailwind CSS           | ^3.4.16 | Toggle styling                        | Already in use, can create iOS-style appearance with utility classes             |
 
 ### Supporting
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
+
+| Library             | Version           | Purpose                  | When to Use                                                              |
+| ------------------- | ----------------- | ------------------------ | ------------------------------------------------------------------------ |
 | React useOptimistic | React 19 built-in | Optimistic state updates | Alternative to TanStack Query for simpler optimistic UI (React 19+ only) |
-| clsx / cn utility | ^2.1.1 | Conditional styling | Already in use via lib/utils, for toggle state styling |
+| clsx / cn utility   | ^2.1.1            | Conditional styling      | Already in use via lib/utils, for toggle state styling                   |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| Database persistence | localStorage only | localStorage loses cross-device sync, doesn't work in SSR, less reliable for payment logic |
-| Radix Switch | Custom checkbox + styling | Radix provides accessibility, keyboard nav, form integration for free |
-| Optimistic updates | Loading state only | Optimistic feels instant, loading states feel slow for simple preferences |
-| Sequential fallback | Parallel attempts | Sequential is safer (avoids double-charge risk), clearer to debug, respects preference order |
+
+| Instead of           | Could Use                 | Tradeoff                                                                                     |
+| -------------------- | ------------------------- | -------------------------------------------------------------------------------------------- |
+| Database persistence | localStorage only         | localStorage loses cross-device sync, doesn't work in SSR, less reliable for payment logic   |
+| Radix Switch         | Custom checkbox + styling | Radix provides accessibility, keyboard nav, form integration for free                        |
+| Optimistic updates   | Loading state only        | Optimistic feels instant, loading states feel slow for simple preferences                    |
+| Sequential fallback  | Parallel attempts         | Sequential is safer (avoids double-charge risk), clearer to debug, respects preference order |
 
 **Installation:**
+
 ```bash
 # All dependencies already installed
 # No additional packages needed
@@ -51,6 +56,7 @@ The established libraries/tools for this domain:
 ## Architecture Patterns
 
 ### Recommended Component Structure
+
 ```
 apps/dashboard/src/components/subscriptions/
 ├── wallet-cards.tsx           # Existing container
@@ -61,9 +67,11 @@ apps/dashboard/src/components/subscriptions/
 ```
 
 ### Pattern 1: iOS-Style Radix Switch with Tailwind
+
 **What:** Use Radix Switch primitive with custom Tailwind classes to create iOS-style toggle appearance
 **When to use:** User-facing preference toggles that need accessibility and custom styling
 **Example:**
+
 ```typescript
 // Source: Radix UI Switch docs + Tailwind styling patterns
 // apps/dashboard/src/components/subscriptions/chain-preference-toggle.tsx
@@ -130,9 +138,11 @@ export function ChainPreferenceToggle({
 ```
 
 ### Pattern 2: Optimistic Updates with TanStack Query
+
 **What:** Update UI immediately, persist to server in background, rollback on error
 **When to use:** User preferences that should feel instant but need server persistence
 **Example:**
+
 ```typescript
 // Source: TanStack Query optimistic updates pattern
 // apps/dashboard/src/components/subscriptions/hooks/use-chain-preference.ts
@@ -146,8 +156,7 @@ export function useChainPreference() {
   const { toast } = useToast();
 
   const mutation = useMutation({
-    mutationFn: (chain: 'base' | 'solana') =>
-      api.updateChainPreference(chain),
+    mutationFn: (chain: 'base' | 'solana') => api.updateChainPreference(chain),
 
     // Optimistic update - runs immediately
     onMutate: async (newChain) => {
@@ -190,9 +199,11 @@ export function useChainPreference() {
 ```
 
 ### Pattern 3: Default Chain Logic from Payment History
+
 **What:** Determine initial preference based on user's payment history
 **When to use:** First-time preference initialization before user makes explicit choice
 **Example:**
+
 ```typescript
 // Source: Business logic from CONTEXT.md requirements
 // apps/dashboard/src/lib/chain-preference-defaults.ts
@@ -212,8 +223,8 @@ export function getDefaultChainPreference(
   }
 
   // Rule 2: Highest balance wallet
-  const baseWallet = wallets.find(w => w.network === 'base');
-  const solanaWallet = wallets.find(w => w.network === 'solana');
+  const baseWallet = wallets.find((w) => w.network === 'base');
+  const solanaWallet = wallets.find((w) => w.network === 'solana');
 
   const baseBalance = baseWallet ? parseFloat(baseWallet.balance) : 0;
   const solanaBalance = solanaWallet ? parseFloat(solanaWallet.balance) : 0;
@@ -227,9 +238,11 @@ export function getDefaultChainPreference(
 ```
 
 ### Pattern 4: Fallback Logic Structure (for Phase 20)
+
 **What:** Sequential attempt pattern with balance pre-check and fallback
 **When to use:** Recurring payment processing with multi-chain support
 **Example:**
+
 ```typescript
 // Source: Fallback pattern from crypto payment systems research
 // Reference for Phase 20 implementation
@@ -305,13 +318,14 @@ async function attemptPayment(
   } catch (error) {
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error'
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
 }
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Parallel chain attempts:** Risk of double-charging, harder to debug, violates preference priority
 - **Client-side only storage:** Preference gets lost across devices, can't inform server-side payment logic
 - **Loading spinners for preference toggle:** Breaks instant feedback, feels slow for simple UI action
@@ -322,24 +336,26 @@ async function attemptPayment(
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Toggle component | Custom checkbox + state | Radix UI Switch | Accessibility (ARIA, keyboard nav), form integration, reduced state, battle-tested |
-| Optimistic updates | Manual state + rollback logic | TanStack Query useMutation | Built-in optimistic update support, automatic rollback, request deduplication |
-| Default preference logic | Inline conditionals | Separate pure function | Testable, reusable, clearer business logic, easier to modify rules |
-| iOS-style toggle animation | Custom CSS keyframes | Tailwind transition utilities + Radix data attributes | Simpler, consistent with existing codebase, less CSS to maintain |
-| Preference caching | Manual cache management | TanStack Query cache | Automatic cache invalidation, stale-while-revalidate, background refetching |
+| Problem                    | Don't Build                   | Use Instead                                           | Why                                                                                |
+| -------------------------- | ----------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Toggle component           | Custom checkbox + state       | Radix UI Switch                                       | Accessibility (ARIA, keyboard nav), form integration, reduced state, battle-tested |
+| Optimistic updates         | Manual state + rollback logic | TanStack Query useMutation                            | Built-in optimistic update support, automatic rollback, request deduplication      |
+| Default preference logic   | Inline conditionals           | Separate pure function                                | Testable, reusable, clearer business logic, easier to modify rules                 |
+| iOS-style toggle animation | Custom CSS keyframes          | Tailwind transition utilities + Radix data attributes | Simpler, consistent with existing codebase, less CSS to maintain                   |
+| Preference caching         | Manual cache management       | TanStack Query cache                                  | Automatic cache invalidation, stale-while-revalidate, background refetching        |
 
 **Key insight:** User preferences are a solved problem in React - use TanStack Query's optimistic updates and Radix's accessible primitives rather than custom state management and components.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Radix Switch Client-Side Only (Next.js SSR)
+
 **What goes wrong:** "document is not defined" error or hydration mismatch when using Switch during SSR
 **Why it happens:** Radix Switch uses browser APIs, Next.js renders on server where these don't exist
 **How to avoid:** Mark component as 'use client' directive at top of file
 **Warning signs:** Errors mentioning "document," "window," or hydration mismatches
 **Code example:**
+
 ```typescript
 // WRONG - Missing 'use client'
 import * as Switch from '@radix-ui/react-switch';
@@ -360,11 +376,13 @@ export function ChainPreferenceToggle() {
 ```
 
 ### Pitfall 2: Optimistic Update Race Conditions
+
 **What goes wrong:** Multiple rapid toggles cause inconsistent state or wrong final value
 **Why it happens:** User clicks toggle multiple times before first request completes
 **How to avoid:** Disable toggle during mutation, or use TanStack Query's automatic request cancellation
 **Warning signs:** Preference "flips back" to wrong value, inconsistent state after rapid clicks
 **Code example:**
+
 ```typescript
 // WRONG - No protection against rapid clicks
 function MyComponent() {
@@ -392,11 +410,13 @@ function MyComponent() {
 ```
 
 ### Pitfall 3: Missing Fallback Error Handling
+
 **What goes wrong:** Payment fails silently, user unaware that fallback was used or both chains failed
 **Why it happens:** No UI feedback after fallback payment attempt
 **How to avoid:** Log which chain was used in payment history, show notification only on total failure
 **Warning signs:** Users confused about why payment came from unexpected chain
 **Code example:**
+
 ```typescript
 // WRONG - No feedback about fallback
 async function processPayment(userId: string, preferred: string) {
@@ -434,11 +454,13 @@ async function processPayment(userId: string, preferred: string) {
 ```
 
 ### Pitfall 4: Persisting Preference Before Wallets Exist
+
 **What goes wrong:** User sets preference before creating wallet for that chain, preference becomes invalid
 **Why it happens:** Toggle is active before wallet creation, or wallet deletion doesn't reset preference
 **How to avoid:** Only enable toggle when both wallets exist, reset to default if preferred wallet deleted
 **Warning signs:** Payment fails because preferred chain has no wallet despite valid preference
 **Code example:**
+
 ```typescript
 // WRONG - Allow preference for non-existent wallets
 function WalletCards() {
@@ -478,11 +500,13 @@ function WalletCards() {
 ```
 
 ### Pitfall 5: Not Showing Current Preference Indicator
+
 **What goes wrong:** User forgets their preference, can't tell which chain will be used for next payment
 **Why it happens:** Toggle exists but preference is only visible in toggle state (not clear)
 **How to avoid:** Add subtle indicator in payment history or next payment preview
 **Warning signs:** Users ask "which chain will be charged?" despite toggle being visible
 **Code example:**
+
 ```typescript
 // Consider adding preference indicator in relevant places
 function NextPaymentPreview() {
@@ -508,6 +532,7 @@ function NextPaymentPreview() {
 Verified patterns from official sources:
 
 ### Radix Switch Basic Usage
+
 ```typescript
 // Source: https://www.radix-ui.com/primitives/docs/components/switch
 import * as Switch from '@radix-ui/react-switch';
@@ -529,6 +554,7 @@ function SwitchDemo() {
 ```
 
 ### TanStack Query Optimistic Updates
+
 ```typescript
 // Source: https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -566,6 +592,7 @@ function App() {
 ```
 
 ### Tailwind iOS-Style Toggle Styling
+
 ```typescript
 // Source: Tailwind utility patterns + iOS design system
 // Complete working example with iOS appearance
@@ -638,6 +665,7 @@ export function IOSStyleSwitch({
 ```
 
 ### Pure Function for Default Preference Logic
+
 ```typescript
 // Source: Business requirements from CONTEXT.md
 // Testable, reusable preference determination
@@ -704,21 +732,23 @@ describe('determineDefaultPreference', () => {
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| localStorage for preferences | Database + optimistic UI | 2023-2024 | Cross-device sync, SSR compatibility, server-side payment logic access |
-| Loading spinners for updates | Optimistic updates | 2023-2024 | Instant perceived performance, better UX, React 19 useOptimistic hook |
-| Custom toggle components | Radix UI primitives | 2022-2023 | Accessibility by default, less maintenance, consistent behavior |
-| Redux for simple preferences | TanStack Query or lightweight state | 2023-2024 | Less boilerplate, built-in async handling, simpler code |
-| Parallel payment attempts | Sequential with fallback | 2024-2025 | Safer (no double-charge), respects preference order, clearer logging |
+| Old Approach                 | Current Approach                    | When Changed | Impact                                                                 |
+| ---------------------------- | ----------------------------------- | ------------ | ---------------------------------------------------------------------- |
+| localStorage for preferences | Database + optimistic UI            | 2023-2024    | Cross-device sync, SSR compatibility, server-side payment logic access |
+| Loading spinners for updates | Optimistic updates                  | 2023-2024    | Instant perceived performance, better UX, React 19 useOptimistic hook  |
+| Custom toggle components     | Radix UI primitives                 | 2022-2023    | Accessibility by default, less maintenance, consistent behavior        |
+| Redux for simple preferences | TanStack Query or lightweight state | 2023-2024    | Less boilerplate, built-in async handling, simpler code                |
+| Parallel payment attempts    | Sequential with fallback            | 2024-2025    | Safer (no double-charge), respects preference order, clearer logging   |
 
 **Deprecated/outdated:**
+
 - **localStorage-only preferences:** Can't inform server-side logic, lost across devices, SSR incompatible
 - **Custom checkbox for toggles:** Accessibility is hard to get right, Radix is standard now
 - **Redux for simple UI state:** TanStack Query or Zustand are lighter, more appropriate for preferences
 - **No optimistic updates:** Modern users expect instant feedback, loading states feel dated
 
 **Important note on versions:**
+
 - Project uses Radix UI Switch v1.2.6 (current stable)
 - TanStack Query v5.62.7 (latest, includes improved optimistic updates)
 - React 19 (includes useOptimistic hook, but TanStack Query pattern works for all React versions)
@@ -750,12 +780,14 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - [Radix UI Switch Documentation](https://www.radix-ui.com/primitives/docs/components/switch) - Official component API and usage
 - [TanStack Query Optimistic Updates Guide](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) - Official optimistic update pattern
 - [React useOptimistic Hook](https://react.dev/reference/react/useOptimistic) - Official React 19 optimistic state
 - [React Managing State Guide](https://react.dev/learn/managing-state) - Official state management best practices
 
 ### Secondary (MEDIUM confidence)
+
 - [React State Management in 2025: What You Actually Need](https://www.developerway.com/posts/react-state-management-2025) - Modern state management trends
 - [Designing for Failure: Building Reliable Crypto Payments with Provider Failover](https://dev.to/easyclick/designing-for-failure-building-reliable-crypto-to-utility-payments-with-provider-failover-3jck) - Fallback logic patterns for crypto payments
 - [LocalStorage in React](https://www.robinwieruch.de/local-storage-react/) - LocalStorage vs API persistence tradeoffs
@@ -764,6 +796,7 @@ Things that couldn't be fully resolved:
 - [Understanding Optimistic UI and React's useOptimistic Hook](https://blog.logrocket.com/understanding-optimistic-ui-react-useoptimistic-hook/) - Optimistic UI implementation details
 
 ### Tertiary (LOW confidence)
+
 - [Build UI Advanced Radix UI - Animated Switch](https://buildui.com/courses/advanced-radix-ui/animated-switch) - Advanced styling examples
 - [AlignUI Switch Component](https://alignui.com/docs/v1.2/ui/switch) - Pre-styled Radix switch variations
 - [7 Top React State Management Libraries in 2026](https://trio.dev/7-top-react-state-management-libraries/) - State management landscape overview
@@ -771,6 +804,7 @@ Things that couldn't be fully resolved:
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - All libraries already in project dependencies, official docs available
 - Architecture: HIGH - Patterns verified against official docs, existing codebase uses similar approaches
 - Pitfalls: HIGH - Common issues documented in React/Next.js community, SSR pitfalls well-known
@@ -781,12 +815,14 @@ Things that couldn't be fully resolved:
 **Valid until:** ~90 days (stable domain, preference UI patterns evolve slowly)
 
 **Key dependencies verified:**
+
 - @radix-ui/react-switch: ^1.2.6 (installed, current)
 - @tanstack/react-query: ^5.62.7 (installed, current)
 - Tailwind CSS: ^3.4.16 (installed, current)
 - React: 19.0.0 (installed, includes useOptimistic)
 
 **API Design Recommendation:**
+
 ```typescript
 // Suggested API additions for Phase 19
 

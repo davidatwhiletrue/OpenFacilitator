@@ -9,6 +9,7 @@
 Multi-chain wallet infrastructure requires integrating two separate blockchain ecosystems: EVM-based Base chain (using wagmi/viem) and Solana (using @solana/web3.js and SPL Token library). The standard approach involves displaying wallet addresses with current USDC balances fetched via blockchain RPC calls, with manual refresh triggered by user interaction.
 
 **Key technical decisions:**
+
 - Base chain uses wagmi's useBalance hook with ERC-20 token parameter for USDC balance
 - Solana requires getAssociatedTokenAddress + getAccount pattern from @solana/spl-token
 - Manual refresh implemented via TanStack Query's refetch() function
@@ -22,28 +23,32 @@ Multi-chain wallet infrastructure requires integrating two separate blockchain e
 The established libraries/tools for this domain:
 
 ### Core
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| wagmi | ^2.14.1 | Base wallet integration | Industry standard for React + EVM chains, already in use |
-| viem | ^2.21.0 | EVM blockchain client | wagmi's underlying client, handles RPC calls efficiently |
-| @solana/web3.js | ^1.98.4 | Solana blockchain client | Official Solana library, already in use |
-| @solana/spl-token | latest | SPL token operations | Official SPL Token Program library, handles associated token accounts |
-| @tanstack/react-query | ^5.62.7 | Data fetching/caching | Already in use for API calls, perfect for balance queries |
+
+| Library               | Version | Purpose                  | Why Standard                                                          |
+| --------------------- | ------- | ------------------------ | --------------------------------------------------------------------- |
+| wagmi                 | ^2.14.1 | Base wallet integration  | Industry standard for React + EVM chains, already in use              |
+| viem                  | ^2.21.0 | EVM blockchain client    | wagmi's underlying client, handles RPC calls efficiently              |
+| @solana/web3.js       | ^1.98.4 | Solana blockchain client | Official Solana library, already in use                               |
+| @solana/spl-token     | latest  | SPL token operations     | Official SPL Token Program library, handles associated token accounts |
+| @tanstack/react-query | ^5.62.7 | Data fetching/caching    | Already in use for API calls, perfect for balance queries             |
 
 ### Supporting
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| bs58 | ^6.0.0 | Base58 encoding/decoding | Already in use for Solana addresses |
-| lucide-react | ^0.468.0 | UI icons | Already in use, provides chain logos and UI icons |
+
+| Library      | Version  | Purpose                  | When to Use                                       |
+| ------------ | -------- | ------------------------ | ------------------------------------------------- |
+| bs58         | ^6.0.0   | Base58 encoding/decoding | Already in use for Solana addresses               |
+| lucide-react | ^0.468.0 | UI icons                 | Already in use, provides chain logos and UI icons |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| wagmi useBalance | viem publicClient.readContract | useBalance is simpler, handles formatting automatically |
-| Manual refresh | Auto-polling (refetchInterval) | Manual gives user control, avoids rate limits, better UX per user decision |
-| @solana/spl-token | Connection.getParsedTokenAccountsByOwner | spl-token is more direct, better typed, official approach |
+
+| Instead of        | Could Use                                | Tradeoff                                                                   |
+| ----------------- | ---------------------------------------- | -------------------------------------------------------------------------- |
+| wagmi useBalance  | viem publicClient.readContract           | useBalance is simpler, handles formatting automatically                    |
+| Manual refresh    | Auto-polling (refetchInterval)           | Manual gives user control, avoids rate limits, better UX per user decision |
+| @solana/spl-token | Connection.getParsedTokenAccountsByOwner | spl-token is more direct, better typed, official approach                  |
 
 **Installation:**
+
 ```bash
 # Already installed in package.json:
 # - wagmi@^2.14.1
@@ -59,6 +64,7 @@ pnpm add @solana/spl-token
 ## Architecture Patterns
 
 ### Recommended Component Structure
+
 ```
 apps/dashboard/src/components/subscriptions/
 ├── status-card.tsx           # Existing
@@ -70,9 +76,11 @@ apps/dashboard/src/components/subscriptions/
 ```
 
 ### Pattern 1: Balance Fetching with Manual Refresh
+
 **What:** Use TanStack Query with enabled: false and manual refetch trigger
 **When to use:** User-initiated balance checks to avoid excessive RPC calls
 **Example:**
+
 ```typescript
 // Source: TanStack Query docs + wagmi patterns
 // apps/dashboard/src/components/subscriptions/base-wallet-card.tsx
@@ -132,9 +140,11 @@ function BaseWalletCard({ userAddress }: { userAddress: string }) {
 ```
 
 ### Pattern 2: Solana Balance with Associated Token Account
+
 **What:** Use getAssociatedTokenAddress + getAccount to fetch SPL token balance
 **When to use:** Solana SPL tokens (like USDC) which use associated token accounts
 **Example:**
+
 ```typescript
 // Source: Solana SPL Token docs + @solana/web3.js patterns
 // apps/dashboard/src/components/subscriptions/solana-wallet-card.tsx
@@ -187,9 +197,11 @@ function SolanaWalletCard({ userAddress }: { userAddress: string }) {
 ```
 
 ### Pattern 3: Address Truncation with Copy-to-Clipboard
+
 **What:** Display abbreviated address, copy full address on click with toast feedback
 **When to use:** Always for blockchain addresses (improves readability, saves space)
 **Example:**
+
 ```typescript
 // Source: Common blockchain UI pattern + Clipboard API
 // apps/dashboard/src/components/subscriptions/wallet-address.tsx
@@ -241,9 +253,11 @@ function WalletAddress({
 ```
 
 ### Pattern 4: Balance Change Highlight Animation
+
 **What:** Briefly highlight new balance value when it changes after refresh
 **When to use:** Provide visual feedback that balance was updated
 **Example:**
+
 ```typescript
 // Source: Build UI Highlight pattern + Tailwind animation
 // Requires custom keyframe in tailwind.config.ts
@@ -288,6 +302,7 @@ function BalanceDisplay({ balance }: { balance: string }) {
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Auto-polling without user control:** Wastes RPC quota, may hit rate limits, user has no visibility
 - **Not handling non-existent token accounts:** Solana ATAs don't exist until first deposit, must catch errors gracefully
 - **Stale balance display without refresh option:** User funded wallet externally, needs way to see new balance
@@ -297,25 +312,27 @@ function BalanceDisplay({ balance }: { balance: string }) {
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| ERC-20 balance fetching | Custom viem readContract with ABI | wagmi's useBalance hook | Handles formatting, decimals, errors automatically; widely tested |
-| Solana ATA derivation | Manual PDA calculation | getAssociatedTokenAddress from @solana/spl-token | Official implementation, handles edge cases correctly |
-| Address validation | Regex or manual checks | isValidSolanaAddress (existing) + viem's isAddress | Validates checksums, catches malformed addresses |
-| Balance formatting | Manual division by decimals | Use library formatting utilities | Handles edge cases (very small amounts, scientific notation) |
-| Clipboard API cross-browser | Custom implementation | navigator.clipboard.writeText | Modern standard, fallback handled by React |
-| Loading states | Custom boolean flags | TanStack Query's isRefetching/isLoading | Built-in, handles edge cases (errors, stale data) |
+| Problem                     | Don't Build                       | Use Instead                                        | Why                                                               |
+| --------------------------- | --------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------- |
+| ERC-20 balance fetching     | Custom viem readContract with ABI | wagmi's useBalance hook                            | Handles formatting, decimals, errors automatically; widely tested |
+| Solana ATA derivation       | Manual PDA calculation            | getAssociatedTokenAddress from @solana/spl-token   | Official implementation, handles edge cases correctly             |
+| Address validation          | Regex or manual checks            | isValidSolanaAddress (existing) + viem's isAddress | Validates checksums, catches malformed addresses                  |
+| Balance formatting          | Manual division by decimals       | Use library formatting utilities                   | Handles edge cases (very small amounts, scientific notation)      |
+| Clipboard API cross-browser | Custom implementation             | navigator.clipboard.writeText                      | Modern standard, fallback handled by React                        |
+| Loading states              | Custom boolean flags              | TanStack Query's isRefetching/isLoading            | Built-in, handles edge cases (errors, stale data)                 |
 
 **Key insight:** Both wagmi and @solana/spl-token have battle-tested implementations for common wallet operations. Custom implementations introduce bugs around edge cases (non-existent accounts, network errors, decimal precision).
 
 ## Common Pitfalls
 
 ### Pitfall 1: Not Handling Solana Associated Token Account Creation
+
 **What goes wrong:** Query fails with "Account not found" error when user hasn't received any USDC yet
 **Why it happens:** Solana ATAs are lazy-created on first deposit, don't exist beforehand
 **How to avoid:** Wrap getAccount call in try-catch, return zero balance on error
 **Warning signs:** Error logs showing "Account not found" or similar Solana errors
 **Code example:**
+
 ```typescript
 try {
   const tokenAccount = await getAccount(connection, ataAddress);
@@ -330,13 +347,16 @@ try {
 ```
 
 ### Pitfall 2: Incorrect USDC Decimal Handling
+
 **What goes wrong:** Balance shows wrong value (e.g., 5000000 instead of 5.00)
 **Why it happens:** USDC has 6 decimals (not 18 like ETH), must divide by 1e6 not 1e18
 **How to avoid:**
+
 - Base USDC: Let wagmi's useBalance handle it (already correct)
 - Solana USDC: Explicitly divide by 1e6
-**Warning signs:** Balances are 1 trillion times too large or too small
-**Code example:**
+  **Warning signs:** Balances are 1 trillion times too large or too small
+  **Code example:**
+
 ```typescript
 // WRONG
 const balance = Number(tokenAccount.amount) / 1e18; // ETH decimals
@@ -346,11 +366,13 @@ const balance = Number(tokenAccount.amount) / 1e6; // USDC decimals
 ```
 
 ### Pitfall 3: staleTime Configuration in Manual Refresh Pattern
+
 **What goes wrong:** Balance doesn't update after manual refresh, or updates when it shouldn't
 **Why it happens:** TanStack Query's staleTime determines when data is considered stale
 **How to avoid:** Set staleTime: 0 for manual-only refresh, or staleTime: Infinity for never-refresh-automatically
 **Warning signs:** Clicking refresh shows old cached data, or background refetches occur unexpectedly
 **Code example:**
+
 ```typescript
 // WRONG - will use default staleTime, may not refetch
 const { data, refetch } = useQuery({
@@ -369,11 +391,13 @@ const { data, refetch } = useQuery({
 ```
 
 ### Pitfall 4: wagmi useBalance Hook Placement
+
 **What goes wrong:** "useBalance hook called outside WagmiProvider" error or stale data
 **Why it happens:** wagmi hooks must be inside WagmiProvider context, can't be called in queryFn
 **How to avoid:** Use wagmi hooks at component level, or use viem publicClient directly in queryFn
 **Warning signs:** React context errors, or balance always undefined
 **Code example:**
+
 ```typescript
 // WRONG - can't use hooks inside queryFn
 const { data } = useQuery({
@@ -405,11 +429,13 @@ const { data } = useQuery({
 ```
 
 ### Pitfall 5: Missing Error States in UI
+
 **What goes wrong:** Blank screen or stuck loading spinner when RPC fails
 **Why it happens:** Network errors not handled in UI rendering
 **How to avoid:** Check query's isError state, show error message with retry button
 **Warning signs:** Component appears broken after network issues
 **Code example:**
+
 ```typescript
 function WalletCard() {
   const { data, isRefetching, isError, error, refetch } = useQuery({
@@ -438,6 +464,7 @@ function WalletCard() {
 Verified patterns from official sources:
 
 ### wagmi useBalance for ERC-20 Tokens
+
 ```typescript
 // Source: https://wagmi.sh/react/api/hooks/useBalance
 import { useBalance } from 'wagmi';
@@ -463,6 +490,7 @@ function Component() {
 ```
 
 ### Solana SPL Token Balance with ATA Handling
+
 ```typescript
 // Source: https://solana.com/developers/cookbook/tokens/get-token-balance
 // Source: https://spl.solana.com/associated-token-account
@@ -491,6 +519,7 @@ async function getSolanaUSDCBalance(walletAddress: string): Promise<number> {
 ```
 
 ### TanStack Query Manual Refetch Pattern
+
 ```typescript
 // Source: https://tanstack.com/query/v4/docs/framework/react/guides/disabling-queries
 // Source: https://guanwen0.medium.com/triggering-a-fetch-manually-in-tanstack-query-9d1f71f97b8c
@@ -516,6 +545,7 @@ function Component() {
 ```
 
 ### Clipboard API with Toast Notification
+
 ```typescript
 // Source: https://blog.logrocket.com/implementing-copy-clipboard-react-clipboard-api/
 // Uses existing toast hook from project
@@ -551,6 +581,7 @@ function CopyableAddress({ address }: { address: string }) {
 ```
 
 ### Tailwind Skeleton Loading (Shimmer)
+
 ```typescript
 // Source: https://flowbite.com/docs/components/skeleton/
 // Source: https://tailwindcss.com/docs/animation
@@ -583,20 +614,22 @@ function WalletCard({ isLoading }: { isLoading: boolean }) {
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| useEffect + fetch | TanStack Query | 2021-2022 | Declarative data fetching, automatic caching/refetching |
-| ethers.js | viem + wagmi | 2023-2024 | Better TypeScript support, tree-shakeable, faster |
-| @solana/web3.js v1 | @solana/web3.js v2 (experimental) | 2024-2025 | Still v1 in production, v2 not fully stable yet |
-| Auto-polling for balances | Manual refresh pattern | 2024-2026 | User control, better RPC usage, respects rate limits |
-| SPL Token getAccountInfo | @solana/spl-token getAccount | 2022-2023 | Better error handling, typed responses |
+| Old Approach              | Current Approach                  | When Changed | Impact                                                  |
+| ------------------------- | --------------------------------- | ------------ | ------------------------------------------------------- |
+| useEffect + fetch         | TanStack Query                    | 2021-2022    | Declarative data fetching, automatic caching/refetching |
+| ethers.js                 | viem + wagmi                      | 2023-2024    | Better TypeScript support, tree-shakeable, faster       |
+| @solana/web3.js v1        | @solana/web3.js v2 (experimental) | 2024-2025    | Still v1 in production, v2 not fully stable yet         |
+| Auto-polling for balances | Manual refresh pattern            | 2024-2026    | User control, better RPC usage, respects rate limits    |
+| SPL Token getAccountInfo  | @solana/spl-token getAccount      | 2022-2023    | Better error handling, typed responses                  |
 
 **Deprecated/outdated:**
+
 - **ethers.js for new projects:** viem is now preferred for better TypeScript support and smaller bundle size
 - **Polling-based balance updates:** Modern UX prefers manual refresh to give users control
 - **@solana/wallet-adapter v0.8.x:** Current is 0.9.x+ with better React 19 compatibility
 
 **Important note on versions:**
+
 - Project uses @solana/web3.js v1.98.4 (stable, correct choice for 2026)
 - wagmi v2.14.1 is current stable (project is up to date)
 - TanStack Query v5 is current (project uses v5.62.7, up to date)
@@ -623,6 +656,7 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - [wagmi useBalance documentation](https://wagmi.sh/react/api/hooks/useBalance) - ERC-20 balance fetching
 - [Solana Token Cookbook](https://solana.com/developers/cookbook/tokens/get-token-balance) - SPL token balance patterns
 - [TanStack Query Disabling Queries](https://tanstack.com/query/v4/docs/framework/react/guides/disabling-queries) - Manual refetch pattern
@@ -631,6 +665,7 @@ Things that couldn't be fully resolved:
 - [Solana USDC Mint](https://solscan.io/token/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v) - Solana USDC address
 
 ### Secondary (MEDIUM confidence)
+
 - [TanStack Query Manual Refetch Article](https://guanwen0.medium.com/triggering-a-fetch-manually-in-tanstack-query-9d1f71f97b8c) - Refetch patterns
 - [Solana Development Error Handling](https://medium.com/@randrew934/solana-development-error-handling-token-account-not-found-error-5e95d2f5bc54) - ATA error handling
 - [React Query Stale Data Guide](https://asepalazhari.com/blog/react-query-stale-data-issue) - staleTime configuration
@@ -639,12 +674,14 @@ Things that couldn't be fully resolved:
 - [Implementing Copy to Clipboard in React](https://blog.logrocket.com/implementing-copy-clipboard-react-clipboard-api/) - Clipboard API usage
 
 ### Tertiary (LOW confidence)
+
 - [Civic Multichain Connect](https://github.com/civicteam/civic-multichain-connect-react) - Multi-chain wallet library (not needed, but shows ecosystem patterns)
 - WebSearch results for multi-chain display patterns - General ecosystem understanding
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - All libraries already in use or official/standard choices
 - Architecture: HIGH - Patterns verified against official docs and existing codebase
 - Pitfalls: HIGH - Common issues documented in library repos and real-world usage
@@ -653,6 +690,7 @@ Things that couldn't be fully resolved:
 **Valid until:** ~60 days (stable domain, but RPC providers and library versions may update)
 
 **Critical constants verified:**
+
 - Base USDC: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
 - Solana USDC: EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v
 - USDC decimals: 6 (both chains)

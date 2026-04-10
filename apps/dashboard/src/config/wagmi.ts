@@ -4,11 +4,7 @@ import { injected, metaMask, safe } from 'wagmi/connectors';
 
 export const wagmiConfig = createConfig({
   chains: [mainnet, base, polygon],
-  connectors: [
-    injected(),
-    metaMask(),
-    safe(),
-  ],
+  connectors: [injected(), metaMask(), safe()],
   ssr: true,
   storage: createStorage({
     storage: cookieStorage,

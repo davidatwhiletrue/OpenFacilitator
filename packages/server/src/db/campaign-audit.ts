@@ -18,13 +18,7 @@ export function createCampaignAudit(data: {
     INSERT INTO campaign_audit (id, campaign_id, admin_user_id, action, changes)
     VALUES (?, ?, ?, ?, ?)
   `);
-  stmt.run(
-    id,
-    data.campaign_id,
-    data.admin_user_id,
-    data.action,
-    JSON.stringify(data.changes)
-  );
+  stmt.run(id, data.campaign_id, data.admin_user_id, data.action, JSON.stringify(data.changes));
 
   return getCampaignAuditById(id)!;
 }
@@ -43,6 +37,8 @@ export function getCampaignAuditById(id: string): CampaignAuditRecord | null {
  */
 export function getCampaignAuditHistory(campaignId: string): CampaignAuditRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM campaign_audit WHERE campaign_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM campaign_audit WHERE campaign_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(campaignId) as CampaignAuditRecord[];
 }

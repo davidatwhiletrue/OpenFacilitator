@@ -20,9 +20,7 @@ export function ApiEndpoint({ method, path, description }: ApiEndpointProps) {
         </span>
         <code className="text-sm font-mono">{path}</code>
       </div>
-      {description && (
-        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-      )}
+      {description && <p className="mt-2 text-sm text-muted-foreground">{description}</p>}
     </div>
   );
 }

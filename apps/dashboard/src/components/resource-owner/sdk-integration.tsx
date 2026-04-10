@@ -1,11 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Package,
-  FileText,
-  ExternalLink,
-} from 'lucide-react';
+import { Package, FileText, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { CodeBlock } from '@/components/ui/code-block';
@@ -16,7 +12,10 @@ interface SDKIntegrationProps {
   serverUrl?: string;
 }
 
-export function SDKIntegration({ facilitator, serverUrl = 'https://api.x402.jobs' }: SDKIntegrationProps) {
+export function SDKIntegration({
+  facilitator,
+  serverUrl = 'https://api.x402.jobs',
+}: SDKIntegrationProps) {
   const [sdkFramework, setSdkFramework] = useState<'sdk' | 'hono' | 'express'>('sdk');
 
   const sdkCode = `import { OpenFacilitator, reportFailure } from '@openfacilitator/sdk';
@@ -90,7 +89,8 @@ app.post('/api/resource', paymentMiddleware, async (req, res) => {
   res.json({ success: true });
 });`;
 
-  const currentCode = sdkFramework === 'sdk' ? sdkCode : sdkFramework === 'hono' ? honoCode : expressCode;
+  const currentCode =
+    sdkFramework === 'sdk' ? sdkCode : sdkFramework === 'hono' ? honoCode : expressCode;
 
   return (
     <Card>
@@ -106,18 +106,14 @@ app.post('/api/resource', paymentMiddleware, async (req, res) => {
       <CardContent className="space-y-4">
         {/* Install command */}
         <div>
-          <Label className="text-sm text-muted-foreground mb-2 block">
-            Install the SDK
-          </Label>
+          <Label className="text-sm text-muted-foreground mb-2 block">Install the SDK</Label>
           <CodeBlock code="npm install @openfacilitator/sdk" language="bash" />
         </div>
 
         {/* Code snippet with framework tabs */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <Label className="text-sm text-muted-foreground">
-              Add to your API handler
-            </Label>
+            <Label className="text-sm text-muted-foreground">Add to your API handler</Label>
             <div className="flex gap-1 bg-muted/50 rounded-lg p-1">
               <button
                 onClick={() => setSdkFramework('sdk')}

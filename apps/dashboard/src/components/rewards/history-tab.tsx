@@ -41,9 +41,7 @@ export function HistoryTab() {
         <CardContent className="py-12 text-center text-muted-foreground">
           <Clock className="h-12 w-12 mx-auto mb-4 opacity-50" />
           <p className="text-lg font-medium">No History Yet</p>
-          <p className="text-sm">
-            Your claim and campaign history will appear here.
-          </p>
+          <p className="text-sm">Your claim and campaign history will appear here.</p>
         </CardContent>
       </Card>
     );

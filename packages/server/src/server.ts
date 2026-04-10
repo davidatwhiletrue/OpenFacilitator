@@ -19,7 +19,7 @@ import { resolveFacilitator } from './middleware/tenant.js';
  */
 function getCorsOrigins(): string[] {
   const dashboardUrl = process.env.DASHBOARD_URL;
-  
+
   // Default origins for development
   const defaultOrigins = [
     'http://localhost:3000',
@@ -115,4 +115,3 @@ export function createServer(): Express {
 
   return app;
 }
-

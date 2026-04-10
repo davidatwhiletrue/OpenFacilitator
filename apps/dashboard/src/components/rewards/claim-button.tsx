@@ -33,11 +33,7 @@ export function ClaimButton({
 
   return (
     <>
-      <Button
-        onClick={() => setModalOpen(true)}
-        disabled={disabled}
-        className={className}
-      >
+      <Button onClick={() => setModalOpen(true)} disabled={disabled} className={className}>
         <Gift className="h-4 w-4 mr-2" />
         Claim {formatTokenAmount(rewardAmount)} $OPEN
       </Button>

@@ -27,9 +27,7 @@ export function RewardEstimate({
         <span className="text-sm text-muted-foreground">
           {metThreshold ? 'Est. Reward:' : 'If you qualify:'}
         </span>
-        <span className="text-lg font-bold text-primary">
-          ~{formattedReward} $OPEN
-        </span>
+        <span className="text-lg font-bold text-primary">~{formattedReward} $OPEN</span>
         {hasMultiplier && (
           <Badge variant="secondary" className="bg-primary/10 text-primary border-0">
             <Zap className="h-3 w-3 mr-1" />
@@ -37,9 +35,7 @@ export function RewardEstimate({
           </Badge>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">
-        *based on current volume
-      </p>
+      <p className="text-xs text-muted-foreground">*based on current volume</p>
     </div>
   );
 }

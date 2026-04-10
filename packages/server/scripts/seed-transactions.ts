@@ -64,7 +64,9 @@ async function seedTransactions(facilitatorId: string, count: number) {
     process.exit(1);
   }
 
-  console.log(`Seeding ${count} transactions for facilitator: ${facilitator.name} (${facilitatorId})`);
+  console.log(
+    `Seeding ${count} transactions for facilitator: ${facilitator.name} (${facilitatorId})`
+  );
 
   const toAddress = randomSolanaAddress(); // Facilitator's wallet
   const networks = ['solana'];
@@ -92,7 +94,7 @@ async function seedTransactions(facilitatorId: string, count: number) {
     // 95% success rate
     const isFailed = Math.random() < 0.05;
     const status = isFailed ? 'failed' : 'success';
-    const transactionHash = (!isVerify && !isFailed) ? randomSolanaTxHash() : null;
+    const transactionHash = !isVerify && !isFailed ? randomSolanaTxHash() : null;
     const errorMessage = isFailed ? 'Insufficient funds' : null;
 
     // Random date within last 30 days, weighted towards recent

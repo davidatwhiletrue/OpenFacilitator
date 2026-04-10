@@ -19,7 +19,14 @@ import {
   getAccount,
 } from '@solana/spl-token';
 import bs58 from 'bs58';
-import { createWalletClient, http, parseUnits, encodeFunctionData, erc20Abi, createPublicClient } from 'viem';
+import {
+  createWalletClient,
+  http,
+  parseUnits,
+  encodeFunctionData,
+  erc20Abi,
+  createPublicClient,
+} from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 
@@ -196,7 +203,7 @@ async function createSignedTransferTransaction(
   // For x402, we don't know the final tx hash until facilitator signs
   // But we can use the payer's signature as an identifier
   const payerSignature = transaction.signatures.find(
-    sig => sig.publicKey.equals(senderPubkey) && sig.signature
+    (sig) => sig.publicKey.equals(senderPubkey) && sig.signature
   );
 
   // Serialize to base64 - allow missing signatures if facilitator is fee payer
@@ -405,7 +412,10 @@ export async function makeX402Payment(
 
     // Get fee payer from extra field (for gas-free transactions)
     const feePayer = requirements.extra?.feePayer as string | undefined;
-    console.log('[x402Client] Fee payer from requirements:', feePayer || '(none - sender pays gas)');
+    console.log(
+      '[x402Client] Fee payer from requirements:',
+      feePayer || '(none - sender pays gas)'
+    );
 
     // Step 5: Create and sign the transfer transaction
     console.log('[x402Client] Creating signed transaction...');

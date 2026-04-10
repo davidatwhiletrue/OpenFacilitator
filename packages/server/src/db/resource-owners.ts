@@ -47,9 +47,7 @@ export function getResourceOwnerByUserId(
   userId: string
 ): ResourceOwnerRecord | null {
   const db = getDatabase();
-  const stmt = db.prepare(
-    'SELECT * FROM resource_owners WHERE facilitator_id = ? AND user_id = ?'
-  );
+  const stmt = db.prepare('SELECT * FROM resource_owners WHERE facilitator_id = ? AND user_id = ?');
   return (stmt.get(facilitatorId, userId) as ResourceOwnerRecord) || null;
 }
 

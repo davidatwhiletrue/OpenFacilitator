@@ -79,7 +79,8 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
 
   const { data: storefrontDetail } = useQuery({
     queryKey: ['storefront', facilitatorId, managingStorefront?.id],
-    queryFn: () => managingStorefront ? api.getStorefront(facilitatorId, managingStorefront.id) : null,
+    queryFn: () =>
+      managingStorefront ? api.getStorefront(facilitatorId, managingStorefront.id) : null,
     enabled: !!managingStorefront,
   });
 
@@ -99,8 +100,10 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
   });
 
   const updateMutation = useMutation({
-    mutationFn: (data: { storefrontId: string; updates: Parameters<typeof api.updateStorefront>[2] }) =>
-      api.updateStorefront(facilitatorId, data.storefrontId, data.updates),
+    mutationFn: (data: {
+      storefrontId: string;
+      updates: Parameters<typeof api.updateStorefront>[2];
+    }) => api.updateStorefront(facilitatorId, data.storefrontId, data.updates),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['storefronts', facilitatorId] });
       setIsEditOpen(false);
@@ -119,7 +122,9 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
     mutationFn: ({ storefrontId, productId }: { storefrontId: string; productId: string }) =>
       api.addProductToStorefront(facilitatorId, storefrontId, productId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['storefront', facilitatorId, managingStorefront?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ['storefront', facilitatorId, managingStorefront?.id],
+      });
       queryClient.invalidateQueries({ queryKey: ['storefronts', facilitatorId] });
     },
   });
@@ -128,7 +133,9 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
     mutationFn: ({ storefrontId, productId }: { storefrontId: string; productId: string }) =>
       api.removeProductFromStorefront(facilitatorId, storefrontId, productId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['storefront', facilitatorId, managingStorefront?.id] });
+      queryClient.invalidateQueries({
+        queryKey: ['storefront', facilitatorId, managingStorefront?.id],
+      });
       queryClient.invalidateQueries({ queryKey: ['storefronts', facilitatorId] });
     },
   });
@@ -183,8 +190,8 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
   // Get products not in the current storefront
   const getAvailableProducts = () => {
     if (!productsData?.products || !storefrontDetail?.products) return [];
-    const storefrontProductIds = new Set(storefrontDetail.products.map(p => p.id));
-    return productsData.products.filter(p => !storefrontProductIds.has(p.id) && p.active);
+    const storefrontProductIds = new Set(storefrontDetail.products.map((p) => p.id));
+    return productsData.products.filter((p) => !storefrontProductIds.has(p.id) && p.active);
   };
 
   if (isLoading) {
@@ -215,7 +222,8 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
               Storefronts
             </CardTitle>
             <CardDescription>
-              Collections of products. Create a storefront to group products together for discovery by humans and agents.
+              Collections of products. Create a storefront to group products together for discovery
+              by humans and agents.
             </CardDescription>
           </div>
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
@@ -229,7 +237,8 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
               <DialogHeader>
                 <DialogTitle>Create Storefront</DialogTitle>
                 <DialogDescription>
-                  Create a collection of products. Storefronts have both a human-readable page and a JSON API for agents.
+                  Create a collection of products. Storefronts have both a human-readable page and a
+                  JSON API for agents.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
@@ -249,11 +258,11 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
                       id="slug"
                       placeholder="my-shop"
                       value={slug}
-                      onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                      onChange={(e) =>
+                        setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
+                      }
                     />
-                    <p className="text-xs text-muted-foreground">
-                      /store/{slug || 'my-shop'}
-                    </p>
+                    <p className="text-xs text-muted-foreground">/store/{slug || 'my-shop'}</p>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -312,10 +321,7 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {data.storefronts.map((storefront) => (
-              <div
-                key={storefront.id}
-                className="border border-border rounded-lg p-4 space-y-3"
-              >
+              <div key={storefront.id} className="border border-border rounded-lg p-4 space-y-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
                     {storefront.imageUrl ? (
@@ -408,11 +414,7 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
                       </>
                     )}
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    asChild
-                  >
+                  <Button variant="outline" size="sm" asChild>
                     <a href={storefront.url} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="w-3 h-3 mr-1" />
                       Open
@@ -430,19 +432,13 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Edit Storefront</DialogTitle>
-            <DialogDescription>
-              Update storefront details
-            </DialogDescription>
+            <DialogDescription>Update storefront details</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="edit-name">Name</Label>
-                <Input
-                  id="edit-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
+                <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-slug">URL Slug</Label>
@@ -494,10 +490,13 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
       </Dialog>
 
       {/* Manage Products Dialog */}
-      <Dialog open={isManageProductsOpen} onOpenChange={(open) => {
-        setIsManageProductsOpen(open);
-        if (!open) setManagingStorefront(null);
-      }}>
+      <Dialog
+        open={isManageProductsOpen}
+        onOpenChange={(open) => {
+          setIsManageProductsOpen(open);
+          if (!open) setManagingStorefront(null);
+        }}
+      >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Manage Products</DialogTitle>
@@ -584,9 +583,7 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
                         )}
                         <div>
                           <p className="text-sm font-medium">{product.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {product.network}
-                          </p>
+                          <p className="text-xs text-muted-foreground">{product.network}</p>
                         </div>
                       </div>
                       <Button
@@ -618,9 +615,7 @@ export function StorefrontsSection({ facilitatorId, facilitator }: StorefrontsSe
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={() => setIsManageProductsOpen(false)}>
-              Done
-            </Button>
+            <Button onClick={() => setIsManageProductsOpen(false)}>Done</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

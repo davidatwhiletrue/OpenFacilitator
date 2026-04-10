@@ -16,7 +16,11 @@ export function BillingWallet() {
   const [copied, setCopied] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: wallet, isLoading, error } = useQuery({
+  const {
+    data: wallet,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['billingWallet'],
     queryFn: async () => {
       try {
@@ -52,9 +56,7 @@ export function BillingWallet() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const explorerUrl = wallet?.address
-    ? `https://solscan.io/account/${wallet.address}`
-    : null;
+  const explorerUrl = wallet?.address ? `https://solscan.io/account/${wallet.address}` : null;
 
   if (isLoading || createMutation.isPending) {
     return (
@@ -102,7 +104,8 @@ export function BillingWallet() {
           </div>
         </div>
         <CardTitle className="text-3xl">
-          ${wallet?.balance || '0.00'} <span className="text-lg font-normal text-muted-foreground">USDC</span>
+          ${wallet?.balance || '0.00'}{' '}
+          <span className="text-lg font-normal text-muted-foreground">USDC</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -117,11 +120,7 @@ export function BillingWallet() {
             onClick={copyAddress}
             title="Copy address"
           >
-            {copied ? (
-              <Check className="w-4 h-4 text-primary" />
-            ) : (
-              <Copy className="w-4 h-4" />
-            )}
+            {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4" />}
           </Button>
           {explorerUrl && (
             <Button

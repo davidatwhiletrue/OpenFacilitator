@@ -17,25 +17,29 @@ Key insight: The existing codebase does NOT use an ORM like Drizzle or Prisma. I
 The established libraries/tools for this domain:
 
 ### Core
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
+
+| Library        | Version | Purpose       | Why Standard                                           |
+| -------------- | ------- | ------------- | ------------------------------------------------------ |
 | better-sqlite3 | ^11.6.0 | SQLite driver | Already in use, synchronous API, excellent performance |
-| nanoid | ^5.0.9 | ID generation | Already in use for all record IDs |
-| TypeScript | ^5.7.2 | Type safety | Already in use throughout codebase |
+| nanoid         | ^5.0.9  | ID generation | Already in use for all record IDs                      |
+| TypeScript     | ^5.7.2  | Type safety   | Already in use throughout codebase                     |
 
 ### Supporting
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| (none needed) | - | - | All dependencies already present |
+
+| Library       | Version | Purpose | When to Use                      |
+| ------------- | ------- | ------- | -------------------------------- |
+| (none needed) | -       | -       | All dependencies already present |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| Plain SQL | Drizzle ORM | Would require migration of entire codebase; rejected |
-| Plain SQL | Kysely | Same issue; codebase is not using query builders |
-| nanoid | uuid | nanoid is shorter (21 chars) and URL-safe; already standard here |
+
+| Instead of | Could Use   | Tradeoff                                                         |
+| ---------- | ----------- | ---------------------------------------------------------------- |
+| Plain SQL  | Drizzle ORM | Would require migration of entire codebase; rejected             |
+| Plain SQL  | Kysely      | Same issue; codebase is not using query builders                 |
+| nanoid     | uuid        | nanoid is shorter (21 chars) and URL-safe; already standard here |
 
 **Installation:**
+
 ```bash
 # No new dependencies needed - all are already in packages/server/package.json
 ```
@@ -43,6 +47,7 @@ The established libraries/tools for this domain:
 ## Architecture Patterns
 
 ### Recommended Project Structure
+
 ```
 packages/server/src/db/
 ├── index.ts                    # ADD table creation SQL here
@@ -61,6 +66,7 @@ packages/server/src/db/
 **What:** All CREATE TABLE statements go in `initializeDatabase()` function in `index.ts`
 **When to use:** Always - this is how the codebase handles table creation
 **Example:**
+
 ```typescript
 // Source: packages/server/src/db/index.ts (existing pattern)
 db.exec(`
@@ -87,6 +93,7 @@ db.exec(`
 **What:** All record interfaces defined in `types.ts`
 **When to use:** For every table
 **Example:**
+
 ```typescript
 // Source: packages/server/src/db/types.ts (existing pattern)
 /**
@@ -109,6 +116,7 @@ export interface RewardAddressRecord {
 **What:** Each table gets its own file with create/get/update/delete functions
 **When to use:** For every table
 **Example:**
+
 ```typescript
 // Source: packages/server/src/db/facilitators.ts (existing pattern)
 import { nanoid } from 'nanoid';
@@ -144,6 +152,7 @@ export function createRewardAddress(data: {
 **What:** Migrations use a custom system in `migrations/index.ts`
 **When to use:** For schema changes to existing tables (not initial creation)
 **Example:**
+
 ```typescript
 // Source: packages/server/src/db/migrations/001_claims_server_id_nullable.ts
 import type Database from 'better-sqlite3';
@@ -161,6 +170,7 @@ export const migration: Migration = {
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Using an ORM:** The codebase does not use Drizzle, Prisma, or Kysely. Do not introduce one.
 - **Creating tables in migrations:** New tables go in `index.ts` with `CREATE TABLE IF NOT EXISTS`. Migrations are for altering existing tables.
 - **Using auto-increment IDs:** All tables use nanoid strings for IDs.
@@ -170,49 +180,55 @@ export const migration: Migration = {
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| ID generation | Custom UUID logic | `nanoid()` | Already standard in codebase |
-| Database connection | Manual singleton | `getDatabase()` | Already implemented, handles init |
-| Timestamp formatting | Custom date strings | `datetime('now')` | SQLite built-in, consistent |
-| Foreign key references | Manual integrity checks | `REFERENCES ... ON DELETE CASCADE` | SQLite enforces automatically |
-| Migration tracking | Custom table | Existing `migrations` table | Already built and working |
+| Problem                | Don't Build             | Use Instead                        | Why                               |
+| ---------------------- | ----------------------- | ---------------------------------- | --------------------------------- |
+| ID generation          | Custom UUID logic       | `nanoid()`                         | Already standard in codebase      |
+| Database connection    | Manual singleton        | `getDatabase()`                    | Already implemented, handles init |
+| Timestamp formatting   | Custom date strings     | `datetime('now')`                  | SQLite built-in, consistent       |
+| Foreign key references | Manual integrity checks | `REFERENCES ... ON DELETE CASCADE` | SQLite enforces automatically     |
+| Migration tracking     | Custom table            | Existing `migrations` table        | Already built and working         |
 
 **Key insight:** The codebase has solved these problems. Copy existing patterns exactly.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Adding Rewards Tables as Migration Instead of CREATE TABLE IF NOT EXISTS
+
 **What goes wrong:** Creating new tables via migration files
 **Why it happens:** Other ORMs use migrations for all schema changes
 **How to avoid:** New tables go in `index.ts` initializeDatabase() with CREATE TABLE IF NOT EXISTS
 **Warning signs:** Migration file contains CREATE TABLE without ALTER
 
 ### Pitfall 2: Forgetting to Export from index.ts
+
 **What goes wrong:** New CRUD functions aren't accessible
 **Why it happens:** Missing re-export statement
 **How to avoid:** Add `export * from './reward-addresses.js';` to bottom of `index.ts`
 **Warning signs:** Import errors when using new functions
 
 ### Pitfall 3: Incorrect User Table Reference
+
 **What goes wrong:** Foreign key to wrong table
 **Why it happens:** Codebase has both `users` and `user` tables (Better Auth uses `user`)
 **How to avoid:** Always reference `"user"` (with quotes for reserved word) for Better Auth users
 **Warning signs:** Foreign key constraint failures on insert
 
 ### Pitfall 4: Missing .js Extension in Imports
+
 **What goes wrong:** Module resolution fails
 **Why it happens:** Forgetting that ES modules require explicit extensions
 **How to avoid:** Always use `.js` extension in imports (even for .ts files)
 **Warning signs:** Cannot find module errors
 
 ### Pitfall 5: Storing Amounts as Numbers
+
 **What goes wrong:** Precision loss for large token amounts
 **Why it happens:** JavaScript number precision limits
 **How to avoid:** Store amounts as TEXT (atomic units as strings)
 **Warning signs:** Amounts not matching expected values
 
 ### Pitfall 6: Not Handling Soft Deletes for Addresses
+
 **What goes wrong:** Deleted addresses can't be re-added
 **Why it happens:** UNIQUE constraint on (user_id, address) blocks reinsertion
 **How to avoid:** Use hard deletes (per CONTEXT.md discretion) or add deleted_at column
@@ -223,6 +239,7 @@ Problems that look simple but have existing solutions:
 Verified patterns from the existing codebase:
 
 ### Creating a Record with Error Handling
+
 ```typescript
 // Source: packages/server/src/db/facilitators.ts
 export function createRewardAddress(data: {
@@ -243,13 +260,13 @@ export function createRewardAddress(data: {
       id,
       data.user_id,
       data.chain_type,
-      data.address.toLowerCase()  // Normalize addresses
+      data.address.toLowerCase() // Normalize addresses
     );
 
     return getRewardAddressById(id);
   } catch (error: unknown) {
     if (error instanceof Error && error.message.includes('UNIQUE constraint failed')) {
-      return null;  // Return null for duplicates, don't throw
+      return null; // Return null for duplicates, don't throw
     }
     throw error;
   }
@@ -257,6 +274,7 @@ export function createRewardAddress(data: {
 ```
 
 ### Getting Records with Pagination
+
 ```typescript
 // Source: packages/server/src/db/transactions.ts
 export function getVolumeSnapshotsByUser(
@@ -276,6 +294,7 @@ export function getVolumeSnapshotsByUser(
 ```
 
 ### Updating with Dynamic Fields
+
 ```typescript
 // Source: packages/server/src/db/facilitators.ts
 export function updateCampaign(
@@ -317,9 +336,13 @@ export function updateCampaign(
 ```
 
 ### Aggregation Query (for volume stats)
+
 ```typescript
 // Source: packages/server/src/db/transactions.ts
-export function getUserVolumeStats(userId: string, campaignId: string): {
+export function getUserVolumeStats(
+  userId: string,
+  campaignId: string
+): {
   total_volume: string;
   unique_payers: number;
 } {
@@ -350,6 +373,7 @@ export function getUserVolumeStats(userId: string, campaignId: string): {
 Based on requirements and CONTEXT.md decisions:
 
 ### Table: reward_addresses
+
 Tracks pay-to addresses for volume rewards.
 
 ```sql
@@ -370,12 +394,14 @@ CREATE INDEX IF NOT EXISTS idx_reward_addresses_chain ON reward_addresses(chain_
 ```
 
 **Notes:**
+
 - Uses hard deletes (per CONTEXT.md discretion - simpler than soft deletes)
 - UNIQUE on (user_id, address) prevents duplicate tracking
 - Index on address for volume lookups from transactions table
 - Facilitator ownership determined by JOIN against existing facilitators table (per CONTEXT.md decision)
 
 ### Table: campaigns
+
 Reward campaign configuration.
 
 ```sql
@@ -397,11 +423,13 @@ CREATE INDEX IF NOT EXISTS idx_campaigns_dates ON campaigns(starts_at, ends_at);
 ```
 
 **Notes:**
+
 - Only one campaign active at a time (enforced at application level per CAMP-01)
 - Pool amount stored as atomic units (string to avoid precision loss)
 - Multiplier stored as REAL for flexibility
 
 ### Table: reward_claims
+
 Tracks user claims against campaigns.
 
 ```sql
@@ -427,11 +455,13 @@ CREATE INDEX IF NOT EXISTS idx_reward_claims_status ON reward_claims(status);
 ```
 
 **Notes:**
+
 - UNIQUE on (user_id, campaign_id) ensures one claim per user per campaign
 - Stores both base and final amounts for audit trail
 - tx_signature links to Solana explorer
 
 ### Table: volume_snapshots
+
 Aggregated volume snapshots per address per day.
 
 ```sql
@@ -452,6 +482,7 @@ CREATE INDEX IF NOT EXISTS idx_volume_snapshots_date ON volume_snapshots(snapsho
 ```
 
 **Notes:**
+
 - Daily snapshots (per CONTEXT.md - simpler than hourly)
 - UNIQUE constraint prevents duplicate snapshots
 - Volume aggregated from transactions table by scheduled job (Phase 6)
@@ -459,13 +490,14 @@ CREATE INDEX IF NOT EXISTS idx_volume_snapshots_date ON volume_snapshots(snapsho
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Auto-increment IDs | nanoid string IDs | Established pattern | Use nanoid |
-| ORM (Drizzle/Prisma) | Plain SQL | Project inception | Write raw SQL |
-| Migrations for new tables | CREATE TABLE IF NOT EXISTS | Project inception | Tables in index.ts |
+| Old Approach              | Current Approach           | When Changed        | Impact             |
+| ------------------------- | -------------------------- | ------------------- | ------------------ |
+| Auto-increment IDs        | nanoid string IDs          | Established pattern | Use nanoid         |
+| ORM (Drizzle/Prisma)      | Plain SQL                  | Project inception   | Write raw SQL      |
+| Migrations for new tables | CREATE TABLE IF NOT EXISTS | Project inception   | Tables in index.ts |
 
 **Deprecated/outdated:**
+
 - None relevant - codebase patterns are current
 
 ## Open Questions
@@ -485,6 +517,7 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - `/packages/server/src/db/index.ts` - Table creation patterns
 - `/packages/server/src/db/types.ts` - Type definition patterns
 - `/packages/server/src/db/facilitators.ts` - CRUD patterns
@@ -492,16 +525,19 @@ Things that couldn't be fully resolved:
 - `/packages/server/package.json` - Dependency versions (better-sqlite3 ^11.6.0)
 
 ### Secondary (MEDIUM confidence)
+
 - `.planning/phases/01-database-foundation/01-CONTEXT.md` - User decisions
 - `.planning/REQUIREMENTS.md` - Functional requirements
 - `.planning/ROADMAP.md` - Phase dependencies and scope
 
 ### Tertiary (LOW confidence)
+
 - None - all findings based on existing codebase analysis
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - Directly observed in package.json and codebase
 - Architecture: HIGH - Patterns extracted from existing code
 - Pitfalls: HIGH - Based on codebase idioms and common SQLite issues

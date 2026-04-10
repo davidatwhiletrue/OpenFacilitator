@@ -6,49 +6,57 @@ import {
   spring,
   Sequence,
   Easing,
-} from "remotion";
-import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
-import { loadFont as loadJetBrains } from "@remotion/google-fonts/JetBrainsMono";
-import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { slide } from "@remotion/transitions/slide";
-import { fade } from "@remotion/transitions/fade";
+} from 'remotion';
+import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
+import { loadFont as loadJetBrains } from '@remotion/google-fonts/JetBrainsMono';
+import { TransitionSeries, linearTiming } from '@remotion/transitions';
+import { slide } from '@remotion/transitions/slide';
+import { fade } from '@remotion/transitions/fade';
 
-const { fontFamily: interFont } = loadInter("normal", {
-  weights: ["400", "500", "600", "700", "800", "900"],
-  subsets: ["latin"],
+const { fontFamily: interFont } = loadInter('normal', {
+  weights: ['400', '500', '600', '700', '800', '900'],
+  subsets: ['latin'],
 });
 
-const { fontFamily: monoFont } = loadJetBrains("normal", {
-  weights: ["400", "500", "700"],
-  subsets: ["latin"],
+const { fontFamily: monoFont } = loadJetBrains('normal', {
+  weights: ['400', '500', '700'],
+  subsets: ['latin'],
 });
 
 const COLORS = {
-  background: "#FFFFFF",
-  backgroundDark: "#0A0A0B",
-  primary: "#000000",
-  accent: "#0B64F4",
-  accentLight: "#E8F0FE",
-  success: "#10B981",
-  danger: "#EF4444",
-  warning: "#F59E0B",
-  textMuted: "#6B7280",
-  textLight: "#9CA3AF",
-  border: "#E5E7EB",
-  borderDark: "#27272A",
-  codeBg: "#18181B",
-  codeText: "#E4E4E7",
-  codeKeyword: "#7DD3FC",
-  codeString: "#BEF264",
-  codeComment: "#71717A",
+  background: '#FFFFFF',
+  backgroundDark: '#0A0A0B',
+  primary: '#000000',
+  accent: '#0B64F4',
+  accentLight: '#E8F0FE',
+  success: '#10B981',
+  danger: '#EF4444',
+  warning: '#F59E0B',
+  textMuted: '#6B7280',
+  textLight: '#9CA3AF',
+  border: '#E5E7EB',
+  borderDark: '#27272A',
+  codeBg: '#18181B',
+  codeText: '#E4E4E7',
+  codeKeyword: '#7DD3FC',
+  codeString: '#BEF264',
+  codeComment: '#71717A',
 };
 
 // ============================================
 // SHARED COMPONENTS
 // ============================================
 
-const Logo = ({ size = 60, showText = false, dark = false }: { size?: number; showText?: boolean; dark?: boolean }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: size * 0.25 }}>
+const Logo = ({
+  size = 60,
+  showText = false,
+  dark = false,
+}: {
+  size?: number;
+  showText?: boolean;
+  dark?: boolean;
+}) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: size * 0.25 }}>
     <svg width={size} height={size} viewBox="0 0 180 180" fill="none">
       <rect width="180" height="180" rx="36" fill={COLORS.accent} />
       <path
@@ -72,7 +80,7 @@ const Logo = ({ size = 60, showText = false, dark = false }: { size?: number; sh
           fontFamily: interFont,
           fontWeight: 700,
           fontSize: size * 0.4,
-          color: dark ? "#FFFFFF" : COLORS.primary,
+          color: dark ? '#FFFFFF' : COLORS.primary,
         }}
       >
         OpenFacilitator
@@ -101,12 +109,12 @@ const Cursor = ({
   return (
     <div
       style={{
-        position: "absolute",
+        position: 'absolute',
         left: x,
         top: y,
         transform: `scale(${clickScale})`,
         zIndex: 1000,
-        pointerEvents: "none",
+        pointerEvents: 'none',
       }}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -120,15 +128,15 @@ const Cursor = ({
       {clicking && (
         <div
           style={{
-            position: "absolute",
+            position: 'absolute',
             top: 0,
             left: 0,
             width: 30,
             height: 30,
-            borderRadius: "50%",
+            borderRadius: '50%',
             backgroundColor: COLORS.accent,
             opacity: 0.3,
-            transform: "translate(-3px, -3px)",
+            transform: 'translate(-3px, -3px)',
           }}
         />
       )}
@@ -143,10 +151,10 @@ const ClickRipple = ({ x, y, delay = 0 }: { x: number; y: number; delay?: number
 
   const progress = Math.max(0, frame - delay);
   const scale = interpolate(progress, [0, fps * 0.5], [0, 2], {
-    extrapolateRight: "clamp",
+    extrapolateRight: 'clamp',
   });
   const opacity = interpolate(progress, [0, fps * 0.5], [0.6, 0], {
-    extrapolateRight: "clamp",
+    extrapolateRight: 'clamp',
   });
 
   if (progress <= 0) return null;
@@ -154,16 +162,16 @@ const ClickRipple = ({ x, y, delay = 0 }: { x: number; y: number; delay?: number
   return (
     <div
       style={{
-        position: "absolute",
+        position: 'absolute',
         left: x - 20,
         top: y - 20,
         width: 40,
         height: 40,
-        borderRadius: "50%",
+        borderRadius: '50%',
         backgroundColor: COLORS.accent,
         transform: `scale(${scale})`,
         opacity,
-        pointerEvents: "none",
+        pointerEvents: 'none',
       }}
     />
   );
@@ -172,7 +180,7 @@ const ClickRipple = ({ x, y, delay = 0 }: { x: number; y: number; delay?: number
 // Browser chrome wrapper
 const BrowserWindow = ({
   children,
-  url = "app.openfacilitator.com",
+  url = 'app.openfacilitator.com',
   dark = false,
   width = 1400,
   height = 800,
@@ -194,30 +202,30 @@ const BrowserWindow = ({
         height,
         backgroundColor: bg,
         borderRadius: 20,
-        overflow: "hidden",
-        boxShadow: "0 40px 120px rgba(0,0,0,0.3)",
+        overflow: 'hidden',
+        boxShadow: '0 40px 120px rgba(0,0,0,0.3)',
         border: `1px solid ${borderColor}`,
-        display: "flex",
-        flexDirection: "column",
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
       {/* Browser chrome */}
       <div
         style={{
           height: 56,
-          backgroundColor: dark ? "#09090B" : "#FAFAFA",
+          backgroundColor: dark ? '#09090B' : '#FAFAFA',
           borderBottom: `1px solid ${borderColor}`,
-          display: "flex",
-          alignItems: "center",
-          padding: "0 20px",
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 20px',
           gap: 16,
         }}
       >
         {/* Traffic lights */}
-        <div style={{ display: "flex", gap: 10 }}>
-          <div style={{ width: 14, height: 14, borderRadius: "50%", backgroundColor: "#FF5F56" }} />
-          <div style={{ width: 14, height: 14, borderRadius: "50%", backgroundColor: "#FFBD2E" }} />
-          <div style={{ width: 14, height: 14, borderRadius: "50%", backgroundColor: "#27C93F" }} />
+        <div style={{ display: 'flex', gap: 10 }}>
+          <div style={{ width: 14, height: 14, borderRadius: '50%', backgroundColor: '#FF5F56' }} />
+          <div style={{ width: 14, height: 14, borderRadius: '50%', backgroundColor: '#FFBD2E' }} />
+          <div style={{ width: 14, height: 14, borderRadius: '50%', backgroundColor: '#27C93F' }} />
         </div>
 
         {/* URL bar */}
@@ -225,11 +233,11 @@ const BrowserWindow = ({
           style={{
             flex: 1,
             height: 36,
-            backgroundColor: dark ? "#18181B" : "#FFFFFF",
+            backgroundColor: dark ? '#18181B' : '#FFFFFF',
             borderRadius: 8,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             border: `1px solid ${borderColor}`,
           }}
         >
@@ -238,7 +246,7 @@ const BrowserWindow = ({
       </div>
 
       {/* Content */}
-      <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>{children}</div>
+      <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>{children}</div>
     </div>
   );
 };
@@ -268,11 +276,11 @@ const CodeEditor = ({
         dangerouslySetInnerHTML={{
           __html: highlighted
             .replace(/<keyword>/g, `<span style="color: ${COLORS.codeKeyword}">`)
-            .replace(/<\/keyword>/g, "</span>")
+            .replace(/<\/keyword>/g, '</span>')
             .replace(/<string>/g, `<span style="color: ${COLORS.codeString}">`)
-            .replace(/<\/string>/g, "</span>")
+            .replace(/<\/string>/g, '</span>')
             .replace(/<comment>/g, `<span style="color: ${COLORS.codeComment}">`)
-            .replace(/<\/comment>/g, "</span>"),
+            .replace(/<\/comment>/g, '</span>'),
         }}
       />
     );
@@ -296,12 +304,12 @@ const CodeEditor = ({
           {i === typingLine && typingProgress < 1 && (
             <span
               style={{
-                display: "inline-block",
+                display: 'inline-block',
                 width: 2,
                 height: 20,
                 backgroundColor: COLORS.accent,
                 marginLeft: 2,
-                animation: "blink 1s infinite",
+                animation: 'blink 1s infinite',
               }}
             />
           )}
@@ -335,7 +343,7 @@ const StatCard = ({
   return (
     <div
       style={{
-        backgroundColor: "#FFFFFF",
+        backgroundColor: '#FFFFFF',
         borderRadius: 16,
         padding: 32,
         border: `1px solid ${COLORS.border}`,
@@ -352,13 +360,20 @@ const StatCard = ({
           fontSize: 42,
           fontWeight: 700,
           color: COLORS.primary,
-          margin: "12px 0 0 0",
+          margin: '12px 0 0 0',
         }}
       >
         {value}
       </p>
       {trend && (
-        <p style={{ fontFamily: interFont, fontSize: 18, color: COLORS.success, margin: "8px 0 0 0" }}>
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 18,
+            color: COLORS.success,
+            margin: '8px 0 0 0',
+          }}
+        >
           {trend}
         </p>
       )}
@@ -375,7 +390,7 @@ const TransactionRow = ({
 }: {
   agent: string;
   amount: string;
-  status: "completed" | "pending";
+  status: 'completed' | 'pending';
   delay?: number;
 }) => {
   const frame = useCurrentFrame();
@@ -390,47 +405,47 @@ const TransactionRow = ({
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "20px 28px",
-        backgroundColor: "#FFFFFF",
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '20px 28px',
+        backgroundColor: '#FFFFFF',
         borderRadius: 12,
         border: `1px solid ${COLORS.border}`,
         transform: `translateX(${interpolate(slideIn, [0, 1], [50, 0])}px)`,
         opacity: slideIn,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <div
           style={{
             width: 48,
             height: 48,
             borderRadius: 12,
             backgroundColor: COLORS.accentLight,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <span style={{ fontSize: 24 }}>🤖</span>
         </div>
         <span style={{ fontFamily: interFont, fontSize: 20, fontWeight: 500 }}>{agent}</span>
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
         <span style={{ fontFamily: monoFont, fontSize: 20, fontWeight: 600 }}>{amount}</span>
         <div
           style={{
-            padding: "8px 16px",
+            padding: '8px 16px',
             borderRadius: 24,
-            backgroundColor: status === "completed" ? "#D1FAE5" : "#FEF3C7",
-            color: status === "completed" ? COLORS.success : COLORS.warning,
+            backgroundColor: status === 'completed' ? '#D1FAE5' : '#FEF3C7',
+            color: status === 'completed' ? COLORS.success : COLORS.warning,
             fontFamily: interFont,
             fontSize: 15,
             fontWeight: 600,
           }}
         >
-          {status === "completed" ? "Completed" : "Pending"}
+          {status === 'completed' ? 'Completed' : 'Pending'}
         </div>
       </div>
     </div>
@@ -448,22 +463,22 @@ const SceneHook = () => {
 
   // Lines and their timing
   const lines = [
-    { text: "Agents are the future", start: 0, style: "context" },
-    { text: "They need to pay for your services", start: fps * 1.2, style: "context" },
-    { text: "They need x402", start: fps * 2.4, style: "context" },
-    { text: "You need a facilitator", start: fps * 3.6, style: "emphasis" },
-    { text: "Don't pay one", start: fps * 5, style: "punchline" },
-    { text: "Become one", start: fps * 5.8, style: "hero" },
+    { text: 'Agents are the future', start: 0, style: 'context' },
+    { text: 'They need to pay for your services', start: fps * 1.2, style: 'context' },
+    { text: 'They need x402', start: fps * 2.4, style: 'context' },
+    { text: 'You need a facilitator', start: fps * 3.6, style: 'emphasis' },
+    { text: "Don't pay one", start: fps * 5, style: 'punchline' },
+    { text: 'Become one', start: fps * 5.8, style: 'hero' },
   ];
 
   return (
     <AbsoluteFill
       style={{
         backgroundColor: COLORS.backgroundDark,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
         gap: 12,
       }}
     >
@@ -478,16 +493,16 @@ const SceneHook = () => {
         const nextLine = lines[i + 1];
         const fadeOutStart = nextLine ? nextLine.start : fps * 10;
         const opacity =
-          line.style === "hero" || line.style === "punchline"
+          line.style === 'hero' || line.style === 'punchline'
             ? lineIn
             : interpolate(frame, [fadeOutStart, fadeOutStart + fps * 0.3], [lineIn, lineIn * 0.3], {
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
+                extrapolateLeft: 'clamp',
+                extrapolateRight: 'clamp',
               });
 
-        const isHero = line.style === "hero";
-        const isPunchline = line.style === "punchline";
-        const isEmphasis = line.style === "emphasis";
+        const isHero = line.style === 'hero';
+        const isPunchline = line.style === 'punchline';
+        const isEmphasis = line.style === 'emphasis';
 
         return (
           <div
@@ -495,9 +510,9 @@ const SceneHook = () => {
             style={{
               opacity,
               transform: `translateY(${interpolate(lineIn, [0, 1], [20, 0])}px)`,
-              display: "flex",
-              flexDirection: isHero ? "column" : "row",
-              alignItems: "center",
+              display: 'flex',
+              flexDirection: isHero ? 'column' : 'row',
+              alignItems: 'center',
               gap: isHero ? 40 : 20,
             }}
           >
@@ -507,12 +522,12 @@ const SceneHook = () => {
                 fontSize: isHero ? 80 : isPunchline ? 56 : isEmphasis ? 48 : 40,
                 fontWeight: isHero ? 900 : isPunchline ? 700 : isEmphasis ? 600 : 500,
                 color: isHero
-                  ? "#FFFFFF"
+                  ? '#FFFFFF'
                   : isPunchline
-                  ? COLORS.textLight
-                  : isEmphasis
-                  ? "#FFFFFF"
-                  : COLORS.textMuted,
+                    ? COLORS.textLight
+                    : isEmphasis
+                      ? '#FFFFFF'
+                      : COLORS.textMuted,
                 margin: 0,
               }}
             >
@@ -549,10 +564,10 @@ const SceneProblem = () => {
       style={{
         opacity: progress,
         transform: `translateX(${interpolate(progress, [0, 1], [-30, 0])}px)`,
-        padding: "20px 40px",
-        backgroundColor: highlight ? "rgba(239, 68, 68, 0.15)" : "rgba(255,255,255,0.05)",
+        padding: '20px 40px',
+        backgroundColor: highlight ? 'rgba(239, 68, 68, 0.15)' : 'rgba(255,255,255,0.05)',
         borderRadius: 12,
-        border: highlight ? `1px solid ${COLORS.danger}` : "1px solid rgba(255,255,255,0.1)",
+        border: highlight ? `1px solid ${COLORS.danger}` : '1px solid rgba(255,255,255,0.1)',
       }}
     >
       <p
@@ -560,7 +575,7 @@ const SceneProblem = () => {
           fontFamily: interFont,
           fontSize: 32,
           fontWeight: 600,
-          color: highlight ? COLORS.danger : "#FFFFFF",
+          color: highlight ? COLORS.danger : '#FFFFFF',
           margin: 0,
         }}
       >
@@ -573,10 +588,10 @@ const SceneProblem = () => {
     <AbsoluteFill
       style={{
         backgroundColor: COLORS.backgroundDark,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
         gap: 16,
       }}
     >
@@ -586,8 +601,8 @@ const SceneProblem = () => {
           fontFamily: interFont,
           fontSize: 24,
           color: COLORS.textLight,
-          margin: "0 0 24px 0",
-          opacity: interpolate(frame, [0, fps * 0.3], [0, 1], { extrapolateRight: "clamp" }),
+          margin: '0 0 24px 0',
+          opacity: interpolate(frame, [0, fps * 0.3], [0, 1], { extrapolateRight: 'clamp' }),
         }}
       >
         Other facilitators?
@@ -605,8 +620,8 @@ const SceneProblem = () => {
             fontFamily: interFont,
             fontSize: 48,
             fontWeight: 900,
-            color: "#FFFFFF",
-            margin: "40px 0 0 0",
+            color: '#FFFFFF',
+            margin: '40px 0 0 0',
           }}
         >
           Why?
@@ -640,20 +655,17 @@ const SceneSetup = () => {
   });
 
   // Typing animation for code
-  const codeText = "app.use(createPaymentMiddleware())";
-  const charsToShow = Math.min(
-    codeText.length,
-    Math.max(0, Math.floor((frame - fps * 1.5) * 0.8))
-  );
+  const codeText = 'app.use(createPaymentMiddleware())';
+  const charsToShow = Math.min(codeText.length, Math.max(0, Math.floor((frame - fps * 1.5) * 0.8)));
 
   return (
     <AbsoluteFill
       style={{
         backgroundColor: COLORS.backgroundDark,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
         gap: 40,
       }}
     >
@@ -698,25 +710,21 @@ const SceneSetup = () => {
           <span style={{ color: COLORS.codeKeyword }}>
             {codeText.slice(0, Math.min(charsToShow, 3))}
           </span>
-          <span>
-            {codeText.slice(3, Math.min(charsToShow, 7))}
-          </span>
+          <span>{codeText.slice(3, Math.min(charsToShow, 7))}</span>
           <span style={{ color: COLORS.codeString }}>
             {codeText.slice(7, Math.min(charsToShow, 31))}
           </span>
-          <span>
-            {codeText.slice(31, charsToShow)}
-          </span>
+          <span>{codeText.slice(31, charsToShow)}</span>
           {charsToShow < codeText.length && (
             <span
               style={{
-                display: "inline-block",
+                display: 'inline-block',
                 width: 3,
                 height: 36,
                 backgroundColor: COLORS.accent,
                 marginLeft: 2,
                 opacity: Math.floor(frame / 8) % 2,
-                verticalAlign: "middle",
+                verticalAlign: 'middle',
               }}
             />
           )}
@@ -738,11 +746,7 @@ const SceneDashboard = () => {
   });
 
   // Bottom feature words - cycle through
-  const features = [
-    "Your data",
-    "Your revenue",
-    "Your rules",
-  ];
+  const features = ['Your data', 'Your revenue', 'Your rules'];
 
   const featureDuration = fps * 2.5;
   const activeFeature = Math.min(
@@ -765,38 +769,38 @@ const SceneDashboard = () => {
       {/* Dashboard - smaller, centered, upper area */}
       <div
         style={{
-          position: "absolute",
-          left: "50%",
-          top: "38%",
+          position: 'absolute',
+          left: '50%',
+          top: '38%',
           transform: `translate(-50%, -50%) scale(${browserIn * 0.7})`,
           opacity: browserIn,
         }}
       >
         <BrowserWindow url="app.openfacilitator.com" width={1400} height={700}>
-          <div style={{ display: "flex", height: "100%" }}>
+          <div style={{ display: 'flex', height: '100%' }}>
             {/* Sidebar */}
             <div
               style={{
                 width: 240,
-                backgroundColor: "#FAFAFA",
+                backgroundColor: '#FAFAFA',
                 borderRight: `1px solid ${COLORS.border}`,
                 padding: 24,
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 36 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 36 }}>
                 <Logo size={36} />
                 <span style={{ fontFamily: interFont, fontWeight: 700, fontSize: 18 }}>
                   OpenFacilitator
                 </span>
               </div>
 
-              {["Dashboard", "Transactions", "Webhooks", "Settings"].map((item, i) => (
+              {['Dashboard', 'Transactions', 'Webhooks', 'Settings'].map((item, i) => (
                 <div
                   key={item}
                   style={{
-                    padding: "14px 18px",
+                    padding: '14px 18px',
                     borderRadius: 10,
-                    backgroundColor: i === 0 ? COLORS.accentLight : "transparent",
+                    backgroundColor: i === 0 ? COLORS.accentLight : 'transparent',
                     color: i === 0 ? COLORS.accent : COLORS.textMuted,
                     fontFamily: interFont,
                     fontSize: 16,
@@ -811,25 +815,61 @@ const SceneDashboard = () => {
 
             {/* Main content */}
             <div style={{ flex: 1, padding: 32 }}>
-              <h2 style={{ fontFamily: interFont, fontSize: 28, fontWeight: 700, margin: "0 0 28px 0" }}>
+              <h2
+                style={{
+                  fontFamily: interFont,
+                  fontSize: 28,
+                  fontWeight: 700,
+                  margin: '0 0 28px 0',
+                }}
+              >
                 Dashboard
               </h2>
 
               {/* Stats row */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20, marginBottom: 32 }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: 20,
+                  marginBottom: 32,
+                }}
+              >
                 <StatCard label="Total Revenue" value="$24,891" trend="+12.5%" delay={fps * 0.3} />
                 <StatCard label="Transactions" value="1,284" trend="+8.2%" delay={fps * 0.5} />
                 <StatCard label="Active Agents" value="47" trend="+3" delay={fps * 0.7} />
               </div>
 
               {/* Recent transactions */}
-              <h3 style={{ fontFamily: interFont, fontSize: 20, fontWeight: 600, margin: "0 0 18px 0" }}>
+              <h3
+                style={{
+                  fontFamily: interFont,
+                  fontSize: 20,
+                  fontWeight: 600,
+                  margin: '0 0 18px 0',
+                }}
+              >
                 Recent Transactions
               </h3>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <TransactionRow agent="Claude Agent" amount="$49.00" status="completed" delay={fps * 1} />
-                <TransactionRow agent="GPT-4 Assistant" amount="$125.00" status="completed" delay={fps * 1.2} />
-                <TransactionRow agent="Gemini Bot" amount="$75.50" status="pending" delay={fps * 1.4} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <TransactionRow
+                  agent="Claude Agent"
+                  amount="$49.00"
+                  status="completed"
+                  delay={fps * 1}
+                />
+                <TransactionRow
+                  agent="GPT-4 Assistant"
+                  amount="$125.00"
+                  status="completed"
+                  delay={fps * 1.2}
+                />
+                <TransactionRow
+                  agent="Gemini Bot"
+                  amount="$75.50"
+                  status="pending"
+                  delay={fps * 1.4}
+                />
               </div>
             </div>
           </div>
@@ -840,12 +880,12 @@ const SceneDashboard = () => {
       {frame > fps * 0.5 && (
         <div
           style={{
-            position: "absolute",
+            position: 'absolute',
             bottom: 180,
             left: 0,
             right: 0,
-            display: "flex",
-            justifyContent: "center",
+            display: 'flex',
+            justifyContent: 'center',
           }}
         >
           <p
@@ -853,7 +893,10 @@ const SceneDashboard = () => {
               fontFamily: interFont,
               fontSize: 96,
               fontWeight: 900,
-              color: features[Math.max(0, activeFeature)] === "Your rules" ? COLORS.accent : COLORS.primary,
+              color:
+                features[Math.max(0, activeFeature)] === 'Your rules'
+                  ? COLORS.accent
+                  : COLORS.primary,
               margin: 0,
               opacity: featureProgress,
               transform: `translateY(${interpolate(featureProgress, [0, 1], [30, 0])}px)`,
@@ -868,13 +911,7 @@ const SceneDashboard = () => {
 };
 
 // Feature Pane - simple animated entry, fills grid cell
-const FeaturePane = ({
-  children,
-  delay,
-}: {
-  children: React.ReactNode;
-  delay: number;
-}) => {
+const FeaturePane = ({ children, delay }: { children: React.ReactNode; delay: number }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -887,7 +924,7 @@ const FeaturePane = ({
   return (
     <div
       style={{
-        height: "100%",
+        height: '100%',
         transform: `scale(${interpolate(progress, [0, 1], [0.9, 1])}) translateY(${interpolate(progress, [0, 1], [30, 0])}px)`,
         opacity: progress,
       }}
@@ -901,25 +938,45 @@ const FeaturePane = ({
 const WebhookPane = () => (
   <div
     style={{
-      height: "100%",
+      height: '100%',
       backgroundColor: COLORS.codeBg,
       borderRadius: 24,
       padding: 40,
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
     }}
   >
-    <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24 }}>
-      <div style={{ width: 16, height: 16, borderRadius: "50%", backgroundColor: COLORS.success }} />
-      <span style={{ fontFamily: monoFont, fontSize: 20, color: COLORS.textLight }}>webhook received</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24 }}>
+      <div
+        style={{ width: 16, height: 16, borderRadius: '50%', backgroundColor: COLORS.success }}
+      />
+      <span style={{ fontFamily: monoFont, fontSize: 20, color: COLORS.textLight }}>
+        webhook received
+      </span>
     </div>
-    <pre style={{ fontFamily: monoFont, fontSize: 22, color: COLORS.codeText, margin: 0, lineHeight: 1.9 }}>
-      <span style={{ color: COLORS.codeKeyword }}>{"{"}</span>{"\n"}
-      {"  "}<span style={{ color: COLORS.codeString }}>"event"</span>: <span style={{ color: COLORS.codeString }}>"payment.success"</span>,{"\n"}
-      {"  "}<span style={{ color: COLORS.codeString }}>"amount"</span>: <span style={{ color: COLORS.codeKeyword }}>4900</span>,{"\n"}
-      {"  "}<span style={{ color: COLORS.codeString }}>"agent"</span>: <span style={{ color: COLORS.codeString }}>"claude-3"</span>{"\n"}
-      <span style={{ color: COLORS.codeKeyword }}>{"}"}</span>
+    <pre
+      style={{
+        fontFamily: monoFont,
+        fontSize: 22,
+        color: COLORS.codeText,
+        margin: 0,
+        lineHeight: 1.9,
+      }}
+    >
+      <span style={{ color: COLORS.codeKeyword }}>{'{'}</span>
+      {'\n'}
+      {'  '}
+      <span style={{ color: COLORS.codeString }}>"event"</span>:{' '}
+      <span style={{ color: COLORS.codeString }}>"payment.success"</span>,{'\n'}
+      {'  '}
+      <span style={{ color: COLORS.codeString }}>"amount"</span>:{' '}
+      <span style={{ color: COLORS.codeKeyword }}>4900</span>,{'\n'}
+      {'  '}
+      <span style={{ color: COLORS.codeString }}>"agent"</span>:{' '}
+      <span style={{ color: COLORS.codeString }}>"claude-3"</span>
+      {'\n'}
+      <span style={{ color: COLORS.codeKeyword }}>{'}'}</span>
     </pre>
   </div>
 );
@@ -927,32 +984,40 @@ const WebhookPane = () => (
 const CheckoutPane = () => (
   <div
     style={{
-      height: "100%",
-      backgroundColor: "#FAFAFA",
+      height: '100%',
+      backgroundColor: '#FAFAFA',
       borderRadius: 24,
       padding: 48,
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
       border: `1px solid ${COLORS.border}`,
     }}
   >
-    <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 32 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 32 }}>
       <Logo size={44} />
       <span style={{ fontFamily: interFont, fontWeight: 600, fontSize: 24 }}>Checkout</span>
     </div>
-    <p style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted, margin: "0 0 8px 0" }}>Amount due</p>
-    <p style={{ fontFamily: interFont, fontSize: 72, fontWeight: 800, margin: "0 0 32px 0" }}>$49.00</p>
+    <p
+      style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted, margin: '0 0 8px 0' }}
+    >
+      Amount due
+    </p>
+    <p style={{ fontFamily: interFont, fontSize: 72, fontWeight: 800, margin: '0 0 32px 0' }}>
+      $49.00
+    </p>
     <div
       style={{
         backgroundColor: COLORS.accent,
         borderRadius: 16,
-        padding: "22px 0",
-        textAlign: "center",
+        padding: '22px 0',
+        textAlign: 'center',
         width: 280,
       }}
     >
-      <span style={{ fontFamily: interFont, fontSize: 20, fontWeight: 600, color: "#FFFFFF" }}>Pay with x402</span>
+      <span style={{ fontFamily: interFont, fontSize: 20, fontWeight: 600, color: '#FFFFFF' }}>
+        Pay with x402
+      </span>
     </div>
   </div>
 );
@@ -960,14 +1025,14 @@ const CheckoutPane = () => (
 const RefundPane = () => (
   <div
     style={{
-      height: "100%",
-      backgroundColor: "#FAFAFA",
+      height: '100%',
+      backgroundColor: '#FAFAFA',
       borderRadius: 24,
       padding: 48,
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
       border: `1px solid ${COLORS.border}`,
     }}
   >
@@ -975,45 +1040,103 @@ const RefundPane = () => (
       style={{
         width: 100,
         height: 100,
-        borderRadius: "50%",
-        backgroundColor: "#D1FAE5",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        borderRadius: '50%',
+        backgroundColor: '#D1FAE5',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         marginBottom: 28,
       }}
     >
       <span style={{ fontSize: 52, color: COLORS.success }}>✓</span>
     </div>
-    <p style={{ fontFamily: interFont, fontSize: 36, fontWeight: 700, margin: "0 0 12px 0" }}>Refund Complete</p>
-    <p style={{ fontFamily: interFont, fontSize: 22, color: COLORS.textMuted, margin: 0 }}>$125.00 returned instantly</p>
+    <p style={{ fontFamily: interFont, fontSize: 36, fontWeight: 700, margin: '0 0 12px 0' }}>
+      Refund Complete
+    </p>
+    <p style={{ fontFamily: interFont, fontSize: 22, color: COLORS.textMuted, margin: 0 }}>
+      $125.00 returned instantly
+    </p>
   </div>
 );
 
 const RewardsPane = () => (
   <div
     style={{
-      height: "100%",
+      height: '100%',
       backgroundColor: COLORS.backgroundDark,
       borderRadius: 24,
       padding: 48,
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'center',
     }}
   >
-    <p style={{ fontFamily: interFont, fontSize: 20, color: COLORS.textLight, margin: "0 0 16px 0" }}>$OPEN Rewards</p>
-    <p style={{ fontFamily: interFont, fontSize: 72, fontWeight: 800, color: "#FFFFFF", margin: "0 0 32px 0" }}>
+    <p
+      style={{ fontFamily: interFont, fontSize: 20, color: COLORS.textLight, margin: '0 0 16px 0' }}
+    >
+      $OPEN Rewards
+    </p>
+    <p
+      style={{
+        fontFamily: interFont,
+        fontSize: 72,
+        fontWeight: 800,
+        color: '#FFFFFF',
+        margin: '0 0 32px 0',
+      }}
+    >
       2,847 <span style={{ fontSize: 36, color: COLORS.accent }}>$OPEN</span>
     </p>
-    <div style={{ display: "flex", gap: 16 }}>
-      <div style={{ flex: 1, backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 16, padding: 24 }}>
-        <p style={{ fontFamily: interFont, fontSize: 16, color: COLORS.textLight, margin: "0 0 8px 0" }}>This week</p>
-        <p style={{ fontFamily: interFont, fontSize: 32, fontWeight: 700, color: COLORS.success, margin: 0 }}>+142</p>
+    <div style={{ display: 'flex', gap: 16 }}>
+      <div
+        style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, padding: 24 }}
+      >
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 16,
+            color: COLORS.textLight,
+            margin: '0 0 8px 0',
+          }}
+        >
+          This week
+        </p>
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 32,
+            fontWeight: 700,
+            color: COLORS.success,
+            margin: 0,
+          }}
+        >
+          +142
+        </p>
       </div>
-      <div style={{ flex: 1, backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 16, padding: 24 }}>
-        <p style={{ fontFamily: interFont, fontSize: 16, color: COLORS.textLight, margin: "0 0 8px 0" }}>All time</p>
-        <p style={{ fontFamily: interFont, fontSize: 32, fontWeight: 700, color: "#FFFFFF", margin: 0 }}>2,847</p>
+      <div
+        style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, padding: 24 }}
+      >
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 16,
+            color: COLORS.textLight,
+            margin: '0 0 8px 0',
+          }}
+        >
+          All time
+        </p>
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 32,
+            fontWeight: 700,
+            color: '#FFFFFF',
+            margin: 0,
+          }}
+        >
+          2,847
+        </p>
       </div>
     </div>
   </div>
@@ -1031,8 +1154,8 @@ const SceneFeatures = () => {
       style={{
         backgroundColor: COLORS.background,
         padding: 60,
-        display: "flex",
-        flexDirection: "column",
+        display: 'flex',
+        flexDirection: 'column',
       }}
     >
       {/* Header */}
@@ -1040,7 +1163,7 @@ const SceneFeatures = () => {
         style={{
           opacity: headerIn,
           marginBottom: 40,
-          textAlign: "center",
+          textAlign: 'center',
         }}
       >
         <p style={{ fontFamily: interFont, fontSize: 56, fontWeight: 900, margin: 0 }}>
@@ -1052,9 +1175,9 @@ const SceneFeatures = () => {
       <div
         style={{
           flex: 1,
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gridTemplateRows: "1fr 1fr",
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gridTemplateRows: '1fr 1fr',
           gap: 32,
         }}
       >
@@ -1092,10 +1215,10 @@ const ScenePricing = () => {
     <AbsoluteFill
       style={{
         backgroundColor: COLORS.background,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
         gap: 50,
       }}
     >
@@ -1104,49 +1227,86 @@ const ScenePricing = () => {
         style={{
           opacity: headerIn,
           transform: `translateY(${interpolate(headerIn, [0, 1], [-20, 0])}px)`,
-          textAlign: "center",
+          textAlign: 'center',
         }}
       >
-        <p style={{ fontFamily: interFont, fontSize: 24, color: COLORS.textMuted, margin: "0 0 8px 0" }}>
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 24,
+            color: COLORS.textMuted,
+            margin: '0 0 8px 0',
+          }}
+        >
           Pricing
         </p>
-        <p style={{ fontFamily: interFont, fontSize: 56, fontWeight: 900, color: COLORS.primary, margin: 0 }}>
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 56,
+            fontWeight: 900,
+            color: COLORS.primary,
+            margin: 0,
+          }}
+        >
           Simple. Transparent.
         </p>
       </div>
 
       {/* Cards */}
-      <div style={{ display: "flex", gap: 40 }}>
+      <div style={{ display: 'flex', gap: 40 }}>
         {/* Free tier */}
         <div
           style={{
             width: 380,
             padding: 48,
-            backgroundColor: "#FAFAFA",
+            backgroundColor: '#FAFAFA',
             borderRadius: 24,
             border: `1px solid ${COLORS.border}`,
             opacity: freeIn,
             transform: `translateY(${interpolate(freeIn, [0, 1], [40, 0])}px)`,
           }}
         >
-          <p style={{ fontFamily: interFont, fontSize: 18, fontWeight: 600, color: COLORS.textMuted, margin: "0 0 16px 0" }}>
+          <p
+            style={{
+              fontFamily: interFont,
+              fontSize: 18,
+              fontWeight: 600,
+              color: COLORS.textMuted,
+              margin: '0 0 16px 0',
+            }}
+          >
             Free
           </p>
-          <p style={{ fontFamily: interFont, fontSize: 72, fontWeight: 900, margin: "0 0 24px 0", lineHeight: 1 }}>
+          <p
+            style={{
+              fontFamily: interFont,
+              fontSize: 72,
+              fontWeight: 900,
+              margin: '0 0 24px 0',
+              lineHeight: 1,
+            }}
+          >
             $0
           </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ color: COLORS.success, fontSize: 20 }}>✓</span>
-              <span style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted }}>Hosted infrastructure</span>
+              <span style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted }}>
+                Hosted infrastructure
+              </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ color: COLORS.success, fontSize: 20 }}>✓</span>
-              <span style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted }}>All features included</span>
+              <span style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted }}>
+                All features included
+              </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ color: COLORS.success, fontSize: 20 }}>✓</span>
-              <span style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted }}>No platform fees</span>
+              <span style={{ fontFamily: interFont, fontSize: 18, color: COLORS.textMuted }}>
+                No platform fees
+              </span>
             </div>
           </div>
         </div>
@@ -1158,31 +1318,49 @@ const ScenePricing = () => {
             padding: 48,
             backgroundColor: COLORS.accent,
             borderRadius: 24,
-            color: "#FFFFFF",
+            color: '#FFFFFF',
             opacity: proIn,
             transform: `translateY(${interpolate(proIn, [0, 1], [40, 0])}px) scale(${interpolate(proIn, [0, 1], [0.95, 1])})`,
             boxShadow: `0 20px 60px ${COLORS.accent}40`,
           }}
         >
-          <p style={{ fontFamily: interFont, fontSize: 18, fontWeight: 600, opacity: 0.9, margin: "0 0 16px 0" }}>
+          <p
+            style={{
+              fontFamily: interFont,
+              fontSize: 18,
+              fontWeight: 600,
+              opacity: 0.9,
+              margin: '0 0 16px 0',
+            }}
+          >
             Pro
           </p>
-          <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 24 }}>
-            <span style={{ fontFamily: interFont, fontSize: 72, fontWeight: 900, lineHeight: 1 }}>$5</span>
-            <span style={{ fontFamily: interFont, fontSize: 24, fontWeight: 500, opacity: 0.8 }}>/mo</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 24 }}>
+            <span style={{ fontFamily: interFont, fontSize: 72, fontWeight: 900, lineHeight: 1 }}>
+              $5
+            </span>
+            <span style={{ fontFamily: interFont, fontSize: 24, fontWeight: 500, opacity: 0.8 }}>
+              /mo
+            </span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ fontSize: 20 }}>✓</span>
-              <span style={{ fontFamily: interFont, fontSize: 18, opacity: 0.95 }}>Self-host anywhere</span>
+              <span style={{ fontFamily: interFont, fontSize: 18, opacity: 0.95 }}>
+                Self-host anywhere
+              </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ fontSize: 20 }}>✓</span>
-              <span style={{ fontFamily: interFont, fontSize: 18, opacity: 0.95 }}>Own your data</span>
+              <span style={{ fontFamily: interFont, fontSize: 18, opacity: 0.95 }}>
+                Own your data
+              </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={{ fontSize: 20 }}>✓</span>
-              <span style={{ fontFamily: interFont, fontSize: 18, opacity: 0.95 }}>Your brand, your rules</span>
+              <span style={{ fontFamily: interFont, fontSize: 18, opacity: 0.95 }}>
+                Your brand, your rules
+              </span>
             </div>
           </div>
         </div>
@@ -1227,10 +1405,10 @@ const SceneCTA = () => {
     <AbsoluteFill
       style={{
         backgroundColor: COLORS.background,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
         gap: 30,
       }}
     >
@@ -1238,14 +1416,35 @@ const SceneCTA = () => {
         <Logo size={120} />
       </div>
 
-      <div style={{ opacity: textIn, transform: `translateY(${interpolate(textIn, [0, 1], [20, 0])}px)` }}>
-        <h1 style={{ fontFamily: interFont, fontSize: 72, fontWeight: 900, margin: 0, textAlign: "center" }}>
+      <div
+        style={{
+          opacity: textIn,
+          transform: `translateY(${interpolate(textIn, [0, 1], [20, 0])}px)`,
+        }}
+      >
+        <h1
+          style={{
+            fontFamily: interFont,
+            fontSize: 72,
+            fontWeight: 900,
+            margin: 0,
+            textAlign: 'center',
+          }}
+        >
           Be the facilitator
         </h1>
       </div>
 
       <Sequence from={fps * 2} layout="none">
-        <p style={{ fontFamily: interFont, fontSize: 32, color: COLORS.accent, fontWeight: 600, margin: 0 }}>
+        <p
+          style={{
+            fontFamily: interFont,
+            fontSize: 32,
+            color: COLORS.accent,
+            fontWeight: 600,
+            margin: 0,
+          }}
+        >
           openfacilitator.com
         </p>
       </Sequence>
@@ -1294,7 +1493,7 @@ export const OpenFacilitatorHypeV2 = () => {
       </TransitionSeries.Sequence>
 
       <TransitionSeries.Transition
-        presentation={slide({ direction: "from-right" })}
+        presentation={slide({ direction: 'from-right' })}
         timing={linearTiming({ durationInFrames: TRANSITION })}
       />
 
@@ -1312,7 +1511,7 @@ export const OpenFacilitatorHypeV2 = () => {
       </TransitionSeries.Sequence>
 
       <TransitionSeries.Transition
-        presentation={slide({ direction: "from-right" })}
+        presentation={slide({ direction: 'from-right' })}
         timing={linearTiming({ durationInFrames: TRANSITION })}
       />
 

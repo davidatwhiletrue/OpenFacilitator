@@ -21,8 +21,8 @@ affects: [10-token-transfer]
 tech-stack:
   added: []
   patterns:
-    - "Ephemeral wallet connection for claiming (disconnect on modal close)"
-    - "Claim status state machine: pending -> processing -> completed/failed"
+    - 'Ephemeral wallet connection for claiming (disconnect on modal close)'
+    - 'Claim status state machine: pending -> processing -> completed/failed'
 
 key-files:
   created:
@@ -35,13 +35,13 @@ key-files:
     - packages/server/src/routes/rewards.ts
 
 key-decisions:
-  - "D-09-01-001: Ephemeral wallet connection - disconnect on modal close for security"
-  - "D-09-01-002: $OPEN tokens use 9 decimals (standard SPL token)"
-  - "D-09-01-003: Claim wallet stored on claim record only, not on user account"
+  - 'D-09-01-001: Ephemeral wallet connection - disconnect on modal close for security'
+  - 'D-09-01-002: $OPEN tokens use 9 decimals (standard SPL token)'
+  - 'D-09-01-003: Claim wallet stored on claim record only, not on user account'
 
 patterns-established:
-  - "5-state claim flow: idle -> connecting -> confirming -> processing -> success/error"
-  - "Solscan links for wallet addresses and transactions"
+  - '5-state claim flow: idle -> connecting -> confirming -> processing -> success/error'
+  - 'Solscan links for wallet addresses and transactions'
 
 # Metrics
 duration: 4min
@@ -86,11 +86,11 @@ Each task was committed atomically:
 
 ## Decisions Made
 
-| ID | Decision | Rationale |
-|----|----------|-----------|
+| ID          | Decision                                                | Rationale                                                                                |
+| ----------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | D-09-01-001 | Ephemeral wallet connection - disconnect on modal close | Security: prevents lingering wallet connections; user explicitly connects for each claim |
-| D-09-01-002 | $OPEN tokens use 9 decimals (standard SPL token) | Consistent with Solana SPL token standard |
-| D-09-01-003 | Claim wallet stored on claim record, not user account | Flexibility: users can claim to different wallets each time |
+| D-09-01-002 | $OPEN tokens use 9 decimals (standard SPL token)        | Consistent with Solana SPL token standard                                                |
+| D-09-01-003 | Claim wallet stored on claim record, not user account   | Flexibility: users can claim to different wallets each time                              |
 
 ## Deviations from Plan
 
@@ -111,5 +111,6 @@ None - no external service configuration required.
 - Rewards wallet must be funded with $OPEN tokens before claims can be fulfilled
 
 ---
-*Phase: 09-wallet-connection*
-*Completed: 2026-01-20*
+
+_Phase: 09-wallet-connection_
+_Completed: 2026-01-20_

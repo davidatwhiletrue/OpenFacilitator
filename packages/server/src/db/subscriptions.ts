@@ -14,7 +14,7 @@ export interface Subscription {
 
 // Pricing in USDC (6 decimals)
 export const SUBSCRIPTION_PRICING = {
-  starter: 5_000_000,  // $5 USDC
+  starter: 5_000_000, // $5 USDC
 } as const;
 
 // Subscription tier type

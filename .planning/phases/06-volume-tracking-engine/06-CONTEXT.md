@@ -14,6 +14,7 @@ System accurately calculates qualifying volume for each user from transactions. 
 ## Implementation Decisions
 
 ### Data Sources
+
 - Source table: `transactions` (existing)
 - Include only `type='settle'` transactions (not verify)
 - Include only `status='success'` transactions
@@ -21,16 +22,19 @@ System accurately calculates qualifying volume for each user from transactions. 
 - When both apply (to_address is user's verified address AND user owns the facilitator), volume counts 2x (stacked, not deduped)
 
 ### Aggregation Timing
+
 - Daily batch job via external cron/scheduler writes to `volume_snapshots` table
 - Dashboard shows: snapshot value + live delta (transactions since last snapshot)
 - Job endpoint called by external scheduler (not server-side timer)
 
 ### Volume Definition
+
 - Normalize all assets to USD value
 - Capture USD exchange rate at transaction time (store usd_value when transaction recorded)
 - Only successful transactions count toward volume
 
 ### Anti-Gaming Rules
+
 - Basic self-transfer exclusion: skip transactions where `from_address == to_address`
 - No cycle/wash-trading detection (keep it simple)
 - Track `unique_payers` per address for data purposes, but no threshold required
@@ -38,6 +42,7 @@ System accurately calculates qualifying volume for each user from transactions. 
 - Volume counts from enrollment date forward only (no retroactive credit for pre-enrollment transactions)
 
 ### Claude's Discretion
+
 - Choice of price API for USD conversion (e.g., CoinGecko, Pyth, or alternative)
 - Exact daily job scheduling time
 - Live delta calculation approach (query or incremental)
@@ -61,5 +66,5 @@ None — discussion stayed within phase scope.
 
 ---
 
-*Phase: 06-volume-tracking-engine*
-*Context gathered: 2026-01-20*
+_Phase: 06-volume-tracking-engine_
+_Context gathered: 2026-01-20_

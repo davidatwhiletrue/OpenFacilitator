@@ -21,9 +21,9 @@ affects: [21-02-notification-bell-ui, frontend-notifications, user-experience]
 tech-stack:
   added: []
   patterns:
-    - "INTEGER to boolean conversion for SQLite (read/dismissed flags)"
-    - "Duplicate prevention via hasRecentNotificationOfType"
-    - "Metadata stored as JSON stringified object"
+    - 'INTEGER to boolean conversion for SQLite (read/dismissed flags)'
+    - 'Duplicate prevention via hasRecentNotificationOfType'
+    - 'Metadata stored as JSON stringified object'
 
 key-files:
   created:
@@ -37,15 +37,15 @@ key-files:
     - packages/server/src/server.ts
 
 key-decisions:
-  - "NotificationType enum covers 6 types: payment_success, payment_failed, low_balance, expiration_reminder, subscription_restored, subscription_expired"
-  - "NotificationSeverity uses 4 levels: success (green), warning (amber), error (red), info (neutral)"
-  - "Low balance threshold set at $10 (2x subscription cost)"
-  - "Duplicate prevention: 24h for low_balance, 72h for expiration_reminder"
-  - "Expiration reminders sent 3 days before subscription expires"
+  - 'NotificationType enum covers 6 types: payment_success, payment_failed, low_balance, expiration_reminder, subscription_restored, subscription_expired'
+  - 'NotificationSeverity uses 4 levels: success (green), warning (amber), error (red), info (neutral)'
+  - 'Low balance threshold set at $10 (2x subscription cost)'
+  - 'Duplicate prevention: 24h for low_balance, 72h for expiration_reminder'
+  - 'Expiration reminders sent 3 days before subscription expires'
 
 patterns-established:
-  - "Notification creation pattern: createNotification(userId, type, title, message, severity, metadata)"
-  - "Duplicate prevention pattern: hasRecentNotificationOfType before creating"
+  - 'Notification creation pattern: createNotification(userId, type, title, message, severity, metadata)'
+  - 'Duplicate prevention pattern: hasRecentNotificationOfType before creating'
 
 # Metrics
 duration: 3min
@@ -118,5 +118,6 @@ None - no external service configuration required.
 - Frontend can now build notification bell component (Plan 21-02)
 
 ---
-*Phase: 21-notifications-edge-cases*
-*Completed: 2026-01-23*
+
+_Phase: 21-notifications-edge-cases_
+_Completed: 2026-01-23_

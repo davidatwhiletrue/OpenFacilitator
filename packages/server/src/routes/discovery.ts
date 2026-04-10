@@ -112,7 +112,9 @@ function mapResource(r: X402SdkResource): Resource {
  */
 async function fetchResourcesFromX402Jobs(): Promise<Resource[]> {
   try {
-    const x402Resources = (await x402.resources.list({ limit: 100 })) as unknown as X402SdkResource[];
+    const x402Resources = (await x402.resources.list({
+      limit: 100,
+    })) as unknown as X402SdkResource[];
     const resources = (x402Resources || []).map(mapResource);
 
     console.log(`[Discovery] Fetched ${resources.length} resources from x402jobs`);

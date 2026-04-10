@@ -11,9 +11,7 @@ export function createRewardAddress(data: {
   const id = nanoid();
 
   // Normalize: lowercase for EVM, preserve case for Solana (base58)
-  const normalizedAddress = data.chain_type === 'evm'
-    ? data.address.toLowerCase()
-    : data.address;
+  const normalizedAddress = data.chain_type === 'evm' ? data.address.toLowerCase() : data.address;
 
   try {
     const stmt = db.prepare(`
@@ -38,11 +36,16 @@ export function getRewardAddressById(id: string): RewardAddressRecord | null {
 
 export function getRewardAddressesByUser(userId: string): RewardAddressRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM reward_addresses WHERE user_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM reward_addresses WHERE user_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(userId) as RewardAddressRecord[];
 }
 
-export function getRewardAddressByAddress(address: string, chainType: 'solana' | 'evm'): RewardAddressRecord | null {
+export function getRewardAddressByAddress(
+  address: string,
+  chainType: 'solana' | 'evm'
+): RewardAddressRecord | null {
   const db = getDatabase();
   const normalizedAddress = chainType === 'evm' ? address.toLowerCase() : address;
   const stmt = db.prepare('SELECT * FROM reward_addresses WHERE address = ? AND chain_type = ?');

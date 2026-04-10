@@ -117,7 +117,9 @@ async function testRefundWallets(facilitatorId: string, cookie: string) {
   }
 
   // Generate wallet for Solana (if not exists)
-  const hasSolanaWallet = walletsList.wallets?.some((w: { network: string }) => w.network === 'solana');
+  const hasSolanaWallet = walletsList.wallets?.some(
+    (w: { network: string }) => w.network === 'solana'
+  );
 
   if (!hasSolanaWallet) {
     const { response: genRes, data: genWallet } = await request(
@@ -139,7 +141,10 @@ async function testRefundWallets(facilitatorId: string, cookie: string) {
   }
 }
 
-async function testRegisteredServers(facilitatorId: string, cookie: string): Promise<string | null> {
+async function testRegisteredServers(
+  facilitatorId: string,
+  cookie: string
+): Promise<string | null> {
   log('Testing Registered Servers...');
 
   // Get servers
@@ -170,7 +175,10 @@ async function testRegisteredServers(facilitatorId: string, cookie: string): Pro
   );
 
   if (regRes.ok || regRes.status === 201) {
-    success('Register server', { ...regServer, apiKey: regServer.apiKey ? '***hidden***' : undefined });
+    success('Register server', {
+      ...regServer,
+      apiKey: regServer.apiKey ? '***hidden***' : undefined,
+    });
     return regServer.apiKey;
   } else {
     fail('Register server', regServer?.error || regRes.statusText);
@@ -300,11 +308,11 @@ async function main() {
   try {
     const { response } = await request('/free/info');
     if (!response.ok) {
-      console.error('\n❌ Server is not responding. Make sure it\'s running on ' + API_BASE);
+      console.error("\n❌ Server is not responding. Make sure it's running on " + API_BASE);
       process.exit(1);
     }
   } catch (e) {
-    console.error('\n❌ Cannot connect to server. Make sure it\'s running on ' + API_BASE);
+    console.error("\n❌ Cannot connect to server. Make sure it's running on " + API_BASE);
     process.exit(1);
   }
 
@@ -326,10 +334,9 @@ async function main() {
     await testPublicClaimsEndpoints();
   } else {
     // Get facilitator ID
-    const { response: facRes, data: facilitators } = await request(
-      '/api/admin/facilitators',
-      { headers: { Cookie: cookie } }
-    );
+    const { response: facRes, data: facilitators } = await request('/api/admin/facilitators', {
+      headers: { Cookie: cookie },
+    });
 
     if (!facRes.ok || !facilitators?.length) {
       console.error('❌ No facilitators found. Create one first via the dashboard.');
@@ -358,8 +365,8 @@ async function main() {
   console.log('Test Summary');
   console.log('='.repeat(60));
 
-  const passed = results.filter(r => r.passed).length;
-  const failed = results.filter(r => !r.passed).length;
+  const passed = results.filter((r) => r.passed).length;
+  const failed = results.filter((r) => !r.passed).length;
 
   console.log(`\n  Passed: ${passed}`);
   console.log(`  Failed: ${failed}`);
@@ -367,9 +374,11 @@ async function main() {
 
   if (failed > 0) {
     console.log('\nFailed tests:');
-    results.filter(r => !r.passed).forEach(r => {
-      console.log(`  - ${r.name}: ${r.error}`);
-    });
+    results
+      .filter((r) => !r.passed)
+      .forEach((r) => {
+        console.log(`  - ${r.name}: ${r.error}`);
+      });
   }
 
   console.log('\n');

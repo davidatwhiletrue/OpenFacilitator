@@ -26,14 +26,14 @@ file-tracking:
 
 decisions:
   - id: D-01-01-001
-    decision: "Store all monetary amounts as TEXT strings to preserve precision"
-    rationale: "JavaScript numbers lose precision beyond 53 bits; blockchain amounts can exceed this"
+    decision: 'Store all monetary amounts as TEXT strings to preserve precision'
+    rationale: 'JavaScript numbers lose precision beyond 53 bits; blockchain amounts can exceed this'
   - id: D-01-01-002
-    decision: "Normalize EVM addresses to lowercase, preserve Solana base58 case"
-    rationale: "EVM addresses are case-insensitive but case-checksum encoded; Solana base58 is case-sensitive"
+    decision: 'Normalize EVM addresses to lowercase, preserve Solana base58 case'
+    rationale: 'EVM addresses are case-insensitive but case-checksum encoded; Solana base58 is case-sensitive'
   - id: D-01-01-003
-    decision: "Use UNIQUE(user_id, campaign_id) on reward_claims to prevent duplicate claims"
-    rationale: "One claim per user per campaign matches the rewards program design"
+    decision: 'Use UNIQUE(user_id, campaign_id) on reward_claims to prevent duplicate claims'
+    rationale: 'One claim per user per campaign matches the rewards program design'
 
 metrics:
   duration: 3m 9s
@@ -78,30 +78,34 @@ metrics:
 ### CRUD Functions
 
 **reward-addresses.ts:**
+
 - createRewardAddress, getRewardAddressById, getRewardAddressesByUser
 - getRewardAddressByAddress, getVerifiedAddressesByUser
 - verifyRewardAddress, deleteRewardAddress
 
 **campaigns.ts:**
+
 - createCampaign, getCampaignById, getActiveCampaign
 - getAllCampaigns, updateCampaign, deleteCampaign
 
 **reward-claims.ts:**
+
 - createRewardClaim, getRewardClaimById, getRewardClaimsByUser
 - getRewardClaimsByCampaign, getRewardClaimByUserAndCampaign
 - updateRewardClaim
 
 **volume-snapshots.ts:**
+
 - createVolumeSnapshot, getVolumeSnapshotById, getVolumeSnapshotsByAddress
 - getVolumeSnapshotsByCampaign, getVolumeSnapshotByAddressAndDate
 - upsertVolumeSnapshot, getUserVolumeForCampaign
 
 ## Commits
 
-| Hash | Message |
-|------|---------|
+| Hash    | Message                                             |
+| ------- | --------------------------------------------------- |
 | 84a9e7b | feat(01-01): add reward tables and type definitions |
-| e1b6ac9 | feat(01-01): create CRUD modules and wire exports |
+| e1b6ac9 | feat(01-01): create CRUD modules and wire exports   |
 
 ## Verification Results
 
@@ -117,6 +121,7 @@ None - plan executed exactly as written.
 ## Next Phase Readiness
 
 **Ready for:**
+
 - Phase 02: API endpoints can now use these CRUD modules
 - Phase 03: Volume indexing can write to volume_snapshots table
 - Phase 09: Claim flow can read/write reward_claims

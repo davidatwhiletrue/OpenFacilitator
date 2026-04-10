@@ -11,7 +11,9 @@ export const migration: Migration = {
 
   up(db: Database.Database): void {
     // Check if campaign_audit table exists
-    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='campaign_audit'").get();
+    const tables = db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='campaign_audit'")
+      .get();
 
     if (!tables) {
       console.log('  -> Creating campaign_audit table');
@@ -30,8 +32,8 @@ export const migration: Migration = {
     }
 
     // Check if campaigns table has distributed_amount column
-    const campaignsColumns = db.prepare("PRAGMA table_info(campaigns)").all() as { name: string }[];
-    const hasDistributedAmount = campaignsColumns.some(col => col.name === 'distributed_amount');
+    const campaignsColumns = db.prepare('PRAGMA table_info(campaigns)').all() as { name: string }[];
+    const hasDistributedAmount = campaignsColumns.some((col) => col.name === 'distributed_amount');
 
     if (!hasDistributedAmount) {
       console.log('  -> Adding distributed_amount column to campaigns');
@@ -39,7 +41,9 @@ export const migration: Migration = {
     }
 
     // Check if campaigns status constraint includes 'published'
-    const tableInfo = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='campaigns'").get() as { sql: string } | undefined;
+    const tableInfo = db
+      .prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='campaigns'")
+      .get() as { sql: string } | undefined;
     if (tableInfo && tableInfo.sql && !tableInfo.sql.includes("'published'")) {
       console.log('  -> Updating campaigns status constraint to include published');
 

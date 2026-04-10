@@ -5,7 +5,11 @@
  * GET /stats/base - Stats via Base payment ($5 USDC)
  */
 import { Router, type Request, type Response, type IRouter } from 'express';
-import { OpenFacilitator, createPaymentMiddleware, type PaymentRequirements } from '@openfacilitator/sdk';
+import {
+  OpenFacilitator,
+  createPaymentMiddleware,
+  type PaymentRequirements,
+} from '@openfacilitator/sdk';
 import { getGlobalStats } from '../db/transactions.js';
 
 const router: IRouter = Router();
@@ -117,10 +121,7 @@ async function getRequirements(network: 'solana' | 'base'): Promise<PaymentRequi
 
 // Get all requirements for multi-network 402 response
 async function getAllRequirements(): Promise<PaymentRequirements[]> {
-  const [solana, base] = await Promise.all([
-    getRequirements('solana'),
-    getRequirements('base'),
-  ]);
+  const [solana, base] = await Promise.all([getRequirements('solana'), getRequirements('base')]);
   return [solana, base];
 }
 
@@ -128,10 +129,12 @@ async function getAllRequirements(): Promise<PaymentRequirements[]> {
 const statsPaymentMiddleware = createPaymentMiddleware({
   facilitator,
   getRequirements: getAllRequirements,
-  refundProtection: process.env.DEMO_REFUND_API_KEY ? {
-    apiKey: process.env.DEMO_REFUND_API_KEY,
-    facilitatorUrl: API_URL,
-  } : undefined,
+  refundProtection: process.env.DEMO_REFUND_API_KEY
+    ? {
+        apiKey: process.env.DEMO_REFUND_API_KEY,
+        facilitatorUrl: API_URL,
+      }
+    : undefined,
 });
 
 // Handler for stats requests (called after middleware)

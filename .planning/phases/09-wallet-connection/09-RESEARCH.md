@@ -17,23 +17,27 @@ Key insight from CONTEXT.md: No permanent wallet storage is needed. Users can co
 The established libraries/tools for this domain:
 
 ### Core (Already Installed)
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| @solana/wallet-adapter-react | ^0.15.39 | React hooks for wallet state | Official Solana adapter |
-| @solana/wallet-adapter-react-ui | ^0.9.39 | Wallet modal UI components | Official modal provider |
-| @solana/wallet-adapter-base | ^0.9.27 | Base types and utilities | Required foundation |
+
+| Library                         | Version  | Purpose                      | Why Standard            |
+| ------------------------------- | -------- | ---------------------------- | ----------------------- |
+| @solana/wallet-adapter-react    | ^0.15.39 | React hooks for wallet state | Official Solana adapter |
+| @solana/wallet-adapter-react-ui | ^0.9.39  | Wallet modal UI components   | Official modal provider |
+| @solana/wallet-adapter-base     | ^0.9.27  | Base types and utilities     | Required foundation     |
 
 ### Supporting (Already Installed)
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
+
+| Library         | Version | Purpose              | When to Use        |
+| --------------- | ------- | -------------------- | ------------------ |
 | @solana/web3.js | ^1.98.4 | Solana RPC and types | PublicKey handling |
 
 ### No New Dependencies Needed
+
 This phase uses entirely existing infrastructure. No new packages required.
 
 ## Architecture Patterns
 
 ### Recommended Project Structure
+
 ```
 src/
 ├── components/
@@ -46,9 +50,11 @@ src/
 ```
 
 ### Pattern 1: Ephemeral Wallet Connection (from CONTEXT.md)
+
 **What:** User connects wallet ONLY at claim time, not stored to account
 **When to use:** Each claim is independent - wallet specified per-claim
 **Example:**
+
 ```typescript
 // Source: Existing EnrollmentModal pattern + CONTEXT.md decisions
 function ClaimModal({ claimId, amount, onSuccess }: ClaimModalProps) {
@@ -82,9 +88,11 @@ function ClaimModal({ claimId, amount, onSuccess }: ClaimModalProps) {
 ```
 
 ### Pattern 2: Wallet Modal Trigger
+
 **What:** Programmatically open wallet modal using useWalletModal hook
 **When to use:** When button click should open wallet selection
 **Example:**
+
 ```typescript
 // Source: Existing EnrollmentModal (enrollment-modal.tsx:37,65)
 import { useWalletModal } from '@solana/wallet-adapter-react-ui';
@@ -98,9 +106,11 @@ const handleConnect = () => {
 ```
 
 ### Pattern 3: Claim Flow State Machine
+
 **What:** Multi-step flow: idle -> connecting -> confirming -> processing -> success/error
 **When to use:** For claim modal with multiple states
 **Example:**
+
 ```typescript
 type ClaimStatus = 'idle' | 'connecting' | 'confirming' | 'processing' | 'success' | 'error';
 
@@ -128,6 +138,7 @@ function ClaimModal() {
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Storing claim wallet permanently:** CONTEXT.md specifies ephemeral connection - no pre-setup required
 - **Requiring signature verification:** Unlike enrollment, claiming doesn't need to prove ownership - wallet connection IS proof of control
 - **EVM wallet for claiming:** $OPEN is SPL token, Solana wallet required (explicit messaging needed for EVM-only users)
@@ -137,42 +148,47 @@ function ClaimModal() {
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
+| Problem              | Don't Build                | Use Instead                            | Why                                           |
+| -------------------- | -------------------------- | -------------------------------------- | --------------------------------------------- |
 | Wallet connection UI | Custom wallet list/buttons | WalletModalProvider + setVisible(true) | Standard UI users expect, handles all wallets |
-| Wallet state | Custom useState for wallet | useWallet() hook | Handles connection lifecycle, errors |
-| PublicKey formatting | String manipulation | publicKey.toBase58() | Proper Solana address encoding |
-| Modal open/close | Custom modal state | useWalletModal().setVisible | Integrated with wallet adapter |
+| Wallet state         | Custom useState for wallet | useWallet() hook                       | Handles connection lifecycle, errors          |
+| PublicKey formatting | String manipulation        | publicKey.toBase58()                   | Proper Solana address encoding                |
+| Modal open/close     | Custom modal state         | useWalletModal().setVisible            | Integrated with wallet adapter                |
 
 **Key insight:** The entire wallet connection infrastructure exists. Phase 9 is primarily UI work to create the claiming flow using existing hooks.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Wallet Not Ready After Connection
+
 **What goes wrong:** Accessing publicKey immediately after setVisible(true) returns null
 **Why it happens:** Connection is async, wallet state updates on next render
 **How to avoid:** Use useEffect to watch for (connected && publicKey) before proceeding
 **Warning signs:** "Cannot read property 'toBase58' of null" errors
 
 ### Pitfall 2: Modal Closes But Wallet Not Connected
+
 **What goes wrong:** User closes modal without selecting wallet, app stuck in "connecting" state
 **Why it happens:** No handler for modal close without connection
 **How to avoid:** Reset to idle state when modal closes and wallet not connected
 **Warning signs:** Perpetual loading spinner
 
 ### Pitfall 3: EVM-Only Users Confused
+
 **What goes wrong:** Users with only EVM wallets don't understand why they can't claim
 **Why it happens:** $OPEN is SPL token, requires Solana wallet
 **How to avoid:** Clear messaging: "Connect Solana wallet to receive $OPEN" with help link
 **Warning signs:** Support requests about "wrong wallet type"
 
 ### Pitfall 4: Multiple Claims to Same Wallet Assumption
+
 **What goes wrong:** Building UI assuming user claims to same wallet repeatedly
 **Why it happens:** Developer assumption about typical behavior
 **How to avoid:** Per CONTEXT.md, each claim is independent - don't remember previous claim wallets
 **Warning signs:** UI that "remembers" or "suggests" previous claim wallet
 
 ### Pitfall 5: Forgetting Disconnect on Modal Close
+
 **What goes wrong:** User closes claim modal but wallet stays connected, affects other parts of app
 **Why it happens:** Wallet adapter persists connection state
 **How to avoid:** Call disconnect() when claim modal closes (following EnrollmentModal pattern)
@@ -183,6 +199,7 @@ Problems that look simple but have existing solutions:
 Verified patterns from existing codebase:
 
 ### Wallet Connection with Modal (from enrollment-modal.tsx)
+
 ```typescript
 // Source: apps/dashboard/src/components/rewards/enrollment-modal.tsx
 import { useWallet } from '@solana/wallet-adapter-react';
@@ -208,17 +225,21 @@ useEffect(() => {
 }, [connected, publicKey, status]);
 
 // Clean up on modal close
-const handleClose = useCallback((newOpen: boolean) => {
-  if (!newOpen) {
-    setStatus('idle');
-    setErrorMessage(null);
-    disconnect();
-  }
-  onOpenChange(newOpen);
-}, [onOpenChange, disconnect]);
+const handleClose = useCallback(
+  (newOpen: boolean) => {
+    if (!newOpen) {
+      setStatus('idle');
+      setErrorMessage(null);
+      disconnect();
+    }
+    onOpenChange(newOpen);
+  },
+  [onOpenChange, disconnect]
+);
 ```
 
 ### SolanaProvider Setup (existing)
+
 ```typescript
 // Source: apps/dashboard/src/components/providers/solana-provider.tsx
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
@@ -242,6 +263,7 @@ export const SolanaProvider: FC<{ children: ReactNode }> = ({ children }) => {
 ```
 
 ### Existing Database Schema (claim_wallet field)
+
 ```typescript
 // Source: packages/server/src/db/types.ts (RewardClaimRecord)
 export interface RewardClaimRecord {
@@ -253,7 +275,7 @@ export interface RewardClaimRecord {
   multiplier: number;
   final_reward_amount: string;
   status: 'pending' | 'processing' | 'completed' | 'failed';
-  claim_wallet: string | null;  // <-- Wallet used for THIS claim
+  claim_wallet: string | null; // <-- Wallet used for THIS claim
   tx_signature: string | null;
   claimed_at: string | null;
   created_at: string;
@@ -261,6 +283,7 @@ export interface RewardClaimRecord {
 ```
 
 ### API Client Pattern (for new endpoint)
+
 ```typescript
 // Source: apps/dashboard/src/lib/api.ts (pattern for new method)
 async initiateClaim(claimId: string, walletAddress: string): Promise<{
@@ -277,13 +300,14 @@ async initiateClaim(claimId: string, walletAddress: string): Promise<{
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| WalletMultiButton component | useWalletModal + custom button | Always supported | More control over UX |
-| Manual wallet list | Empty wallets array (auto-detect) | Wallet adapter v0.15+ | Simpler setup |
-| Require wallet pre-connection | Connect at action time | Best practice | Better UX |
+| Old Approach                  | Current Approach                  | When Changed          | Impact               |
+| ----------------------------- | --------------------------------- | --------------------- | -------------------- |
+| WalletMultiButton component   | useWalletModal + custom button    | Always supported      | More control over UX |
+| Manual wallet list            | Empty wallets array (auto-detect) | Wallet adapter v0.15+ | Simpler setup        |
+| Require wallet pre-connection | Connect at action time            | Best practice         | Better UX            |
 
 **Deprecated/outdated:**
+
 - Manually listing wallet adapters in WalletProvider: Empty array now auto-detects standard wallets (Phantom, Solflare, Backpack, etc.)
 
 ## Open Questions
@@ -313,19 +337,23 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - Existing codebase: `enrollment-modal.tsx`, `solana-provider.tsx`, `types.ts`
 - CONTEXT.md decisions from /gsd:discuss-phase
 
 ### Secondary (MEDIUM confidence)
+
 - [Solana Cookbook: Connect Wallet React](https://solana.com/developers/cookbook/wallets/connect-wallet-react) - Provider structure
 - [GitHub wallet-adapter APP.md](https://github.com/anza-xyz/wallet-adapter/blob/master/APP.md) - Hook documentation
 
 ### Tertiary (LOW confidence)
+
 - WebSearch for general DeFi claiming UX patterns (verified against existing code patterns)
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - Already installed and used in codebase
 - Architecture: HIGH - Following existing EnrollmentModal pattern
 - Pitfalls: HIGH - Based on existing code patterns and CONTEXT.md decisions

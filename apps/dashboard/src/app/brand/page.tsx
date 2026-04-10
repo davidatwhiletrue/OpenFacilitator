@@ -54,14 +54,30 @@ function CopyButton({ text }: { text: string }) {
       className="p-1 hover:bg-secondary rounded transition-colors"
       title="Copy"
     >
-      {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
+      {copied ? (
+        <Check className="w-4 h-4 text-green-500" />
+      ) : (
+        <Copy className="w-4 h-4 text-muted-foreground" />
+      )}
     </button>
   );
 }
 
-function BadgePreview({ file, width, height, darkBg }: { file: string; width: number; height: number; darkBg?: boolean }) {
+function BadgePreview({
+  file,
+  width,
+  height,
+  darkBg,
+}: {
+  file: string;
+  width: number;
+  height: number;
+  darkBg?: boolean;
+}) {
   return (
-    <div className={`p-6 rounded-lg border ${darkBg ? 'bg-slate-900' : 'bg-secondary/30'} flex items-center justify-center min-h-[100px]`}>
+    <div
+      className={`p-6 rounded-lg border ${darkBg ? 'bg-slate-900' : 'bg-secondary/30'} flex items-center justify-center min-h-[100px]`}
+    >
       <img src={`/badges/${file}`} alt={file} width={width} height={height} />
     </div>
   );
@@ -190,13 +206,20 @@ export default function BrandPage() {
               <div className="bg-slate-900 rounded-lg p-4 font-mono text-sm text-slate-300 overflow-x-auto mb-4">
                 <code>{`<script src="https://openfacilitator.io/badge.js" data-facilitator="your-domain.com"></script>`}</code>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">
-                Options via data attributes:
-              </p>
+              <p className="text-sm text-muted-foreground mb-4">Options via data attributes:</p>
               <ul className="text-sm text-muted-foreground list-disc list-inside space-y-1">
-                <li><code className="text-slate-300">data-facilitator</code> - Your facilitator domain (required)</li>
-                <li><code className="text-slate-300">data-size</code> - &quot;small&quot; | &quot;medium&quot; | &quot;large&quot; (default: medium)</li>
-                <li><code className="text-slate-300">data-theme</code> - &quot;light&quot; | &quot;dark&quot; (default: light)</li>
+                <li>
+                  <code className="text-slate-300">data-facilitator</code> - Your facilitator domain
+                  (required)
+                </li>
+                <li>
+                  <code className="text-slate-300">data-size</code> - &quot;small&quot; |
+                  &quot;medium&quot; | &quot;large&quot; (default: medium)
+                </li>
+                <li>
+                  <code className="text-slate-300">data-theme</code> - &quot;light&quot; |
+                  &quot;dark&quot; (default: light)
+                </li>
               </ul>
             </div>
           </section>
@@ -209,7 +232,9 @@ export default function BrandPage() {
                 Programmatically verify if a facilitator supports refunds:
               </p>
               <div className="bg-slate-900 rounded-lg p-4 font-mono text-sm text-slate-300 overflow-x-auto mb-4">
-                <code>GET https://api.openfacilitator.io/api/verify?facilitator=your-domain.com</code>
+                <code>
+                  GET https://api.openfacilitator.io/api/verify?facilitator=your-domain.com
+                </code>
               </div>
               <p className="text-sm text-muted-foreground mb-4">Response:</p>
               <div className="bg-slate-900 rounded-lg p-4 font-mono text-xs text-slate-300 overflow-x-auto mb-4">

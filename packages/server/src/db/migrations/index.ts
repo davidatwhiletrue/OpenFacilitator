@@ -17,11 +17,7 @@ import { migration as m002 } from './002_campaign_audit_table.js';
 import { migration as m003 } from './003_user_wallets_multi_chain.js';
 
 // Register migrations in order
-const migrations: Migration[] = [
-  m001,
-  m002,
-  m003,
-];
+const migrations: Migration[] = [m001, m002, m003];
 
 /**
  * Run all pending migrations
@@ -38,8 +34,7 @@ export function runMigrations(db: Database.Database): void {
 
   // Get already-run migrations
   const executed = new Set(
-    (db.prepare('SELECT name FROM migrations').all() as { name: string }[])
-      .map(row => row.name)
+    (db.prepare('SELECT name FROM migrations').all() as { name: string }[]).map((row) => row.name)
   );
 
   // Run pending migrations

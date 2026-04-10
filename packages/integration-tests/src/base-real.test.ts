@@ -1,9 +1,9 @@
 /**
  * Real Base (EVM) transaction tests
- * 
+ *
  * These tests create and submit REAL transactions on Base mainnet.
  * Only run these manually with a funded wallet!
- * 
+ *
  * Usage: pnpm test:base
  */
 
@@ -54,7 +54,7 @@ function loadEVMPrivateKey(): Hex | null {
     const key = process.env.TEST_EVM_PRIVATE_KEY;
     return (key.startsWith('0x') ? key : `0x${key}`) as Hex;
   }
-  
+
   // Try loading from a local file
   try {
     const keyPath = path.join(os.homedir(), '.config', 'evm', 'private_key');
@@ -63,7 +63,7 @@ function loadEVMPrivateKey(): Hex | null {
   } catch {
     // File doesn't exist
   }
-  
+
   return null;
 }
 
@@ -75,7 +75,7 @@ async function getUSDCBalance(address: Address): Promise<bigint> {
     chain: base,
     transport: http(BASE_RPC),
   });
-  
+
   try {
     const balance = await client.readContract({
       address: BASE_USDC,
@@ -113,7 +113,7 @@ async function signTransferAuthorization(
 ): Promise<{ authorization: object; signature: Hex }> {
   const account = privateKeyToAccount(privateKey);
   const from = account.address;
-  
+
   // EIP-712 domain for USDC on Base
   const domain = {
     name: 'USD Coin',
@@ -121,7 +121,7 @@ async function signTransferAuthorization(
     chainId: BASE_CHAIN_ID,
     verifyingContract: BASE_USDC,
   };
-  
+
   // ERC-3009 TransferWithAuthorization types
   const types = {
     TransferWithAuthorization: [
@@ -133,7 +133,7 @@ async function signTransferAuthorization(
       { name: 'nonce', type: 'bytes32' },
     ],
   };
-  
+
   const message = {
     from,
     to: params.to,
@@ -142,14 +142,14 @@ async function signTransferAuthorization(
     validBefore: BigInt(params.validBefore),
     nonce: params.nonce,
   };
-  
+
   // Create wallet client for signing
   const walletClient = createWalletClient({
     account,
     chain: base,
     transport: http(BASE_RPC),
   });
-  
+
   // Sign the typed data
   const signature = await walletClient.signTypedData({
     domain,
@@ -157,7 +157,7 @@ async function signTransferAuthorization(
     primaryType: 'TransferWithAuthorization',
     message,
   });
-  
+
   const authorization = {
     from,
     to: params.to,
@@ -166,7 +166,7 @@ async function signTransferAuthorization(
     validBefore: params.validBefore,
     nonce: params.nonce,
   };
-  
+
   return { authorization, signature };
 }
 
@@ -213,15 +213,15 @@ describe('base real transactions', () => {
 
     // Get supported info to find payTo address
     const supported = await facilitator.supported();
-    const baseKind = supported.kinds.find(k => 
-      k.network === 'base' || k.network === 'eip155:8453'
+    const baseKind = supported.kinds.find(
+      (k) => k.network === 'base' || k.network === 'eip155:8453'
     );
-    
+
     // Get payTo from signers (uses wildcard key eip155:*)
     // Note: The free endpoint signer might not be an actual address
     // For testing, we'll use the wallet's own address as payTo (send to self)
     const signerAddr = supported.signers?.['eip155:*']?.[0];
-    
+
     // If signer looks like an address, use it; otherwise use our own wallet
     if (signerAddr && signerAddr.startsWith('0x') && signerAddr.length === 42) {
       payTo = signerAddr;
@@ -230,7 +230,7 @@ describe('base real transactions', () => {
       payTo = walletAddress;
       console.log(`⚠️  Using self-transfer for test (signer: ${signerAddr})`);
     }
-    
+
     console.log(`📬 Pay to: ${payTo}`);
   });
 
@@ -242,7 +242,7 @@ describe('base real transactions', () => {
 
     const now = Math.floor(Date.now() / 1000);
     const nonce = generateNonce();
-    
+
     // Create signed authorization
     const { authorization, signature } = await signTransferAuthorization(privateKey, {
       to: payTo as Address,
@@ -275,9 +275,9 @@ describe('base real transactions', () => {
 
     // Verify
     const result = await facilitator.verify(paymentPayload, requirements);
-    
+
     console.log('📋 Verify result:', result);
-    
+
     expect(result).toBeDefined();
   });
 
@@ -289,7 +289,7 @@ describe('base real transactions', () => {
 
     const now = Math.floor(Date.now() / 1000);
     const nonce = generateNonce();
-    
+
     // Create signed authorization
     const { authorization, signature } = await signTransferAuthorization(privateKey, {
       to: payTo as Address,
@@ -323,18 +323,17 @@ describe('base real transactions', () => {
     // Settle (THIS WILL SPEND REAL USDC!)
     console.log('⚠️  Settling real transaction...');
     const result = await facilitator.settle(paymentPayload, requirements);
-    
+
     console.log('💸 Settle result:', result);
-    
+
     if (result.success) {
       console.log(`✅ Transaction hash: ${result.transaction}`);
       console.log(`   View: https://basescan.org/tx/${result.transaction}`);
     }
-    
+
     expect(result).toBeDefined();
   });
 });
 
 // Run these tests with: pnpm test:base
 // To enable the tests, change describe.skip to describe
-

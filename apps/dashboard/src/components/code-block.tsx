@@ -24,11 +24,10 @@ export async function CodeBlock({ code, lang = 'typescript', filename }: CodeBlo
           <span className="text-xs text-muted-foreground ml-2">{filename}</span>
         </div>
       )}
-      <div 
+      <div
         className="p-4 text-sm overflow-x-auto [&_pre]:!bg-transparent [&_pre]:!m-0 [&_code]:!bg-transparent"
-        dangerouslySetInnerHTML={{ __html: html }} 
+        dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>
   );
 }
-

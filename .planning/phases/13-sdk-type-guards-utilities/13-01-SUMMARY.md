@@ -29,15 +29,15 @@ key-files:
     - packages/sdk/src/index.ts
 
 key-decisions:
-  - "PaymentPayload guards check x402Version discriminant (v1=1, v2=2)"
-  - "PaymentRequirements guards use field presence (maxAmountRequired for V1, amount without maxAmountRequired for V2)"
-  - "getVersion returns literal type 1 | 2 (not number) for switch exhaustiveness"
-  - "All guards accept unknown type and safely handle null/undefined"
+  - 'PaymentPayload guards check x402Version discriminant (v1=1, v2=2)'
+  - 'PaymentRequirements guards use field presence (maxAmountRequired for V1, amount without maxAmountRequired for V2)'
+  - 'getVersion returns literal type 1 | 2 (not number) for switch exhaustiveness'
+  - 'All guards accept unknown type and safely handle null/undefined'
 
 patterns-established:
   - "Type guards: Accept unknown, return 'value is Type', null-safe checks first"
-  - "Extraction utilities: Accept union type, return version-agnostic data"
-  - "assertNever: Parameter type never, return type never, throws Error with JSON.stringify"
+  - 'Extraction utilities: Accept union type, return version-agnostic data'
+  - 'assertNever: Parameter type never, return type never, throws Error with JSON.stringify'
 
 # Metrics
 duration: 1min 28s
@@ -57,6 +57,7 @@ completed: 2026-01-21
 - **Files modified:** 2
 
 ## Accomplishments
+
 - Type guards (isPaymentPayloadV1, isPaymentPayloadV2, isPaymentRequirementsV1, isPaymentRequirementsV2) enable compile-time type narrowing
 - Version-agnostic utilities (getSchemeNetwork, getVersion) provide safe access to common fields
 - Exhaustiveness checking with assertNever prevents unhandled union cases at compile time
@@ -69,6 +70,7 @@ Each task was committed atomically:
 2. **Task 2: Add extraction utilities and exhaustiveness helper** - `15704a1` (feat)
 
 ## Files Created/Modified
+
 - `packages/sdk/src/utils.ts` - Added 7 new exports: 4 type guards, 2 extraction utilities, 1 exhaustiveness helper
 - `packages/sdk/src/index.ts` - Exported all new utilities and versioned types (PaymentPayloadV1, PaymentPayloadV2, PaymentRequirementsV1, PaymentRequirementsV2)
 
@@ -106,6 +108,7 @@ None - no external service configuration required.
 SDK type guards and utilities complete. Ready for documentation (Phase 14).
 
 Key exports available:
+
 - `isPaymentPayloadV1`, `isPaymentPayloadV2` - PaymentPayload narrowing
 - `isPaymentRequirementsV1`, `isPaymentRequirementsV2` - PaymentRequirements narrowing
 - `getSchemeNetwork` - Version-agnostic extraction
@@ -115,5 +118,6 @@ Key exports available:
 All utilities handle edge cases (null/undefined) safely. TypeScript compilation passes with zero errors.
 
 ---
-*Phase: 13-sdk-type-guards-utilities*
-*Completed: 2026-01-21*
+
+_Phase: 13-sdk-type-guards-utilities_
+_Completed: 2026-01-21_

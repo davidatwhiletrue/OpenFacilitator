@@ -27,8 +27,8 @@ export function RewardsDashboard() {
               className="text-primary hover:underline"
             >
               $OPEN
-            </a>
-            {' '}by processing your application's x402 payments with OpenFacilitator.
+            </a>{' '}
+            by processing your application's x402 payments with OpenFacilitator.
           </p>
         </div>
         {isAdmin && (

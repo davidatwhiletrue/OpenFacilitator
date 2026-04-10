@@ -40,7 +40,10 @@ function getTrustedOrigins(): string[] {
 
   // Add any additional trusted origins (comma-separated)
   if (additionalOrigins) {
-    const extraOrigins = additionalOrigins.split(',').map(o => o.trim()).filter(Boolean);
+    const extraOrigins = additionalOrigins
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean);
     for (const origin of extraOrigins) {
       if (!origins.includes(origin)) {
         origins.push(origin);

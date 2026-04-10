@@ -66,10 +66,7 @@ export function FeaturesSpotlight({
         </div>
       </div>
 
-      <EnrollmentModal
-        open={enrollmentOpen}
-        onOpenChange={setEnrollmentOpen}
-      />
+      <EnrollmentModal open={enrollmentOpen} onOpenChange={setEnrollmentOpen} />
     </>
   );
 }

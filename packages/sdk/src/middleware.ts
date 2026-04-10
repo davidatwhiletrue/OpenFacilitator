@@ -327,17 +327,16 @@ export function createPaymentContext(
 
   // Amount: try payload.authorization.amount, then fall back to requirements
   // Support both v1 (maxAmountRequired) and v2 (amount) requirement formats
-  const amount = (authorization?.amount as string) ||
-                 (payload?.amount as string) ||
-                 requirements?.amount ||
-                 requirements?.maxAmountRequired ||
-                 '0';
+  const amount =
+    (authorization?.amount as string) ||
+    (payload?.amount as string) ||
+    requirements?.amount ||
+    requirements?.maxAmountRequired ||
+    '0';
 
   // Asset: try payload.authorization.asset, then fall back to requirements
-  const asset = (authorization?.asset as string) ||
-                (payload?.asset as string) ||
-                requirements?.asset ||
-                '';
+  const asset =
+    (authorization?.asset as string) || (payload?.asset as string) || requirements?.asset || '';
 
   return {
     transactionHash: settleResponse.transaction,
@@ -354,7 +353,12 @@ export interface PaymentMiddlewareConfig {
   /** Facilitator instance or URL */
   facilitator: OpenFacilitator | string;
   /** Function to get payment requirements for the request (single or multiple for multi-network) */
-  getRequirements: (req: unknown) => PaymentRequirements | PaymentRequirements[] | Promise<PaymentRequirements | PaymentRequirements[]>;
+  getRequirements: (
+    req: unknown
+  ) =>
+    | PaymentRequirements
+    | PaymentRequirements[]
+    | Promise<PaymentRequirements | PaymentRequirements[]>;
   /** Optional: Refund protection config (enables auto failure reporting) */
   refundProtection?: MiddlewareRefundConfig;
   /** Optional: Custom 402 response handler */
@@ -395,12 +399,17 @@ export interface PaymentMiddlewareConfig {
  * ```
  */
 export function createPaymentMiddleware(config: PaymentMiddlewareConfig) {
-  const facilitator = typeof config.facilitator === 'string'
-    ? new OpenFacilitator({ url: config.facilitator })
-    : config.facilitator;
+  const facilitator =
+    typeof config.facilitator === 'string'
+      ? new OpenFacilitator({ url: config.facilitator })
+      : config.facilitator;
 
   return async (
-    req: { headers: Record<string, string | string[] | undefined>; url?: string; paymentContext?: PaymentContext },
+    req: {
+      headers: Record<string, string | string[] | undefined>;
+      url?: string;
+      paymentContext?: PaymentContext;
+    },
     res: {
       status: (code: number) => { json: (body: unknown) => void };
       locals?: Record<string, unknown>;
@@ -410,7 +419,9 @@ export function createPaymentMiddleware(config: PaymentMiddlewareConfig) {
     try {
       // Get requirements for this request (may be single or array)
       const rawRequirements = await config.getRequirements(req);
-      const requirementsArray = Array.isArray(rawRequirements) ? rawRequirements : [rawRequirements];
+      const requirementsArray = Array.isArray(rawRequirements)
+        ? rawRequirements
+        : [rawRequirements];
 
       // Build x402 v2 accepts array once for all 402 responses (normalizes v1 → v2)
       const accepts = requirementsArray.map((requirements) => {
@@ -425,7 +436,10 @@ export function createPaymentMiddleware(config: PaymentMiddlewareConfig) {
           scheme: requirements.scheme,
           network: requirements.network,
           // Normalize v1 maxAmountRequired → v2 amount
-          amount: 'maxAmountRequired' in requirements ? requirements.maxAmountRequired : requirements.amount,
+          amount:
+            'maxAmountRequired' in requirements
+              ? requirements.maxAmountRequired
+              : requirements.amount,
           asset: requirements.asset,
           payTo: requirements.payTo,
           maxTimeoutSeconds: requirements.maxTimeoutSeconds || 300,
@@ -466,10 +480,12 @@ export function createPaymentMiddleware(config: PaymentMiddlewareConfig) {
 
       // Find matching requirements based on payment network
       // v1 has network at top level, v2 has it in accepted.network
-      const paymentNetwork = paymentPayload.x402Version === 2
-        ? (paymentPayload as { accepted?: { network?: string } }).accepted?.network
-        : (paymentPayload as { network?: string }).network;
-      const requirements = requirementsArray.find((r) => r.network === paymentNetwork) || requirementsArray[0];
+      const paymentNetwork =
+        paymentPayload.x402Version === 2
+          ? (paymentPayload as { accepted?: { network?: string } }).accepted?.network
+          : (paymentPayload as { network?: string }).network;
+      const requirements =
+        requirementsArray.find((r) => r.network === paymentNetwork) || requirementsArray[0];
 
       // Verify payment
       const verifyResult = await facilitator.verify(paymentPayload, requirements);
@@ -496,7 +512,11 @@ export function createPaymentMiddleware(config: PaymentMiddlewareConfig) {
       }
 
       // Create payment context
-      const paymentContext = createPaymentContext(settleResult, paymentPayload as unknown as Record<string, unknown>, requirements);
+      const paymentContext = createPaymentContext(
+        settleResult,
+        paymentPayload as unknown as Record<string, unknown>,
+        requirements
+      );
 
       // Attach to request and res.locals
       req.paymentContext = paymentContext;
@@ -558,7 +578,12 @@ export interface HonoPaymentConfig {
   /** Facilitator instance or URL */
   facilitator: OpenFacilitator | string;
   /** Function to get payment requirements for the request (single or multiple for multi-network) */
-  getRequirements: (c: HonoContext) => PaymentRequirements | PaymentRequirements[] | Promise<PaymentRequirements | PaymentRequirements[]>;
+  getRequirements: (
+    c: HonoContext
+  ) =>
+    | PaymentRequirements
+    | PaymentRequirements[]
+    | Promise<PaymentRequirements | PaymentRequirements[]>;
   /** Optional: Refund protection config */
   refundProtection?: MiddlewareRefundConfig;
 }
@@ -594,9 +619,10 @@ export interface HonoPaymentConfig {
  * ```
  */
 export function honoPaymentMiddleware(config: HonoPaymentConfig) {
-  const facilitator = typeof config.facilitator === 'string'
-    ? new OpenFacilitator({ url: config.facilitator })
-    : config.facilitator;
+  const facilitator =
+    typeof config.facilitator === 'string'
+      ? new OpenFacilitator({ url: config.facilitator })
+      : config.facilitator;
 
   return async (
     c: HonoContext & {
@@ -622,7 +648,10 @@ export function honoPaymentMiddleware(config: HonoPaymentConfig) {
         scheme: requirements.scheme,
         network: requirements.network,
         // Normalize v1 maxAmountRequired → v2 amount
-        amount: 'maxAmountRequired' in requirements ? requirements.maxAmountRequired : requirements.amount,
+        amount:
+          'maxAmountRequired' in requirements
+            ? requirements.maxAmountRequired
+            : requirements.amount,
         asset: requirements.asset,
         payTo: requirements.payTo,
         maxTimeoutSeconds: requirements.maxTimeoutSeconds || 300,
@@ -634,11 +663,14 @@ export function honoPaymentMiddleware(config: HonoPaymentConfig) {
     const paymentString = c.req.header('x-payment');
 
     if (!paymentString) {
-      return c.json({
-        x402Version: 2,
-        error: 'Payment Required',
-        accepts,
-      }, 402);
+      return c.json(
+        {
+          x402Version: 2,
+          error: 'Payment Required',
+          accepts,
+        },
+        402
+      );
     }
 
     // Parse payment payload (base64 encoded JSON)
@@ -655,35 +687,47 @@ export function honoPaymentMiddleware(config: HonoPaymentConfig) {
 
     // Find matching requirements based on payment network
     // v1 has network at top level, v2 has it in accepted.network
-    const paymentNetwork = paymentPayload.x402Version === 2
-      ? (paymentPayload as { accepted?: { network?: string } }).accepted?.network
-      : (paymentPayload as { network?: string }).network;
-    const requirements = requirementsArray.find((r) => r.network === paymentNetwork) || requirementsArray[0];
+    const paymentNetwork =
+      paymentPayload.x402Version === 2
+        ? (paymentPayload as { accepted?: { network?: string } }).accepted?.network
+        : (paymentPayload as { network?: string }).network;
+    const requirements =
+      requirementsArray.find((r) => r.network === paymentNetwork) || requirementsArray[0];
 
     // Verify payment
     const verifyResult = await facilitator.verify(paymentPayload, requirements);
     if (!verifyResult.isValid) {
-      return c.json({
-        x402Version: 2,
-        error: 'Payment verification failed',
-        reason: verifyResult.invalidReason,
-        accepts,
-      }, 402);
+      return c.json(
+        {
+          x402Version: 2,
+          error: 'Payment verification failed',
+          reason: verifyResult.invalidReason,
+          accepts,
+        },
+        402
+      );
     }
 
     // Settle payment
     const settleResult = await facilitator.settle(paymentPayload, requirements);
     if (!settleResult.success) {
-      return c.json({
-        x402Version: 2,
-        error: 'Payment settlement failed',
-        reason: settleResult.errorReason,
-        accepts,
-      }, 402);
+      return c.json(
+        {
+          x402Version: 2,
+          error: 'Payment settlement failed',
+          reason: settleResult.errorReason,
+          accepts,
+        },
+        402
+      );
     }
 
     // Create and attach payment context
-    const paymentContext = createPaymentContext(settleResult, paymentPayload as unknown as Record<string, unknown>, requirements);
+    const paymentContext = createPaymentContext(
+      settleResult,
+      paymentPayload as unknown as Record<string, unknown>,
+      requirements
+    );
     c.set('paymentContext', paymentContext);
 
     // Handle with optional refund protection

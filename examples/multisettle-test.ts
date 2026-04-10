@@ -1,14 +1,14 @@
 /**
  * Multi-Settle Test Script
- * 
+ *
  * This script demonstrates and tests the multi-settle feature of OpenFacilitator.
  * It creates a single signed authorization for a spending cap and then settles
  * multiple payments to different recipients.
- * 
+ *
  * Usage:
  *   pnpm multisettle              # Uses default test facilitator
  *   pnpm multisettle:local        # Uses local dev server
- * 
+ *
  * Environment variables:
  *   FACILITATOR_URL    - Base URL of the facilitator (default: https://free.openfacilitator.io)
  *   PAYER_PRIVATE_KEY  - Private key of the payer wallet (will generate if not set)
@@ -40,16 +40,16 @@ const NETWORK = process.env.NETWORK || 'base-sepolia';
 
 // Token addresses (USDC)
 const USDC_ADDRESSES: Record<string, Address> = {
-  'base': '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+  base: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
   'base-sepolia': '0x036CbD53842c5426634e7929541eC2318f3dCF7e',
-  'sepolia': '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
+  sepolia: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
 };
 
 // Chain configs
 const CHAINS: Record<string, { chain: typeof baseSepolia; rpcUrl: string }> = {
-  'base': { chain: base, rpcUrl: 'https://mainnet.base.org' },
+  base: { chain: base, rpcUrl: 'https://mainnet.base.org' },
   'base-sepolia': { chain: baseSepolia, rpcUrl: 'https://sepolia.base.org' },
-  'sepolia': { chain: sepolia, rpcUrl: 'https://rpc.sepolia.org' },
+  sepolia: { chain: sepolia, rpcUrl: 'https://rpc.sepolia.org' },
 };
 
 // Test recipient addresses (random addresses for testing)
@@ -64,7 +64,9 @@ const TEST_RECIPIENTS: Address[] = [
 const TRANSFER_WITH_AUTHORIZATION_TYPEHASH = keccak256(
   encodePacked(
     ['string'],
-    ['TransferWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce)']
+    [
+      'TransferWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce)',
+    ]
   )
 );
 
@@ -95,7 +97,7 @@ function formatUSDC(amount: string): string {
 }
 
 async function sleep(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // ============================================
@@ -178,7 +180,7 @@ async function apiCall<T>(
   body?: unknown
 ): Promise<T> {
   const url = `${FACILITATOR_URL}${endpoint}`;
-  
+
   const options: RequestInit = {
     method,
     headers: {
@@ -226,7 +228,7 @@ async function testMultiSettle() {
   // Get or generate payer private key
   const payerPrivateKey = (process.env.PAYER_PRIVATE_KEY as Hex) || generatePrivateKey();
   const payerAccount = privateKeyToAccount(payerPrivateKey);
-  
+
   log('Payer wallet', {
     address: payerAccount.address,
     privateKey: payerPrivateKey.slice(0, 10) + '...',
@@ -234,9 +236,9 @@ async function testMultiSettle() {
 
   // Get facilitator info to know where to send funds
   log('Fetching facilitator supported tokens...');
-  const supported = await apiCall<{ kinds: Array<{ network: string; asset: string; extra?: { feePayer?: string } }> }>(
-    '/supported'
-  );
+  const supported = await apiCall<{
+    kinds: Array<{ network: string; asset: string; extra?: { feePayer?: string } }>;
+  }>('/supported');
   log('Supported payment types', supported);
 
   // For multi-settle, the 'to' address in the authorization should be the facilitator wallet
@@ -340,8 +342,10 @@ async function testMultiSettle() {
     ];
 
     for (const settlement of settlements) {
-      log(`Settling ${formatUSDC(settlement.amount)} to ${settlement.name} (${settlement.recipient.slice(0, 10)}...)...`);
-      
+      log(
+        `Settling ${formatUSDC(settlement.amount)} to ${settlement.name} (${settlement.recipient.slice(0, 10)}...)...`
+      );
+
       try {
         const settleResponse = await apiCall<{
           success: boolean;
@@ -481,7 +485,6 @@ async function testMultiSettle() {
     } catch (err) {
       success('Correctly rejected with error');
     }
-
   } catch (err) {
     error('Test failed with error', err);
   }
@@ -496,4 +499,3 @@ async function testMultiSettle() {
 // ============================================
 
 testMultiSettle().catch(console.error);
-

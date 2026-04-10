@@ -20,9 +20,9 @@ affects: [10-03-claim-history, frontend-claim-flow]
 tech-stack:
   added: []
   patterns:
-    - "Atomic claim execution (wallet -> transfer -> complete)"
-    - "Error categorization (permanent vs transient)"
-    - "Single-signer SPL transfer (rewards wallet)"
+    - 'Atomic claim execution (wallet -> transfer -> complete)'
+    - 'Error categorization (permanent vs transient)'
+    - 'Single-signer SPL transfer (rewards wallet)'
 
 key-files:
   created:
@@ -31,13 +31,13 @@ key-files:
     - packages/server/src/routes/rewards.ts
 
 key-decisions:
-  - "D-10-02-001: Combined initiate + execute into single atomic endpoint"
-  - "D-10-02-002: Rewards wallet pays for both transfer and ATA creation fees"
-  - "D-10-02-003: Transient errors revert to pending for retry, permanent errors mark failed"
+  - 'D-10-02-001: Combined initiate + execute into single atomic endpoint'
+  - 'D-10-02-002: Rewards wallet pays for both transfer and ATA creation fees'
+  - 'D-10-02-003: Transient errors revert to pending for retry, permanent errors mark failed'
 
 patterns-established:
-  - "SPL transfer service pattern: validate env, create connection, build tx, sign, send"
-  - "Error categorization for claim retry logic"
+  - 'SPL transfer service pattern: validate env, create connection, build tx, sign, send'
+  - 'Error categorization for claim retry logic'
 
 # Metrics
 duration: 1m 43s
@@ -78,10 +78,10 @@ Each task was committed atomically:
 
 ## Decisions Made
 
-| ID | Decision | Rationale |
-|----|----------|-----------|
-| D-10-02-001 | Combined initiate + execute into single atomic endpoint | User clicks once, no two-step process required |
-| D-10-02-002 | Rewards wallet pays for ATA creation | Better UX - user doesn't need SOL for their first claim |
+| ID          | Decision                                                  | Rationale                                                  |
+| ----------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| D-10-02-001 | Combined initiate + execute into single atomic endpoint   | User clicks once, no two-step process required             |
+| D-10-02-002 | Rewards wallet pays for ATA creation                      | Better UX - user doesn't need SOL for their first claim    |
 | D-10-02-003 | Transient errors revert to pending, permanent mark failed | Allows retry without losing claim_wallet on network issues |
 
 ## Deviations from Plan
@@ -96,11 +96,11 @@ None
 
 **External services require manual configuration.** Environment variables needed:
 
-| Variable | Source | Required |
-|----------|--------|----------|
-| `REWARDS_WALLET_PRIVATE_KEY` | Base58 encoded private key of wallet holding $OPEN tokens | Yes |
-| `OPEN_TOKEN_MINT` | $OPEN SPL token mint address on Solana mainnet | Yes |
-| `SOLANA_RPC_URL` | Solana RPC endpoint (e.g., Helius, QuickNode) | Optional (defaults to mainnet-beta) |
+| Variable                     | Source                                                    | Required                            |
+| ---------------------------- | --------------------------------------------------------- | ----------------------------------- |
+| `REWARDS_WALLET_PRIVATE_KEY` | Base58 encoded private key of wallet holding $OPEN tokens | Yes                                 |
+| `OPEN_TOKEN_MINT`            | $OPEN SPL token mint address on Solana mainnet            | Yes                                 |
+| `SOLANA_RPC_URL`             | Solana RPC endpoint (e.g., Helius, QuickNode)             | Optional (defaults to mainnet-beta) |
 
 **Note:** Without these env vars configured, claim execution will return a clear error message about missing configuration. Claims remain in 'pending' status until configuration is complete.
 
@@ -112,5 +112,6 @@ None
 - Frontend can show Solscan links using tx_signature
 
 ---
-*Phase: 10-claims-engine*
-*Completed: 2026-01-20*
+
+_Phase: 10-claims-engine_
+_Completed: 2026-01-20_

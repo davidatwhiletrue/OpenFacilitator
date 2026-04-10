@@ -12,7 +12,15 @@ import { Button } from '@/components/ui/button';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useWalletModal } from '@solana/wallet-adapter-react-ui';
 import { api } from '@/lib/api';
-import { Loader2, CheckCircle, AlertCircle, Wallet, ExternalLink, Gift, Twitter } from 'lucide-react';
+import {
+  Loader2,
+  CheckCircle,
+  AlertCircle,
+  Wallet,
+  ExternalLink,
+  Gift,
+  Twitter,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface ClaimModalProps {
@@ -135,9 +143,7 @@ export function ClaimModal({
         setStatus('error');
       }
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : 'Failed to initiate claim'
-      );
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to initiate claim');
       setStatus('error');
     }
   }, [publicKey, claimId, onSuccess]);
@@ -188,8 +194,8 @@ export function ClaimModal({
                   {formatTokenAmount(rewardAmount)} $OPEN
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Connect your Solana wallet to claim your reward.
-                  Tokens will be sent to the connected wallet.
+                  Connect your Solana wallet to claim your reward. Tokens will be sent to the
+                  connected wallet.
                 </p>
               </div>
               <Button onClick={handleConnect} className="w-full">
@@ -202,9 +208,7 @@ export function ClaimModal({
           {status === 'connecting' && (
             <>
               <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
-              <p className="text-center text-muted-foreground">
-                Connecting wallet...
-              </p>
+              <p className="text-center text-muted-foreground">Connecting wallet...</p>
             </>
           )}
 
@@ -214,9 +218,7 @@ export function ClaimModal({
                 <Wallet className="h-8 w-8 text-primary" />
               </div>
               <div className="text-center mb-6 w-full">
-                <p className="text-sm text-muted-foreground mb-2">
-                  Tokens will be sent to:
-                </p>
+                <p className="text-sm text-muted-foreground mb-2">Tokens will be sent to:</p>
                 <p className="font-mono text-sm bg-muted px-3 py-2 rounded-md break-all">
                   {publicKey.toBase58()}
                 </p>
@@ -240,9 +242,7 @@ export function ClaimModal({
           {status === 'processing' && (
             <>
               <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
-              <p className="text-center text-muted-foreground">
-                Processing your claim...
-              </p>
+              <p className="text-center text-muted-foreground">Processing your claim...</p>
             </>
           )}
 
@@ -260,9 +260,7 @@ export function ClaimModal({
                   {formatTokenAmount(rewardAmount)} $OPEN
                 </p>
               </div>
-              <p className="text-center text-sm text-muted-foreground mb-1">
-                Will be sent to:
-              </p>
+              <p className="text-center text-sm text-muted-foreground mb-1">Will be sent to:</p>
               <a
                 href={`https://solscan.io/account/${claimedWallet}`}
                 target="_blank"

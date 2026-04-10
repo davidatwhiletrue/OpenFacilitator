@@ -17,31 +17,36 @@ The primary work is enhancing the existing components to match the CONTEXT.md de
 The established libraries/tools for this domain:
 
 ### Core (Already Installed)
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| React | ^19.0.0 | Component framework | Project standard |
-| @radix-ui/react-dialog | ^1.1.4 | Modal dialogs | Already used for EnrollmentModal |
-| @radix-ui/react-dropdown-menu | ^2.1.4 | Three-dot menus | Already used throughout codebase |
-| lucide-react | ^0.468.0 | Icons | Project standard |
-| class-variance-authority | ^0.7.1 | Variant styling | Used in Badge, Button components |
+
+| Library                       | Version  | Purpose             | Why Standard                     |
+| ----------------------------- | -------- | ------------------- | -------------------------------- |
+| React                         | ^19.0.0  | Component framework | Project standard                 |
+| @radix-ui/react-dialog        | ^1.1.4   | Modal dialogs       | Already used for EnrollmentModal |
+| @radix-ui/react-dropdown-menu | ^2.1.4   | Three-dot menus     | Already used throughout codebase |
+| lucide-react                  | ^0.468.0 | Icons               | Project standard                 |
+| class-variance-authority      | ^0.7.1   | Variant styling     | Used in Badge, Button components |
 
 ### Supporting (Need to Add)
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| @radix-ui/react-alert-dialog | ^1.1.4 | Confirmation dialogs | Destructive actions like remove |
+
+| Library                      | Version | Purpose              | When to Use                     |
+| ---------------------------- | ------- | -------------------- | ------------------------------- |
+| @radix-ui/react-alert-dialog | ^1.1.4  | Confirmation dialogs | Destructive actions like remove |
 
 **Why AlertDialog over Dialog:**
+
 - AlertDialog prevents accidental dismissal via overlay click or escape key
 - Appropriate for destructive confirmation flows
 - Radix provides accessible implementation
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| AlertDialog | Browser confirm() | Already used in products-section.tsx; acceptable but less polished |
-| AlertDialog | Dialog with custom handling | More code, less accessibility |
+
+| Instead of  | Could Use                   | Tradeoff                                                           |
+| ----------- | --------------------------- | ------------------------------------------------------------------ |
+| AlertDialog | Browser confirm()           | Already used in products-section.tsx; acceptable but less polished |
+| AlertDialog | Dialog with custom handling | More code, less accessibility                                      |
 
 **Installation:**
+
 ```bash
 cd apps/dashboard && npm install @radix-ui/react-alert-dialog
 ```
@@ -49,6 +54,7 @@ cd apps/dashboard && npm install @radix-ui/react-alert-dialog
 ## Architecture Patterns
 
 ### Recommended Component Structure
+
 ```
 src/components/rewards/
   address-card.tsx          # Existing - enhance with menu, status styling
@@ -58,9 +64,11 @@ src/components/rewards/
 ```
 
 ### Pattern 1: Grouped Address List
+
 **What:** Addresses displayed in chain-specific sections (Solana first, then EVM)
 **When to use:** When rendering the address list
 **Example:**
+
 ```typescript
 // Group addresses by chain type
 const solanaAddresses = addresses.filter(a => a.chain_type === 'solana');
@@ -76,9 +84,11 @@ const evmAddresses = addresses.filter(a => a.chain_type === 'evm');
 ```
 
 ### Pattern 2: Three-Dot Menu Pattern
+
 **What:** DropdownMenu triggered by MoreVertical icon button
 **When to use:** Card actions that include destructive options
 **Example (from existing codebase):**
+
 ```typescript
 // Source: src/components/products-section.tsx lines 654-694
 <DropdownMenu>
@@ -101,9 +111,11 @@ const evmAddresses = addresses.filter(a => a.chain_type === 'evm');
 ```
 
 ### Pattern 3: AlertDialog for Destructive Confirmation
+
 **What:** Radix AlertDialog with cancel/confirm buttons
 **When to use:** Before destructive actions (removal)
 **Example:**
+
 ```typescript
 // Create src/components/ui/alert-dialog.tsx following shadcn pattern
 // Then use in component:
@@ -126,9 +138,11 @@ const evmAddresses = addresses.filter(a => a.chain_type === 'evm');
 ```
 
 ### Pattern 4: Status Badge Pattern
+
 **What:** Color-coded badges with icons for verification status
 **When to use:** Indicating verified vs pending status
 **Example (from existing address-card.tsx):**
+
 ```typescript
 {isVerified ? (
   <span className="inline-flex items-center gap-1 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-2 py-0.5 rounded">
@@ -144,6 +158,7 @@ const evmAddresses = addresses.filter(a => a.chain_type === 'evm');
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Direct delete without confirmation:** Always confirm destructive actions via dialog
 - **Exposed delete icon:** Use three-dot menu to hide destructive actions
 - **Mixing styles:** Use existing color tokens (green-100/green-900, yellow-100/yellow-900) not arbitrary colors
@@ -152,43 +167,48 @@ const evmAddresses = addresses.filter(a => a.chain_type === 'evm');
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Dropdown menu | Custom div with click handlers | @radix-ui/react-dropdown-menu | Focus management, keyboard navigation, click-outside |
-| Confirmation dialog | window.confirm() or custom | @radix-ui/react-alert-dialog | Accessible, prevents accidental dismissal |
-| Status badges | Custom styled spans | Existing badge pattern from address-card.tsx | Consistency with dark mode support |
-| Address truncation | Manual string slicing | Existing pattern: `${addr.slice(0,6)}...${addr.slice(-4)}` | Already tested format |
-| Chain icons | Custom SVGs | Wallet icon with chain label | Simpler, already established pattern |
+| Problem             | Don't Build                    | Use Instead                                                | Why                                                  |
+| ------------------- | ------------------------------ | ---------------------------------------------------------- | ---------------------------------------------------- |
+| Dropdown menu       | Custom div with click handlers | @radix-ui/react-dropdown-menu                              | Focus management, keyboard navigation, click-outside |
+| Confirmation dialog | window.confirm() or custom     | @radix-ui/react-alert-dialog                               | Accessible, prevents accidental dismissal            |
+| Status badges       | Custom styled spans            | Existing badge pattern from address-card.tsx               | Consistency with dark mode support                   |
+| Address truncation  | Manual string slicing          | Existing pattern: `${addr.slice(0,6)}...${addr.slice(-4)}` | Already tested format                                |
+| Chain icons         | Custom SVGs                    | Wallet icon with chain label                               | Simpler, already established pattern                 |
 
 **Key insight:** The existing codebase has solved most UI patterns already. Copy patterns from `products-section.tsx`, `refund-wallets.tsx`, and `subscription-confirm-dialog.tsx`.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Forgetting Dark Mode Support
+
 **What goes wrong:** Status badges look wrong in dark mode
 **Why it happens:** Using only light mode colors like `bg-green-100`
 **How to avoid:** Always pair with dark variants: `bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400`
 **Warning signs:** Testing only in light mode
 
 ### Pitfall 2: Not Updating Auth Context After Removal
+
 **What goes wrong:** UI shows stale enrollment status after last address removed
 **Why it happens:** Only updating local state, not refetching auth context
 **How to avoid:** Call `refetchRewardsStatus()` from auth context after delete
 **Warning signs:** Auth provider's `isEnrolled` stays true when all addresses removed
 
 ### Pitfall 3: Address Limit Not Enforced in UI
+
 **What goes wrong:** Users can attempt to add addresses when at limit
 **Why it happens:** Only backend enforces limit, UI doesn't disable add button
 **How to avoid:** Pass address count to AddressList, disable add when count >= 5
 **Warning signs:** Error messages after clicking add at limit
 
 ### Pitfall 4: Missing Loading States on Remove
+
 **What goes wrong:** User clicks remove multiple times, duplicate requests
 **Why it happens:** No loading indicator during async operation
 **How to avoid:** Track `removingId` state, disable button during removal
 **Warning signs:** Double-delete API calls in network tab
 
 ### Pitfall 5: Lost Address on Verify Flow
+
 **What goes wrong:** Unverified address loses verify button after modal closes
 **Why it happens:** Re-adding from enrollment modal instead of verifying existing
 **How to avoid:** Verify button triggers enrollment modal in verify mode for that address
@@ -199,6 +219,7 @@ Problems that look simple but have existing solutions:
 Verified patterns from existing codebase:
 
 ### Empty State Pattern
+
 ```typescript
 // Source: src/components/empty-state.tsx
 // Adapt for addresses:
@@ -218,6 +239,7 @@ Verified patterns from existing codebase:
 ```
 
 ### Address Count with Limit Display
+
 ```typescript
 // Source: Pattern from CONTEXT.md decision
 const ADDRESS_LIMIT = 5; // From D-03-01-001
@@ -242,6 +264,7 @@ const ADDRESS_LIMIT = 5; // From D-03-01-001
 ```
 
 ### Pending Verification Warning Banner
+
 ```typescript
 // For when all addresses are unverified
 const hasVerified = addresses.some(a => a.verification_status === 'verified');
@@ -264,6 +287,7 @@ const hasVerified = addresses.some(a => a.verification_status === 'verified');
 ```
 
 ### Unverified Card Styling (Dimmed)
+
 ```typescript
 // Add opacity and warning to unverified cards
 <div className={cn(
@@ -280,6 +304,7 @@ const hasVerified = addresses.some(a => a.verification_status === 'verified');
 ```
 
 ### Last Address Warning in Remove Dialog
+
 ```typescript
 // Check if this is the last verified address
 const isLastVerified = addresses.filter(a =>
@@ -300,12 +325,13 @@ const isLastVerified = addresses.filter(a =>
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Browser confirm() | Radix AlertDialog | Adopted in codebase | Better UX, accessibility |
-| Inline delete buttons | Three-dot menu | Design decision | Cleaner UI, prevents accidents |
+| Old Approach          | Current Approach  | When Changed        | Impact                         |
+| --------------------- | ----------------- | ------------------- | ------------------------------ |
+| Browser confirm()     | Radix AlertDialog | Adopted in codebase | Better UX, accessibility       |
+| Inline delete buttons | Three-dot menu    | Design decision     | Cleaner UI, prevents accidents |
 
 **Deprecated/outdated:**
+
 - None identified - codebase patterns are current
 
 ## Open Questions
@@ -325,6 +351,7 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - `/Users/rawgroundbeef/Projects/openfacilitator/apps/dashboard/src/components/rewards/address-card.tsx` - Existing component patterns
 - `/Users/rawgroundbeef/Projects/openfacilitator/apps/dashboard/src/components/rewards/address-list.tsx` - Existing list component
 - `/Users/rawgroundbeef/Projects/openfacilitator/apps/dashboard/src/components/ui/dropdown-menu.tsx` - Radix DropdownMenu wrapper
@@ -333,12 +360,14 @@ Things that couldn't be fully resolved:
 - `/Users/rawgroundbeef/Projects/openfacilitator/apps/dashboard/src/lib/api.ts` - API methods available
 
 ### Secondary (MEDIUM confidence)
+
 - Radix UI documentation - AlertDialog component API
 - `.planning/phases/05-address-ui/05-CONTEXT.md` - User decisions
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - Verified against existing package.json and components
 - Architecture: HIGH - Directly derived from existing codebase patterns
 - Pitfalls: HIGH - Based on codebase patterns and CONTEXT.md decisions

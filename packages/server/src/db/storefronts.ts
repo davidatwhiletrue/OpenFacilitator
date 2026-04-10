@@ -52,7 +52,10 @@ export function getStorefrontById(id: string): StorefrontRecord | undefined {
   return stmt.get(id) as StorefrontRecord | undefined;
 }
 
-export function getStorefrontBySlug(facilitatorId: string, slug: string): StorefrontRecord | undefined {
+export function getStorefrontBySlug(
+  facilitatorId: string,
+  slug: string
+): StorefrontRecord | undefined {
   const db = getDatabase();
   const stmt = db.prepare('SELECT * FROM storefronts WHERE facilitator_id = ? AND slug = ?');
   return stmt.get(facilitatorId, slug) as StorefrontRecord | undefined;
@@ -60,7 +63,9 @@ export function getStorefrontBySlug(facilitatorId: string, slug: string): Storef
 
 export function getStorefrontsByFacilitator(facilitatorId: string): StorefrontRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM storefronts WHERE facilitator_id = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM storefronts WHERE facilitator_id = ? ORDER BY created_at DESC'
+  );
   return stmt.all(facilitatorId) as StorefrontRecord[];
 }
 
@@ -72,7 +77,10 @@ export interface UpdateStorefrontInput {
   active?: boolean;
 }
 
-export function updateStorefront(id: string, updates: UpdateStorefrontInput): StorefrontRecord | undefined {
+export function updateStorefront(
+  id: string,
+  updates: UpdateStorefrontInput
+): StorefrontRecord | undefined {
   const db = getDatabase();
   const current = getStorefrontById(id);
   if (!current) return undefined;
@@ -120,15 +128,23 @@ export function deleteStorefront(id: string): boolean {
   return result.changes > 0;
 }
 
-export function isStorefrontSlugUnique(facilitatorId: string, slug: string, excludeId?: string): boolean {
+export function isStorefrontSlugUnique(
+  facilitatorId: string,
+  slug: string,
+  excludeId?: string
+): boolean {
   const db = getDatabase();
   let stmt;
   if (excludeId) {
-    stmt = db.prepare('SELECT COUNT(*) as count FROM storefronts WHERE facilitator_id = ? AND slug = ? AND id != ?');
+    stmt = db.prepare(
+      'SELECT COUNT(*) as count FROM storefronts WHERE facilitator_id = ? AND slug = ? AND id != ?'
+    );
     const result = stmt.get(facilitatorId, slug, excludeId) as { count: number };
     return result.count === 0;
   }
-  stmt = db.prepare('SELECT COUNT(*) as count FROM storefronts WHERE facilitator_id = ? AND slug = ?');
+  stmt = db.prepare(
+    'SELECT COUNT(*) as count FROM storefronts WHERE facilitator_id = ? AND slug = ?'
+  );
   const result = stmt.get(facilitatorId, slug) as { count: number };
   return result.count === 0;
 }
@@ -137,14 +153,20 @@ export function isStorefrontSlugUnique(facilitatorId: string, slug: string, excl
 // Storefront-Product Association
 // =============================================================================
 
-export function addProductToStorefront(storefrontId: string, productId: string, position?: number): StorefrontProductRecord {
+export function addProductToStorefront(
+  storefrontId: string,
+  productId: string,
+  position?: number
+): StorefrontProductRecord {
   const db = getDatabase();
   const now = new Date().toISOString();
 
   // Get max position if not specified
   let pos = position;
   if (pos === undefined) {
-    const maxStmt = db.prepare('SELECT MAX(position) as max_pos FROM storefront_products WHERE storefront_id = ?');
+    const maxStmt = db.prepare(
+      'SELECT MAX(position) as max_pos FROM storefront_products WHERE storefront_id = ?'
+    );
     const result = maxStmt.get(storefrontId) as { max_pos: number | null };
     pos = (result.max_pos ?? -1) + 1;
   }
@@ -165,14 +187,22 @@ export function addProductToStorefront(storefrontId: string, productId: string, 
 
 export function removeProductFromStorefront(storefrontId: string, productId: string): boolean {
   const db = getDatabase();
-  const stmt = db.prepare('DELETE FROM storefront_products WHERE storefront_id = ? AND product_id = ?');
+  const stmt = db.prepare(
+    'DELETE FROM storefront_products WHERE storefront_id = ? AND product_id = ?'
+  );
   const result = stmt.run(storefrontId, productId);
   return result.changes > 0;
 }
 
-export function updateProductPosition(storefrontId: string, productId: string, position: number): boolean {
+export function updateProductPosition(
+  storefrontId: string,
+  productId: string,
+  position: number
+): boolean {
   const db = getDatabase();
-  const stmt = db.prepare('UPDATE storefront_products SET position = ? WHERE storefront_id = ? AND product_id = ?');
+  const stmt = db.prepare(
+    'UPDATE storefront_products SET position = ? WHERE storefront_id = ? AND product_id = ?'
+  );
   const result = stmt.run(position, storefrontId, productId);
   return result.changes > 0;
 }
@@ -190,9 +220,11 @@ export function getStorefrontProducts(storefrontId: string): ProductRecord[] {
 
 export function getStorefrontProductIds(storefrontId: string): string[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT product_id FROM storefront_products WHERE storefront_id = ? ORDER BY position ASC');
+  const stmt = db.prepare(
+    'SELECT product_id FROM storefront_products WHERE storefront_id = ? ORDER BY position ASC'
+  );
   const rows = stmt.all(storefrontId) as { product_id: string }[];
-  return rows.map(r => r.product_id);
+  return rows.map((r) => r.product_id);
 }
 
 export function getProductStorefronts(productId: string): StorefrontRecord[] {
@@ -244,7 +276,10 @@ export function getFacilitatorStorefrontsStats(facilitatorId: string): {
     FROM storefronts
     WHERE facilitator_id = ?
   `);
-  const result = stmt.get(facilitatorId) as { total_storefronts: number; active_storefronts: number };
+  const result = stmt.get(facilitatorId) as {
+    total_storefronts: number;
+    active_storefronts: number;
+  };
   return {
     totalStorefronts: result.total_storefronts || 0,
     activeStorefronts: result.active_storefronts || 0,

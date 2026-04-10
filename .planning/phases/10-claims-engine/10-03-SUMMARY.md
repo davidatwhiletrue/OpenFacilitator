@@ -30,13 +30,13 @@ key-files:
     - packages/server/src/routes/rewards.ts
 
 key-decisions:
-  - "D-10-03-001: Twitter share uses intent URL (no API key needed)"
-  - "D-10-03-002: Claim history shows above campaign history for recency"
-  - "D-10-03-003: Status badges with color-coded states (green/amber/red/gray)"
+  - 'D-10-03-001: Twitter share uses intent URL (no API key needed)'
+  - 'D-10-03-002: Claim history shows above campaign history for recency'
+  - 'D-10-03-003: Status badges with color-coded states (green/amber/red/gray)'
 
 patterns-established:
-  - "Social share pattern: window.open with intent URL and popup options"
-  - "History enrichment pattern: join claim data with campaign names in endpoint"
+  - 'Social share pattern: window.open with intent URL and popup options'
+  - 'History enrichment pattern: join claim data with campaign names in endpoint'
 
 # Metrics
 duration: 4min
@@ -56,6 +56,7 @@ completed: 2026-01-20
 - **Files modified:** 5
 
 ## Accomplishments
+
 - Users see celebratory confetti burst on successful claim initiation
 - One-click Twitter/X sharing with pre-filled reward amount and optional tx link
 - Full claim history with status indicators, multiplier badges, and Solscan links
@@ -68,6 +69,7 @@ Each task was committed atomically:
 2. **Task 2: Create ClaimHistory component and add to rewards page** - `dca88ee` (feat)
 
 ## Files Created/Modified
+
 - `apps/dashboard/src/components/rewards/claim-history.tsx` - ClaimHistory component with status icons, amounts, links
 - `apps/dashboard/src/components/rewards/claim-modal.tsx` - Added confetti, Gift icon, Twitter share button
 - `apps/dashboard/src/app/rewards/page.tsx` - Added ClaimHistory section and query
@@ -75,6 +77,7 @@ Each task was committed atomically:
 - `packages/server/src/routes/rewards.ts` - Added GET /claims/history endpoint
 
 ## Decisions Made
+
 - **D-10-03-001:** Twitter share uses intent URL pattern (no API key required, works cross-platform)
 - **D-10-03-002:** Claim history section appears above campaign history (recent actions more relevant)
 - **D-10-03-003:** Status badges use semantic colors: green (completed), amber (processing), red (failed), gray (pending)
@@ -92,11 +95,13 @@ None - both tasks completed successfully on first attempt.
 None - no external service configuration required.
 
 ## Next Phase Readiness
+
 - Claim success UX complete with delightful celebration experience
 - Social sharing enables organic growth through user advocacy
 - Claim history provides transparency and tracking for users
 - Ready for Phase 11 (Launch Prep)
 
 ---
-*Phase: 10-claims-engine*
-*Completed: 2026-01-20*
+
+_Phase: 10-claims-engine_
+_Completed: 2026-01-20_

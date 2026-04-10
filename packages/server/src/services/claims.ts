@@ -9,16 +9,17 @@ import {
   updateClaimStatus,
   claimExistsForTxHash,
 } from '../db/claims.js';
-import {
-  getRegisteredServerByApiKey,
-  hashApiKey,
-} from '../db/registered-servers.js';
+import { getRegisteredServerByApiKey, hashApiKey } from '../db/registered-servers.js';
 import { getRefundWallet } from '../db/refund-wallets.js';
 import { getResourceOwnerById } from '../db/resource-owners.js';
 import { getOrCreateRefundConfig } from '../db/refund-configs.js';
 import { decryptRefundPrivateKey, getRefundWalletBalance } from './refund-wallet.js';
 import type { ClaimRecord, RegisteredServerRecord } from '../db/types.js';
-import { executeSolanaSettlement, getSolanaPublicKey, executeERC3009Settlement } from '@openfacilitator/core';
+import {
+  executeSolanaSettlement,
+  getSolanaPublicKey,
+  executeERC3009Settlement,
+} from '@openfacilitator/core';
 import {
   createWalletClient,
   createPublicClient,
@@ -143,7 +144,10 @@ export async function reportFailure(params: ReportFailureParams): Promise<Report
   // Check if refund wallet exists for this network (scoped to resource owner)
   const refundWallet = getRefundWallet(server.resource_owner_id, normalizedNetwork);
   if (!refundWallet) {
-    return { success: false, error: `No refund wallet configured for network: ${normalizedNetwork}` };
+    return {
+      success: false,
+      error: `No refund wallet configured for network: ${normalizedNetwork}`,
+    };
   }
 
   // Create the claim
@@ -213,7 +217,10 @@ export async function executeClaimPayout(claimId: string): Promise<ExecutePayout
       // Get facilitator for gas payment (gasless Solana transfer)
       const facilitator = getFacilitatorById(resourceOwner.facilitator_id);
       if (!facilitator || !facilitator.encrypted_solana_private_key) {
-        return { success: false, error: 'Facilitator Solana wallet not configured - required for gasless refunds' };
+        return {
+          success: false,
+          error: 'Facilitator Solana wallet not configured - required for gasless refunds',
+        };
       }
 
       const facilitatorSolanaKey = decryptPrivateKey(facilitator.encrypted_solana_private_key);
@@ -237,7 +244,10 @@ export async function executeClaimPayout(claimId: string): Promise<ExecutePayout
       // Get facilitator for gas payment (ERC-3009 gasless transfer)
       const facilitator = getFacilitatorById(resourceOwner.facilitator_id);
       if (!facilitator || !facilitator.encrypted_private_key) {
-        return { success: false, error: 'Facilitator EVM wallet not configured - required for gasless refunds' };
+        return {
+          success: false,
+          error: 'Facilitator EVM wallet not configured - required for gasless refunds',
+        };
       }
 
       const facilitatorPrivateKey = decryptPrivateKey(facilitator.encrypted_private_key);
@@ -284,12 +294,7 @@ async function executeGaslessSolanaTransfer(params: {
   asset: string;
 }): Promise<{ success: boolean; transactionHash?: string; errorMessage?: string }> {
   // Import required Solana libraries
-  const {
-    Connection,
-    Keypair,
-    PublicKey,
-    Transaction,
-  } = await import('@solana/web3.js');
+  const { Connection, Keypair, PublicKey, Transaction } = await import('@solana/web3.js');
   const {
     getAssociatedTokenAddress,
     createTransferInstruction,
@@ -298,13 +303,16 @@ async function executeGaslessSolanaTransfer(params: {
   } = await import('@solana/spl-token');
   const bs58 = await import('bs58');
 
-  const rpcUrl = params.network === 'solana-devnet'
-    ? (process.env.SOLANA_DEVNET_RPC_URL || 'https://api.devnet.solana.com')
-    : (process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com');
+  const rpcUrl =
+    params.network === 'solana-devnet'
+      ? process.env.SOLANA_DEVNET_RPC_URL || 'https://api.devnet.solana.com'
+      : process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
 
   const connection = new Connection(rpcUrl, 'confirmed');
   const refundKeypair = Keypair.fromSecretKey(bs58.default.decode(params.refundPrivateKey));
-  const facilitatorKeypair = Keypair.fromSecretKey(bs58.default.decode(params.facilitatorPrivateKey));
+  const facilitatorKeypair = Keypair.fromSecretKey(
+    bs58.default.decode(params.facilitatorPrivateKey)
+  );
   const recipientPubkey = new PublicKey(params.recipient);
   const mintPubkey = new PublicKey(params.asset);
 

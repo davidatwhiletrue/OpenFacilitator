@@ -23,14 +23,14 @@ key-files:
   modified: [packages/sdk/src/types.ts, packages/sdk/src/middleware.ts]
 
 key-decisions:
-  - "Use literal types (1, 2) instead of number for x402Version to enable TypeScript narrowing"
-  - "PaymentRequirements discriminated by field presence (maxAmountRequired vs amount) not version field"
+  - 'Use literal types (1, 2) instead of number for x402Version to enable TypeScript narrowing'
+  - 'PaymentRequirements discriminated by field presence (maxAmountRequired vs amount) not version field'
   - "Middleware uses 'in' operator to check field presence for type narrowing"
 
 patterns-established:
-  - "Version suffix pattern: PaymentPayloadV1, PaymentPayloadV2"
-  - "Union type exports maintain backward compatibility: PaymentPayload = V1 | V2"
-  - "Type narrowing via literal discriminants enables compile-time safety"
+  - 'Version suffix pattern: PaymentPayloadV1, PaymentPayloadV2'
+  - 'Union type exports maintain backward compatibility: PaymentPayload = V1 | V2'
+  - 'Type narrowing via literal discriminants enables compile-time safety'
 
 # Metrics
 duration: 2m 21s
@@ -50,6 +50,7 @@ completed: 2026-01-21
 - **Files modified:** 2
 
 ## Accomplishments
+
 - PaymentPayloadV1 and PaymentPayloadV2 interfaces with literal x402Version discriminants (1 and 2)
 - PaymentRequirementsV1 (maxAmountRequired) and PaymentRequirementsV2 (amount) interfaces
 - Union types (PaymentPayload, PaymentRequirements) maintain backward compatibility
@@ -63,21 +64,25 @@ Each task was committed atomically:
 2. **Middleware union support** - `92ca939` (fix)
 
 ## Files Created/Modified
+
 - `packages/sdk/src/types.ts` - Added versioned PaymentPayload and PaymentRequirements interfaces with discriminated unions
 - `packages/sdk/src/middleware.ts` - Updated 402 response handlers and createPaymentContext to support both v1 and v2 formats
 
 ## Decisions Made
 
 **1. Literal types for version discriminants**
+
 - Used `x402Version: 1` and `x402Version: 2` (literal types) instead of `x402Version: number`
 - Enables TypeScript to narrow union types when checking `if (payload.x402Version === 1)`
 
 **2. Field-based discrimination for PaymentRequirements**
+
 - PaymentRequirements union doesn't have x402Version field
 - Discriminated by checking field presence: `'maxAmountRequired' in requirements` (v1) vs `'amount' in requirements` (v2)
 - Alternative would be adding version field, but kept it minimal per plan
 
 **3. Backward-compatible union exports**
+
 - Kept PaymentPayload and PaymentRequirements as main export names (now type aliases to unions)
 - Existing code using these types continues to compile without changes
 - Consumers can opt into versioned types (PaymentPayloadV1, etc.) when needed
@@ -87,6 +92,7 @@ Each task was committed atomically:
 ### Auto-fixed Issues
 
 **1. [Rule 3 - Blocking] Updated middleware to handle PaymentRequirements union**
+
 - **Found during:** Task 2 verification (build step)
 - **Issue:** Middleware was accessing v1-only fields (maxAmountRequired, resource, description) on PaymentRequirements union, causing TypeScript errors
 - **Fix:** Added type narrowing using `'maxAmountRequired' in requirements` to check version and build appropriate 402 response structure. Updated in two locations (Express and Hono middleware).
@@ -95,6 +101,7 @@ Each task was committed atomically:
 - **Committed in:** 92ca939 (separate fix commit)
 
 **2. [Rule 3 - Blocking] Updated createPaymentContext signature**
+
 - **Found during:** Task 2 verification
 - **Issue:** createPaymentContext accepted requirements parameter with only v1 fields (maxAmountRequired)
 - **Fix:** Updated parameter type to accept both `maxAmountRequired` and `amount` fields, added fallback logic to check both
@@ -125,5 +132,6 @@ None - no external service configuration required.
 **Ready for:** Phase 13 (SDK Examples) - can now show type narrowing in action
 
 ---
-*Phase: 12-sdk-type-definitions*
-*Completed: 2026-01-21*
+
+_Phase: 12-sdk-type-definitions_
+_Completed: 2026-01-21_

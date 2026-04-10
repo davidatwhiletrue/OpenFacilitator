@@ -63,7 +63,9 @@ export function updateRefundConfig(
   fields.push("updated_at = datetime('now')");
   values.push(facilitatorId);
 
-  const stmt = db.prepare(`UPDATE refund_configs SET ${fields.join(', ')} WHERE facilitator_id = ?`);
+  const stmt = db.prepare(
+    `UPDATE refund_configs SET ${fields.join(', ')} WHERE facilitator_id = ?`
+  );
   const result = stmt.run(...values);
 
   if (result.changes === 0) {

@@ -17,12 +17,14 @@ The recommended architecture uses an **event-sourced points model** where transa
 **Purpose:** Manages the relationship between users, wallet addresses, and their rewards balances.
 
 **Boundaries:**
+
 - OWNS: rewards_accounts table, address-to-account linking, balance tracking
 - DOES NOT OWN: user authentication (Better Auth owns this), transaction logging (existing system)
 
 **Depends on:** Better Auth (user model), existing transactions table (read-only)
 
 **Data:**
+
 ```
 rewards_accounts:
   - id: string (nanoid)
@@ -36,6 +38,7 @@ rewards_accounts:
 ```
 
 **Key Design Decisions:**
+
 - `user_id` is nullable to support "free users" who transact without dashboard accounts
 - Points are tracked separately from token amounts (allows flexible conversion rates)
 - Tier is computed from aggregated volume, not stored (or cached with TTL)
@@ -45,12 +48,14 @@ rewards_accounts:
 **Purpose:** Tracks and verifies wallet addresses associated with rewards accounts. Handles multi-chain support.
 
 **Boundaries:**
+
 - OWNS: registered_addresses table, address verification proofs
 - DOES NOT OWN: transaction matching (Volume Aggregator does this)
 
 **Depends on:** Rewards Account Service
 
 **Data:**
+
 ```
 registered_addresses:
   - id: string
@@ -64,6 +69,7 @@ registered_addresses:
 ```
 
 **Verification Flow:**
+
 1. User submits address via API
 2. System generates challenge message: `"Link address ${address} to OpenFacilitator rewards account ${account_id} at ${timestamp}"`
 3. User signs with wallet
@@ -77,12 +83,14 @@ registered_addresses:
 **Purpose:** Aggregates transaction volume per address, calculates rewards eligibility, and credits points.
 
 **Boundaries:**
+
 - OWNS: volume calculation logic, points crediting rules
 - DOES NOT OWN: raw transaction data (reads from transactions table)
 
 **Depends on:** Address Registry, Rewards Account Service, existing transactions table
 
 **Data:**
+
 ```
 rewards_accruals:
   - id: string
@@ -97,12 +105,14 @@ rewards_accruals:
 **Aggregation Patterns:**
 
 Option A: **Real-time on transaction** (recommended for MVP)
+
 - Hook into settlement success
 - Calculate points immediately
 - Pros: Simple, immediate feedback
 - Cons: Slight overhead per transaction
 
 Option B: **Batch aggregation** (recommended for scale)
+
 - Cron job runs every N minutes
 - Scans transactions since last run
 - Credits points in batch
@@ -116,12 +126,14 @@ Option B: **Batch aggregation** (recommended for scale)
 **Purpose:** Defines and manages reward campaigns with rules, time bounds, and multipliers.
 
 **Boundaries:**
+
 - OWNS: campaign definitions, eligibility rules, budget tracking
 - DOES NOT OWN: point crediting (Volume Aggregator applies campaigns)
 
 **Depends on:** Facilitator model (campaigns can be global or per-facilitator)
 
 **Data:**
+
 ```
 rewards_campaigns:
   - id: string
@@ -144,6 +156,7 @@ rewards_campaigns:
 ```
 
 **Campaign Types:**
+
 1. **Multiplier:** 2x, 3x points during promotional period
 2. **Bonus:** Extra points for first transaction, reaching milestones
 3. **Threshold:** Unlock bonus at volume tiers (e.g., 1000 points at $100 volume)
@@ -153,12 +166,14 @@ rewards_campaigns:
 **Purpose:** Handles user claims for converting points to SPL tokens and executing transfers.
 
 **Boundaries:**
+
 - OWNS: claim requests, claim validation, token transfer execution
 - DOES NOT OWN: point balances (reads from Rewards Account), token minting
 
 **Depends on:** Rewards Account Service, Solana infrastructure (existing solana.ts)
 
 **Data:**
+
 ```
 rewards_claims:
   - id: string
@@ -175,6 +190,7 @@ rewards_claims:
 ```
 
 **Claim Flow:**
+
 1. User requests claim (points amount + destination)
 2. System validates: sufficient balance, address verified, not already processing
 3. Calculate token amount from points (conversion rate from campaign or global config)
@@ -184,11 +200,11 @@ rewards_claims:
 
 **Token Distribution Approaches:**
 
-| Approach | Pros | Cons | Recommendation |
-|----------|------|------|----------------|
-| **Direct Transfer** | Simple, immediate | Requires funded hot wallet | Good for MVP |
-| **Merkle Claim** | Gas-efficient for batches | Complex setup, delayed | Good for large drops |
-| **On-demand Mint** | Flexible supply | Requires mint authority | If creating new token |
+| Approach            | Pros                      | Cons                       | Recommendation        |
+| ------------------- | ------------------------- | -------------------------- | --------------------- |
+| **Direct Transfer** | Simple, immediate         | Requires funded hot wallet | Good for MVP          |
+| **Merkle Claim**    | Gas-efficient for batches | Complex setup, delayed     | Good for large drops  |
+| **On-demand Mint**  | Flexible supply           | Requires mint authority    | If creating new token |
 
 **Recommendation:** Direct transfer from a funded rewards wallet for MVP. The existing `@solana/spl-token` infrastructure in `solana.ts` supports this.
 
@@ -197,12 +213,14 @@ rewards_claims:
 **Purpose:** Manages the hot wallet that holds tokens for distribution.
 
 **Boundaries:**
+
 - OWNS: wallet key management (encrypted storage), balance monitoring
 - DOES NOT OWN: claim decisions (Claims Processor decides when to pay)
 
 **Depends on:** Existing wallet infrastructure (similar to facilitator wallets)
 
 **Data:**
+
 ```
 rewards_wallet:
   - id: string
@@ -215,6 +233,7 @@ rewards_wallet:
 ```
 
 **Security Considerations:**
+
 - Key encryption using existing `crypto.ts` utility
 - Rate limiting on claims
 - Maximum claim amount per period
@@ -279,11 +298,13 @@ Claim Flow (Distribution):
 Based on dependencies between components:
 
 ### Phase 1: Foundation (Week 1-2)
+
 **Build:** Rewards Account Service + Address Registry
 
 **Why First:** Everything depends on accounts and address linking. Cannot aggregate volume or process claims without knowing which addresses belong to which accounts.
 
 **Deliverables:**
+
 - `rewards_accounts` table schema + CRUD operations
 - `registered_addresses` table schema
 - Address registration API endpoint
@@ -291,11 +312,13 @@ Based on dependencies between components:
 - Dashboard UI: Account overview, register address flow
 
 ### Phase 2: Accrual (Week 2-3)
+
 **Build:** Volume Aggregator + basic points crediting
 
 **Why Second:** Once addresses are registered, we can start crediting points. This provides immediate value to users.
 
 **Deliverables:**
+
 - `rewards_accruals` table schema
 - Hook into settlement success (or batch job)
 - Points calculation logic (e.g., 1 point per $0.01 volume)
@@ -304,11 +327,13 @@ Based on dependencies between components:
 **Depends on:** Phase 1 (address registry to match transactions)
 
 ### Phase 3: Distribution (Week 3-4)
+
 **Build:** Claims Processor + Rewards Wallet
 
 **Why Third:** Users now have points and want to claim them. This is the core value delivery.
 
 **Deliverables:**
+
 - `rewards_claims` table schema
 - `rewards_wallet` configuration
 - Claim API endpoint
@@ -318,11 +343,13 @@ Based on dependencies between components:
 **Depends on:** Phase 2 (must have points to claim)
 
 ### Phase 4: Campaigns (Week 4-5)
+
 **Build:** Campaign Manager
 
 **Why Fourth:** Campaigns are enhancements. The core earn-and-claim loop should work first.
 
 **Deliverables:**
+
 - `rewards_campaigns` table schema
 - Campaign CRUD API (admin)
 - Campaign application logic in Volume Aggregator
@@ -331,9 +358,11 @@ Based on dependencies between components:
 **Depends on:** Phase 2 (campaigns modify accrual behavior)
 
 ### Phase 5: Polish (Week 5-6)
+
 **Build:** Tier system, notifications, analytics
 
 **Deliverables:**
+
 - Tier calculation and display
 - Low-balance alerts for rewards wallet
 - Rewards analytics dashboard
@@ -345,14 +374,14 @@ Based on dependencies between components:
 
 ### Integration with Existing OpenFacilitator Architecture
 
-| Existing Component | Integration | Notes |
-|--------------------|-------------|-------|
-| `transactions` table | READ | Volume Aggregator queries for settlement data |
-| `user` table (Better Auth) | FK | rewards_accounts.user_id references user.id |
-| `solana.ts` | EXTEND | Add SPL token transfer function for claims |
-| `crypto.ts` | REUSE | Encrypt rewards wallet private key |
-| Admin Router | EXTEND | Add /api/admin/rewards endpoints |
-| Dashboard | EXTEND | Add Rewards tab with account, claims UI |
+| Existing Component         | Integration | Notes                                         |
+| -------------------------- | ----------- | --------------------------------------------- |
+| `transactions` table       | READ        | Volume Aggregator queries for settlement data |
+| `user` table (Better Auth) | FK          | rewards_accounts.user_id references user.id   |
+| `solana.ts`                | EXTEND      | Add SPL token transfer function for claims    |
+| `crypto.ts`                | REUSE       | Encrypt rewards wallet private key            |
+| Admin Router               | EXTEND      | Add /api/admin/rewards endpoints              |
+| Dashboard                  | EXTEND      | Add Rewards tab with account, claims UI       |
 
 ### New API Endpoints
 
@@ -493,12 +522,12 @@ async function processClaim(claimId) {
 
 ## Scalability Considerations
 
-| Concern | At 100 users | At 10K users | At 1M users |
-|---------|--------------|--------------|-------------|
-| Address lookup | Simple index | Compound index | Consider cache |
-| Point calculation | Real-time | Real-time | Batch + real-time |
-| Claim processing | Sync | Async queue | Async + rate limit |
-| Volume aggregation | Per-transaction | Per-transaction | Hourly batches |
+| Concern            | At 100 users    | At 10K users    | At 1M users        |
+| ------------------ | --------------- | --------------- | ------------------ |
+| Address lookup     | Simple index    | Compound index  | Consider cache     |
+| Point calculation  | Real-time       | Real-time       | Batch + real-time  |
+| Claim processing   | Sync            | Async queue     | Async + rate limit |
+| Volume aggregation | Per-transaction | Per-transaction | Hourly batches     |
 
 ## Sources
 

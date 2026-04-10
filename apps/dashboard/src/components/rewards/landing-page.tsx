@@ -4,11 +4,7 @@ import { useState } from 'react';
 import { Trophy, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ProgressBar } from '@/components/rewards/progress-bar';
 import { cn } from '@/lib/utils';
 
@@ -46,11 +42,7 @@ export function RewardsLandingPage({ onEnroll }: RewardsLandingPageProps) {
       </Card>
 
       {/* How It Works Collapsible */}
-      <Collapsible
-        open={isHowItWorksOpen}
-        onOpenChange={setIsHowItWorksOpen}
-        className="mb-6"
-      >
+      <Collapsible open={isHowItWorksOpen} onOpenChange={setIsHowItWorksOpen} className="mb-6">
         <CollapsibleTrigger asChild>
           <Button
             variant="ghost"
@@ -74,10 +66,12 @@ export function RewardsLandingPage({ onEnroll }: RewardsLandingPageProps) {
               <li>Claim your $OPEN tokens</li>
             </ol>
             <p className="border-l-2 border-primary pl-3">
-              <strong className="text-foreground">Facilitator owners</strong> get a 2x multiplier on their effective volume.
+              <strong className="text-foreground">Facilitator owners</strong> get a 2x multiplier on
+              their effective volume.
             </p>
             <p>
-              Rewards are distributed proportionally based on your share of total volume in the pool.
+              Rewards are distributed proportionally based on your share of total volume in the
+              pool.
             </p>
           </div>
         </CollapsibleContent>

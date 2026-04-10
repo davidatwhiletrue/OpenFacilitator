@@ -35,13 +35,13 @@ key-files:
     - packages/server/src/routes/rewards.ts
 
 key-decisions:
-  - "D-07-01-001: Campaign status flow: draft -> published -> active -> ended"
-  - "D-07-01-002: Audit logging captures diff (from/to) for each field changed"
-  - "D-07-01-003: Only draft campaigns can be deleted"
+  - 'D-07-01-001: Campaign status flow: draft -> published -> active -> ended'
+  - 'D-07-01-002: Audit logging captures diff (from/to) for each field changed'
+  - 'D-07-01-003: Only draft campaigns can be deleted'
 
 patterns-established:
-  - "Audit logging pattern: capture changes object with {field: {from, to}}"
-  - "Status transition validation: check current status before allowing transition"
+  - 'Audit logging pattern: capture changes object with {field: {from, to}}'
+  - 'Status transition validation: check current status before allowing transition'
 
 # Metrics
 duration: 3m 25s
@@ -111,5 +111,6 @@ None - no external service configuration required.
 - Audit logging captures all admin changes for compliance
 
 ---
-*Phase: 07-campaign-system*
-*Completed: 2026-01-20*
+
+_Phase: 07-campaign-system_
+_Completed: 2026-01-20_

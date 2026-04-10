@@ -52,12 +52,7 @@ export async function executeRewardTransfer(params: {
   }
 
   // 2. Import Solana libraries (dynamic import for tree-shaking)
-  const {
-    Connection,
-    Keypair,
-    PublicKey,
-    Transaction,
-  } = await import('@solana/web3.js');
+  const { Connection, Keypair, PublicKey, Transaction } = await import('@solana/web3.js');
   const {
     getAssociatedTokenAddress,
     createTransferInstruction,
@@ -169,7 +164,10 @@ export async function executeRewardTransfer(params: {
       };
     }
 
-    if (errorMessage.includes('insufficient lamports') || errorMessage.includes('InsufficientFunds')) {
+    if (
+      errorMessage.includes('insufficient lamports') ||
+      errorMessage.includes('InsufficientFunds')
+    ) {
       return {
         success: false,
         error: 'Rewards wallet has insufficient $OPEN token balance',

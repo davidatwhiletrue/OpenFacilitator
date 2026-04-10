@@ -15,10 +15,7 @@ import {
   getSubscriptionsExpiringInDays,
 } from '../db/subscriptions.js';
 import { getFacilitatorsByOwner } from '../db/facilitators.js';
-import {
-  createNotification,
-  hasRecentNotificationOfType,
-} from '../db/notifications.js';
+import { createNotification, hasRecentNotificationOfType } from '../db/notifications.js';
 import { getSubscriptionPaymentsByUser } from '../db/subscription-payments.js';
 import { getUserWalletByUserId } from '../db/user-wallets.js';
 import { decryptPrivateKey } from '../utils/crypto.js';
@@ -27,7 +24,9 @@ import { requireAuth } from '../middleware/auth.js';
 import { processSubscriptionPayment } from '../services/subscription-billing.js';
 
 // x402jobs payment endpoint
-const X402_JOBS_PAYMENT_URL = process.env.X402_JOBS_PAYMENT_URL || 'https://api.x402.jobs/@openfacilitator/openfacilitator-payment-collector';
+const X402_JOBS_PAYMENT_URL =
+  process.env.X402_JOBS_PAYMENT_URL ||
+  'https://api.x402.jobs/@openfacilitator/openfacilitator-payment-collector';
 
 const router: IRouter = Router();
 
@@ -303,20 +302,31 @@ router.post('/purchase', requireAuth, async (req: Request, res: Response) => {
 
     if (existingSub) {
       // Extend existing subscription
-      subscription = extendSubscription(existingSub.id, SUBSCRIPTION_DAYS, subscriptionTier, txHash);
-      console.log(`[Purchase] Extended subscription for user ${userId}: ${subscription?.expires_at}`);
+      subscription = extendSubscription(
+        existingSub.id,
+        SUBSCRIPTION_DAYS,
+        subscriptionTier,
+        txHash
+      );
+      console.log(
+        `[Purchase] Extended subscription for user ${userId}: ${subscription?.expires_at}`
+      );
     } else {
       // Create new subscription
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + SUBSCRIPTION_DAYS);
 
       subscription = createSubscription(userId, subscriptionTier, expiresAt, txHash);
-      console.log(`[Purchase] Created new subscription for user ${userId}: expires ${subscription.expires_at}`);
+      console.log(
+        `[Purchase] Created new subscription for user ${userId}: expires ${subscription.expires_at}`
+      );
     }
 
     if (!subscription) {
       // Payment succeeded but subscription creation failed - this is bad
-      console.error(`[Purchase] CRITICAL: Payment succeeded but subscription creation failed for user ${userId}`);
+      console.error(
+        `[Purchase] CRITICAL: Payment succeeded but subscription creation failed for user ${userId}`
+      );
       res.status(500).json({
         success: false,
         error: 'Subscription creation failed after payment. Please contact support.',
@@ -388,7 +398,9 @@ router.post('/billing', async (req: Request, res: Response) => {
 
     // Process each due subscription
     for (const subscription of dueSubscriptions) {
-      console.log(`[Billing] Processing subscription ${subscription.id} for user ${subscription.user_id}`);
+      console.log(
+        `[Billing] Processing subscription ${subscription.id} for user ${subscription.user_id}`
+      );
 
       try {
         const result = await processSubscriptionPayment(subscription.user_id);
@@ -401,11 +413,17 @@ router.post('/billing', async (req: Request, res: Response) => {
           console.log(`[Billing] ⚠ Insufficient balance for user ${subscription.user_id}`);
         } else {
           failed++;
-          console.error(`[Billing] ✗ Payment failed for user ${subscription.user_id}:`, result.error);
+          console.error(
+            `[Billing] ✗ Payment failed for user ${subscription.user_id}:`,
+            result.error
+          );
         }
       } catch (error) {
         failed++;
-        console.error(`[Billing] ✗ Error processing subscription for user ${subscription.user_id}:`, error);
+        console.error(
+          `[Billing] ✗ Error processing subscription for user ${subscription.user_id}:`,
+          error
+        );
       }
     }
 
@@ -442,7 +460,8 @@ router.post('/reactivate', requireAuth, async (req: Request, res: Response) => {
       res.status(400).json({
         success: false,
         error: 'Not in grace period',
-        message: 'You can only reactivate during the 7-day grace period after subscription expiration.',
+        message:
+          'You can only reactivate during the 7-day grace period after subscription expiration.',
       });
       return;
     }
@@ -483,7 +502,8 @@ router.post('/reactivate', requireAuth, async (req: Request, res: Response) => {
       res.status(402).json({
         success: false,
         error: 'Insufficient balance',
-        message: 'Insufficient USDC balance on both Solana and Base chains. Please fund your wallets.',
+        message:
+          'Insufficient USDC balance on both Solana and Base chains. Please fund your wallets.',
       });
       return;
     }

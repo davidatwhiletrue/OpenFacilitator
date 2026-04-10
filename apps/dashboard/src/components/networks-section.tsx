@@ -160,11 +160,7 @@ export function NetworksSection({ facilitatorId }: NetworksSectionProps) {
           <Label htmlFor="show-testnets" className="text-sm text-muted-foreground">
             Show Testnets
           </Label>
-          <Switch
-            id="show-testnets"
-            checked={showTestnets}
-            onCheckedChange={setShowTestnets}
-          />
+          <Switch id="show-testnets" checked={showTestnets} onCheckedChange={setShowTestnets} />
         </div>
       </div>
 
@@ -244,15 +240,19 @@ export function useNetworkStats(facilitatorId: string) {
   const stacksConfigured = stacksWallet?.hasWallet ?? false;
 
   // Count mainnet networks enabled
-  const evmMainnets = getEvmNetworks().filter(n => !n.testnet).length;
-  const solanaMainnets = getSolanaNetworks().filter(n => !n.testnet).length;
-  const stacksMainnets = getStacksNetworks().filter(n => !n.testnet).length;
+  const evmMainnets = getEvmNetworks().filter((n) => !n.testnet).length;
+  const solanaMainnets = getSolanaNetworks().filter((n) => !n.testnet).length;
+  const stacksMainnets = getStacksNetworks().filter((n) => !n.testnet).length;
 
-  const networksEnabled = (evmConfigured ? evmMainnets : 0) + (solanaConfigured ? solanaMainnets : 0) + (stacksConfigured ? stacksMainnets : 0);
+  const networksEnabled =
+    (evmConfigured ? evmMainnets : 0) +
+    (solanaConfigured ? solanaMainnets : 0) +
+    (stacksConfigured ? stacksMainnets : 0);
   const totalMainnets = evmMainnets + solanaMainnets + stacksMainnets;
 
   return {
-    walletsConfigured: (evmConfigured ? 1 : 0) + (solanaConfigured ? 1 : 0) + (stacksConfigured ? 1 : 0),
+    walletsConfigured:
+      (evmConfigured ? 1 : 0) + (solanaConfigured ? 1 : 0) + (stacksConfigured ? 1 : 0),
     totalWallets: 3,
     networksEnabled,
     totalMainnets,

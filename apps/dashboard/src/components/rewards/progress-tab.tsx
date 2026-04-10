@@ -102,10 +102,7 @@ export function ProgressTab() {
         onEnrollClick={() => setEnrollmentModalOpen(true)}
       />
 
-      <EnrollmentModal
-        open={enrollmentModalOpen}
-        onOpenChange={handleEnrollmentModalClose}
-      />
+      <EnrollmentModal open={enrollmentModalOpen} onOpenChange={handleEnrollmentModalClose} />
     </>
   );
 }

@@ -44,7 +44,9 @@ export function createFacilitator(data: {
     if (facilitator) {
       // Get the actual user ID from the database (preserves case for FK constraint)
       const userStmt = db.prepare(`SELECT id FROM "user" WHERE LOWER(id) = ? LIMIT 1`);
-      const userRecord = userStmt.get(data.owner_address.toLowerCase()) as { id: string } | undefined;
+      const userRecord = userStmt.get(data.owner_address.toLowerCase()) as
+        | { id: string }
+        | undefined;
 
       if (userRecord) {
         const userId = userRecord.id;
@@ -94,27 +96,29 @@ export function getFacilitatorBySubdomain(subdomain: string): FacilitatorRecord 
 export function getFacilitatorByCustomDomain(domain: string): FacilitatorRecord | null {
   const db = getDatabase();
   const normalizedDomain = domain.toLowerCase();
-  
+
   // First try exact match on custom_domain
   const stmt = db.prepare('SELECT * FROM facilitators WHERE custom_domain = ?');
   const result = stmt.get(normalizedDomain) as FacilitatorRecord | undefined;
   if (result) {
     return result;
   }
-  
+
   // Then check additional_domains (JSON array)
-  const allFacilitators = db.prepare('SELECT * FROM facilitators WHERE additional_domains != \'[]\'').all() as FacilitatorRecord[];
+  const allFacilitators = db
+    .prepare("SELECT * FROM facilitators WHERE additional_domains != '[]'")
+    .all() as FacilitatorRecord[];
   for (const facilitator of allFacilitators) {
     try {
       const additionalDomains = JSON.parse(facilitator.additional_domains || '[]') as string[];
-      if (additionalDomains.map(d => d.toLowerCase()).includes(normalizedDomain)) {
+      if (additionalDomains.map((d) => d.toLowerCase()).includes(normalizedDomain)) {
         return facilitator;
       }
     } catch {
       // Invalid JSON, skip
     }
   }
-  
+
   return null;
 }
 
@@ -123,7 +127,9 @@ export function getFacilitatorByCustomDomain(domain: string): FacilitatorRecord 
  */
 export function getFacilitatorsByOwner(ownerAddress: string): FacilitatorRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM facilitators WHERE owner_address = ? ORDER BY created_at DESC');
+  const stmt = db.prepare(
+    'SELECT * FROM facilitators WHERE owner_address = ? ORDER BY created_at DESC'
+  );
   return stmt.all(ownerAddress.toLowerCase()) as FacilitatorRecord[];
 }
 
@@ -267,7 +273,9 @@ export function isFacilitatorOwner(userId: string): boolean {
  * @param userId - The facilitator owner's user ID
  * @returns The created marker record, or null if marker already exists or user doesn't exist
  */
-export function ensureFacilitatorMarker(userId: string): ReturnType<typeof createFacilitatorMarker> {
+export function ensureFacilitatorMarker(
+  userId: string
+): ReturnType<typeof createFacilitatorMarker> {
   const db = getDatabase();
   const normalizedUserId = userId.toLowerCase();
 

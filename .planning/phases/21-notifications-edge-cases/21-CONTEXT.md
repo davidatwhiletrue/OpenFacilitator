@@ -14,6 +14,7 @@ Users receive timely notifications about payment status and subscription health.
 ## Implementation Decisions
 
 ### Notification Delivery
+
 - In-app notifications with a notification center (bell icon)
 - Bell icon lives in header, next to user menu — visible on all pages
 - Notifications persist until dismissed (no auto-cleanup)
@@ -21,12 +22,14 @@ Users receive timely notifications about payment status and subscription health.
 - Individual dismiss via X button on each notification
 
 ### Notification Timing
+
 - Low balance warning triggers daily at billing time (not real-time)
 - Low balance warnings repeat daily until resolved
 - Payment success notifications appear silently in notification center (no toast)
 - 3-day expiration reminder skipped if user already in grace period (grace period UI sufficient)
 
 ### Urgency & Styling
+
 - Severity indicated by color + icon combination
   - Green check: payment success
   - Amber warning: low balance
@@ -36,12 +39,14 @@ Users receive timely notifications about payment status and subscription health.
 - Pin critical notifications or visually distinguish from informational ones
 
 ### Edge Case Handling
+
 - Multiple consecutive payment failures: new notification each day (shows escalating urgency)
 - Billing cron failure: silent retry next day, no user notification
 - Wallet funded during grace period: "Subscription restored" notification with green success styling
 - Grace period expires: prominent "subscription expired" red alert explaining service suspension
 
 ### Claude's Discretion
+
 - Exact notification component styling (spacing, shadows, animations)
 - Toast implementation details if added later
 - Notification database schema design
@@ -70,5 +75,5 @@ Users receive timely notifications about payment status and subscription health.
 
 ---
 
-*Phase: 21-notifications-edge-cases*
-*Context gathered: 2026-01-22*
+_Phase: 21-notifications-edge-cases_
+_Context gathered: 2026-01-22_

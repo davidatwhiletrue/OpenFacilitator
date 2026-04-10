@@ -34,13 +34,13 @@ key-files:
     - apps/dashboard/src/lib/api.ts
 
 key-decisions:
-  - "Default calculation priority: payment history > wallet balance > solana"
-  - "Legacy payments treated as Solana for default calculation"
-  - "Preference stored server-side for cross-device sync"
+  - 'Default calculation priority: payment history > wallet balance > solana'
+  - 'Legacy payments treated as Solana for default calculation'
+  - 'Preference stored server-side for cross-device sync'
 
 patterns-established:
-  - "User preference tables with upsert pattern"
-  - "API returns calculated default when no explicit preference stored"
+  - 'User preference tables with upsert pattern'
+  - 'API returns calculated default when no explicit preference stored'
 
 # Metrics
 duration: 4min
@@ -60,6 +60,7 @@ completed: 2026-01-22
 - **Files modified:** 5
 
 ## Accomplishments
+
 - Created user_preferences table schema with unique constraint on user_id
 - Implemented getUserPreference and upsertUserPreference database functions
 - Created pure getDefaultChainPreference function for smart default calculation
@@ -76,6 +77,7 @@ Each task was committed atomically:
 3. **Task 3: Add preference API endpoints and client methods** - `4816beb` (feat)
 
 ## Files Created/Modified
+
 - `packages/server/src/db/user-preferences.ts` - UserPreference interface, getUserPreference, upsertUserPreference functions
 - `packages/server/src/db/index.ts` - Added user_preferences table schema and export
 - `apps/dashboard/src/lib/chain-preference-defaults.ts` - getDefaultChainPreference pure function
@@ -83,6 +85,7 @@ Each task was committed atomically:
 - `apps/dashboard/src/lib/api.ts` - ChainPreference types, getChainPreference, updateChainPreference methods
 
 ## Decisions Made
+
 - Default calculation follows priority: most recent payment chain > highest balance wallet > Solana fallback
 - Legacy payments assumed to be Solana (before multi-chain support)
 - Preference stored server-side (not localStorage) for cross-device sync and payment engine access
@@ -100,10 +103,12 @@ None
 None - no external service configuration required.
 
 ## Next Phase Readiness
+
 - Backend infrastructure complete for chain preference
 - Ready for 19-02: Toggle UI component to use these endpoints
 - Payment engine (Phase 20) can query preference via database functions
 
 ---
-*Phase: 19-chain-preference-logic*
-*Completed: 2026-01-22*
+
+_Phase: 19-chain-preference-logic_
+_Completed: 2026-01-22_

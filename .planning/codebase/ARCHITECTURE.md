@@ -7,6 +7,7 @@
 **Overall:** Multi-tenant monorepo with layered service architecture
 
 **Key Characteristics:**
+
 - Monorepo using pnpm workspaces with Turborepo orchestration
 - Three-layer separation: core (business logic), server (HTTP layer), SDK (client)
 - Multi-tenant facilitator model with subdomain/custom domain routing
@@ -15,6 +16,7 @@
 ## Package Architecture
 
 **@openfacilitator/core:**
+
 - Purpose: Platform-agnostic payment verification and settlement logic
 - Location: `packages/core/src/`
 - Contains: Chain configs, token definitions, ERC-3009 implementation, Solana settlement
@@ -22,6 +24,7 @@
 - No external HTTP dependencies - pure business logic
 
 **@openfacilitator/server:**
+
 - Purpose: Express HTTP server with multi-tenant routing and admin APIs
 - Location: `packages/server/src/`
 - Contains: Routes, middleware, database access, auth, services
@@ -29,6 +32,7 @@
 - Entry point: `packages/server/src/index.ts`
 
 **@openfacilitator/sdk:**
+
 - Purpose: Client library for interacting with facilitator APIs
 - Location: `packages/sdk/src/`
 - Contains: OpenFacilitator client class, middleware helpers, claims API
@@ -36,6 +40,7 @@
 - Entry point: `packages/sdk/src/index.ts`
 
 **@openfacilitator/dashboard:**
+
 - Purpose: Next.js admin dashboard for managing facilitators
 - Location: `apps/dashboard/src/`
 - Contains: React components, pages, API client
@@ -44,6 +49,7 @@
 ## Server Layers
 
 **Routes Layer** (`packages/server/src/routes/`):
+
 - Purpose: HTTP endpoint handlers
 - Files:
   - `facilitator.ts` - x402 protocol endpoints (verify, settle, supported, products)
@@ -55,12 +61,14 @@
   - `internal-webhooks.ts` - Internal webhook handlers (dogfooding)
 
 **Middleware Layer** (`packages/server/src/middleware/`):
+
 - Purpose: Request preprocessing and tenant resolution
 - Files:
   - `tenant.ts` - Multi-tenant facilitator resolution by subdomain/domain
   - `auth.ts` - Authentication middleware (Better Auth)
 
 **Services Layer** (`packages/server/src/services/`):
+
 - Purpose: Business logic and external integrations
 - Files:
   - `wallet.ts` - User billing wallet management (Solana)
@@ -72,6 +80,7 @@
   - `claims.ts` - Claim processing and payout
 
 **Database Layer** (`packages/server/src/db/`):
+
 - Purpose: SQLite data access via better-sqlite3
 - Files:
   - `index.ts` - Database initialization and schema
@@ -88,6 +97,7 @@
   - `registered-servers.ts` - API key management for servers
 
 **Auth Layer** (`packages/server/src/auth/`):
+
 - Purpose: Authentication via Better Auth
 - Files:
   - `config.ts` - Better Auth configuration
@@ -125,26 +135,31 @@
 ## Key Abstractions
 
 **Facilitator:**
+
 - Purpose: A tenant instance with its own domain, keys, and configuration
 - Examples: `packages/server/src/db/facilitators.ts`, `packages/core/src/facilitator.ts`
 - Pattern: Each facilitator has EVM and Solana private keys (encrypted at rest)
 
 **Product (x402 Resource):**
+
 - Purpose: A payable resource with price, asset, and optional webhook
 - Examples: `packages/server/src/db/products.ts`
 - Pattern: Supports payment, redirect, and proxy types
 
 **PaymentPayload:**
+
 - Purpose: Base64-encoded payment authorization from user wallet
 - Examples: `packages/core/src/types.ts`
 - Pattern: Contains signature and authorization details (from, to, value, nonce)
 
 **PaymentRequirements:**
+
 - Purpose: Server-specified payment terms
 - Examples: `packages/core/src/types.ts`
 - Pattern: Includes scheme, network, maxAmountRequired, asset, payTo
 
 **Claim:**
+
 - Purpose: Refund request when API fails after payment
 - Examples: `packages/server/src/db/claims.ts`
 - Pattern: Created by servers via API key, approved/rejected by resource owners
@@ -152,16 +167,19 @@
 ## Entry Points
 
 **Server:**
+
 - Location: `packages/server/src/index.ts`
 - Triggers: `pnpm dev` or `node dist/index.js`
 - Responsibilities: Initialize database, auth, create Express app, listen on port
 
 **Dashboard:**
+
 - Location: `apps/dashboard/src/app/layout.tsx`
 - Triggers: Next.js routing via `next dev` or `next start`
 - Responsibilities: App shell, providers (QueryClient, Theme, Auth)
 
 **SDK:**
+
 - Location: `packages/sdk/src/index.ts`
 - Triggers: Import in user code
 - Responsibilities: Export client, middleware, claims helpers, types
@@ -171,12 +189,14 @@
 **Strategy:** Structured error responses with optional detailed messages in development
 
 **Patterns:**
+
 - Routes catch errors and return JSON with `error` field
 - Settlement failures include `errorReason` in response
 - SDK wraps errors in typed error classes (FacilitatorError, VerificationError, etc.)
 - Global error handler in `packages/server/src/server.ts` logs and returns 500
 
 **Error Types:**
+
 - `VerificationError` - Payment signature invalid
 - `SettlementError` - On-chain transaction failed
 - `NetworkError` - RPC/HTTP errors
@@ -185,23 +205,28 @@
 ## Cross-Cutting Concerns
 
 **Logging:**
+
 - Console-based logging with prefixes (e.g., `[Actions]`, `[Facilitator]`)
 - Error stack traces logged server-side
 
 **Validation:**
+
 - Zod schemas for request validation in routes
 - Type guards for payment payload structure
 
 **Authentication:**
+
 - Better Auth for dashboard users
 - API keys for registered servers (claims reporting)
 - No auth for public x402 endpoints (verify, settle, supported)
 
 **Encryption:**
+
 - Private keys encrypted at rest using `packages/server/src/utils/crypto.ts`
 - Environment variable `ENCRYPTION_KEY` for key derivation
 
 **Multi-Network Support:**
+
 - Chain configuration in `packages/core/src/chains.ts`
 - Token configuration in `packages/core/src/tokens.ts`
 - EVM settlement via `packages/core/src/erc3009.ts`
@@ -209,4 +234,4 @@
 
 ---
 
-*Architecture analysis: 2026-01-19*
+_Architecture analysis: 2026-01-19_

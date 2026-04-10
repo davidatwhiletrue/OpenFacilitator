@@ -5,27 +5,24 @@ import { Check, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
 import { cva } from 'class-variance-authority';
 import type { Notification } from '@/lib/api';
 
-const itemVariants = cva(
-  'relative flex gap-3 p-4 border-b last:border-0 transition-colors',
-  {
-    variants: {
-      severity: {
-        success: 'bg-green-50 dark:bg-green-950/20',
-        warning: 'bg-amber-50 dark:bg-amber-950/20',
-        error: 'bg-red-50 dark:bg-red-950/20',
-        info: 'bg-background',
-      },
-      read: {
-        true: 'opacity-70',
-        false: '',
-      },
+const itemVariants = cva('relative flex gap-3 p-4 border-b last:border-0 transition-colors', {
+  variants: {
+    severity: {
+      success: 'bg-green-50 dark:bg-green-950/20',
+      warning: 'bg-amber-50 dark:bg-amber-950/20',
+      error: 'bg-red-50 dark:bg-red-950/20',
+      info: 'bg-background',
     },
-    defaultVariants: {
-      severity: 'info',
-      read: false,
+    read: {
+      true: 'opacity-70',
+      false: '',
     },
-  }
-);
+  },
+  defaultVariants: {
+    severity: 'info',
+    read: false,
+  },
+});
 
 const iconMap = {
   success: Check,

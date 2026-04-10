@@ -6,19 +6,23 @@ import type { PaymentRequirements } from './types.js';
 
 // ============ Helpers ============
 
-function createMockFacilitator(overrides: {
-  verify?: OpenFacilitator['verify'];
-  settle?: OpenFacilitator['settle'];
-} = {}) {
+function createMockFacilitator(
+  overrides: {
+    verify?: OpenFacilitator['verify'];
+    settle?: OpenFacilitator['settle'];
+  } = {}
+) {
   return {
     url: 'https://test.facilitator.xyz',
     verify: overrides.verify ?? vi.fn().mockResolvedValue({ isValid: true }),
-    settle: overrides.settle ?? vi.fn().mockResolvedValue({
-      success: true,
-      transaction: '0xtxhash',
-      payer: '0xpayer',
-      network: 'base',
-    }),
+    settle:
+      overrides.settle ??
+      vi.fn().mockResolvedValue({
+        success: true,
+        transaction: '0xtxhash',
+        payer: '0xpayer',
+        network: 'base',
+      }),
   } as unknown as OpenFacilitator;
 }
 
@@ -151,7 +155,8 @@ describe('createPaymentMiddleware (Express)', () => {
   it('normalizes v1 maxAmountRequired to v2 amount in accepts', async () => {
     const middleware = createPaymentMiddleware({
       facilitator,
-      getRequirements: () => v1Requirements({ maxAmountRequired: '5000000' } as Record<string, unknown>),
+      getRequirements: () =>
+        v1Requirements({ maxAmountRequired: '5000000' } as Record<string, unknown>),
     });
 
     const req = createExpressReq({});
@@ -169,7 +174,8 @@ describe('createPaymentMiddleware (Express)', () => {
   it('passes v2 requirements through correctly', async () => {
     const middleware = createPaymentMiddleware({
       facilitator,
-      getRequirements: () => v2Requirements({ amount: '9999', maxTimeoutSeconds: 600 } as Record<string, unknown>),
+      getRequirements: () =>
+        v2Requirements({ amount: '9999', maxTimeoutSeconds: 600 } as Record<string, unknown>),
     });
 
     const req = createExpressReq({});
@@ -211,7 +217,13 @@ describe('createPaymentMiddleware (Express)', () => {
   it('includes x402Version and accepts on settlement failure', async () => {
     facilitator = createMockFacilitator({
       verify: vi.fn().mockResolvedValue({ isValid: true }),
-      settle: vi.fn().mockResolvedValue({ success: false, errorReason: 'insufficient funds', transaction: '', payer: '', network: 'base' }),
+      settle: vi.fn().mockResolvedValue({
+        success: false,
+        errorReason: 'insufficient funds',
+        transaction: '',
+        payer: '',
+        network: 'base',
+      }),
     });
 
     const middleware = createPaymentMiddleware({
@@ -318,7 +330,8 @@ describe('honoPaymentMiddleware (Hono)', () => {
   it('normalizes v1 maxAmountRequired to v2 amount in accepts', async () => {
     const middleware = honoPaymentMiddleware({
       facilitator,
-      getRequirements: () => v1Requirements({ maxAmountRequired: '5000000' } as Record<string, unknown>),
+      getRequirements: () =>
+        v1Requirements({ maxAmountRequired: '5000000' } as Record<string, unknown>),
     });
 
     const c = createHonoContext(undefined);
@@ -335,7 +348,8 @@ describe('honoPaymentMiddleware (Hono)', () => {
   it('passes v2 requirements through correctly', async () => {
     const middleware = honoPaymentMiddleware({
       facilitator,
-      getRequirements: () => v2Requirements({ amount: '9999', maxTimeoutSeconds: 600 } as Record<string, unknown>),
+      getRequirements: () =>
+        v2Requirements({ amount: '9999', maxTimeoutSeconds: 600 } as Record<string, unknown>),
     });
 
     const c = createHonoContext(undefined);
@@ -375,7 +389,13 @@ describe('honoPaymentMiddleware (Hono)', () => {
   it('includes x402Version and accepts on settlement failure', async () => {
     facilitator = createMockFacilitator({
       verify: vi.fn().mockResolvedValue({ isValid: true }),
-      settle: vi.fn().mockResolvedValue({ success: false, errorReason: 'insufficient funds', transaction: '', payer: '', network: 'base' }),
+      settle: vi.fn().mockResolvedValue({
+        success: false,
+        errorReason: 'insufficient funds',
+        transaction: '',
+        payer: '',
+        network: 'base',
+      }),
     });
 
     const middleware = honoPaymentMiddleware({

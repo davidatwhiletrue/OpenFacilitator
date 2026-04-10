@@ -44,9 +44,7 @@ export function RemoveAddressDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Remove Address</DialogTitle>
-          <DialogDescription>
-            Remove this address from your rewards tracking?
-          </DialogDescription>
+          <DialogDescription>Remove this address from your rewards tracking?</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
@@ -55,33 +53,24 @@ export function RemoveAddressDialog({
             <span className="text-xs text-muted-foreground">({chainLabel})</span>
           </div>
 
-          <p className="text-sm text-muted-foreground">
-            Volume history will be preserved.
-          </p>
+          <p className="text-sm text-muted-foreground">Volume history will be preserved.</p>
 
           {isLastVerified && (
             <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
               <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-500 flex-shrink-0 mt-0.5" />
               <p className="text-sm text-amber-800 dark:text-amber-200">
-                This is your last verified address. You'll stop earning rewards until you add and verify another address.
+                This is your last verified address. You'll stop earning rewards until you add and
+                verify another address.
               </p>
             </div>
           )}
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isRemoving}
-          >
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isRemoving}>
             Cancel
           </Button>
-          <Button
-            variant="destructive"
-            onClick={onConfirm}
-            disabled={isRemoving}
-          >
+          <Button variant="destructive" onClick={onConfirm} disabled={isRemoving}>
             {isRemoving ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />

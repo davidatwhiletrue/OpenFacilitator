@@ -56,15 +56,13 @@ describe('Auth Routes', () => {
   });
 
   it('GET /api/auth/get-session should not return 404', async () => {
-    const response = await request(app)
-      .get('/api/auth/get-session');
+    const response = await request(app).get('/api/auth/get-session');
 
     expect(response.status).not.toBe(404);
   });
 
   it('POST /api/auth/sign-out should not return 404', async () => {
-    const response = await request(app)
-      .post('/api/auth/sign-out');
+    const response = await request(app).post('/api/auth/sign-out');
 
     expect(response.status).not.toBe(404);
   });

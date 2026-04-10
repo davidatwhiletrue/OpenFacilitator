@@ -125,9 +125,7 @@ export function ClaimsList({
               <DollarSign className="h-5 w-5" />
               Claims
             </CardTitle>
-            <CardDescription>
-              Review and manage refund claims from your servers.
-            </CardDescription>
+            <CardDescription>Review and manage refund claims from your servers.</CardDescription>
           </div>
           <Select value={statusFilter} onValueChange={onStatusFilterChange}>
             <SelectTrigger className="w-[150px]">
@@ -188,13 +186,15 @@ export function ClaimsList({
                       variant={getStatusBadgeVariant(claim.status)}
                       className={cn(
                         claim.status === 'paid' && 'bg-green-500',
-                        claim.status === 'approved' && 'bg-blue-500',
+                        claim.status === 'approved' && 'bg-blue-500'
                       )}
                     >
                       {claim.status}
                     </Badge>
                     <span className="font-medium">{formatAmount(claim.amount)}</span>
-                    <Badge variant="outline" className="capitalize">{claim.network}</Badge>
+                    <Badge variant="outline" className="capitalize">
+                      {claim.network}
+                    </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
                     User: <code className="font-mono">{formatAddress(claim.userWallet)}</code>
@@ -209,7 +209,8 @@ export function ClaimsList({
                       rel="noopener noreferrer"
                       className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
                     >
-                      Original: <code className="font-mono">{formatAddress(claim.originalTxHash)}</code>
+                      Original:{' '}
+                      <code className="font-mono">{formatAddress(claim.originalTxHash)}</code>
                       <ExternalLink className="h-3 w-3" />
                     </a>
                     {claim.status === 'paid' && claim.payoutTxHash && (
@@ -219,7 +220,8 @@ export function ClaimsList({
                         rel="noopener noreferrer"
                         className="text-green-600 hover:text-green-700 inline-flex items-center gap-1"
                       >
-                        Refund: <code className="font-mono">{formatAddress(claim.payoutTxHash)}</code>
+                        Refund:{' '}
+                        <code className="font-mono">{formatAddress(claim.payoutTxHash)}</code>
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
@@ -229,8 +231,8 @@ export function ClaimsList({
                   <span className="text-xs text-muted-foreground">
                     {new Date(claim.reportedAt).toLocaleDateString()}
                   </span>
-                  {(claim.status === 'pending' || claim.status === 'approved') && (
-                    processingClaims.has(claim.id) ? (
+                  {(claim.status === 'pending' || claim.status === 'approved') &&
+                    (processingClaims.has(claim.id) ? (
                       <Button variant="ghost" size="sm" disabled>
                         <Loader2 className="h-4 w-4 animate-spin" />
                       </Button>
@@ -244,13 +246,19 @@ export function ClaimsList({
                         <DropdownMenuContent align="end">
                           {claim.status === 'pending' && (
                             <>
-                              <DropdownMenuItem onClick={() => handleAction(claim.id, () => onApproveClaim(claim.id))}>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  handleAction(claim.id, () => onApproveClaim(claim.id))
+                                }
+                              >
                                 <CheckCircle2 className="h-4 w-4 mr-2 text-green-500" />
                                 Approve
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
-                                onClick={() => handleAction(claim.id, () => onRejectClaim(claim.id))}
+                                onClick={() =>
+                                  handleAction(claim.id, () => onRejectClaim(claim.id))
+                                }
                                 className="text-red-600"
                               >
                                 <XCircle className="h-4 w-4 mr-2" />
@@ -259,15 +267,18 @@ export function ClaimsList({
                             </>
                           )}
                           {claim.status === 'approved' && (
-                            <DropdownMenuItem onClick={() => handleAction(claim.id, () => onExecutePayout(claim.id))}>
+                            <DropdownMenuItem
+                              onClick={() =>
+                                handleAction(claim.id, () => onExecutePayout(claim.id))
+                              }
+                            >
                               <DollarSign className="h-4 w-4 mr-2 text-green-500" />
                               Execute Payout
                             </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>
                       </DropdownMenu>
-                    )
-                  )}
+                    ))}
                 </div>
               </div>
             ))}

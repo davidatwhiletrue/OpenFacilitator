@@ -50,6 +50,7 @@ pnpm dev
 ```
 
 This starts:
+
 - **Dashboard**: http://localhost:3002
 - **API Server**: http://localhost:3001
 
@@ -62,6 +63,7 @@ cp packages/server/.env.example packages/server/.env
 ```
 
 Required variables:
+
 - `BETTER_AUTH_SECRET` — Random 32+ character string for session encryption
 - `DATABASE_PATH` — SQLite database location (default: `./data/openfacilitator.db`)
 
@@ -83,13 +85,13 @@ openfacilitator/
 
 ### Package Responsibilities
 
-| Package | Purpose | Critical? |
-|---------|---------|-----------|
-| `@openfacilitator/core` | Payment verification & settlement logic | 🔴 Yes |
-| `@openfacilitator/server` | HTTP API, auth, multi-tenancy | 🔴 Yes |
-| `@openfacilitator/sdk` | Client SDK for integrators | 🟡 Medium |
-| `@openfacilitator/cli` | Self-hosting CLI tool | 🟢 Low |
-| `dashboard` | Web UI for managing facilitators | 🟢 Low |
+| Package                   | Purpose                                 | Critical? |
+| ------------------------- | --------------------------------------- | --------- |
+| `@openfacilitator/core`   | Payment verification & settlement logic | 🔴 Yes    |
+| `@openfacilitator/server` | HTTP API, auth, multi-tenancy           | 🔴 Yes    |
+| `@openfacilitator/sdk`    | Client SDK for integrators              | 🟡 Medium |
+| `@openfacilitator/cli`    | Self-hosting CLI tool                   | 🟢 Low    |
+| `dashboard`               | Web UI for managing facilitators        | 🟢 Low    |
 
 ## Coding Standards
 
@@ -186,9 +188,9 @@ Email security concerns to the maintainers directly. We'll work with you to addr
 
 ### Test Categories
 
-| Category | Location | Purpose |
-|----------|----------|---------|
-| Unit Tests | `*.test.ts` | Test individual functions |
+| Category          | Location                      | Purpose                    |
+| ----------------- | ----------------------------- | -------------------------- |
+| Unit Tests        | `*.test.ts`                   | Test individual functions  |
 | Integration Tests | `packages/integration-tests/` | Test against real networks |
 
 ### Running Tests
@@ -270,6 +272,7 @@ security: add replay protection for ERC-3009 transfers
 ```
 
 Prefixes:
+
 - `feat:` — New feature
 - `fix:` — Bug fix
 - `docs:` — Documentation only
@@ -293,6 +296,7 @@ Prefixes:
 ### Bug Reports
 
 Include:
+
 - Clear description of the bug
 - Steps to reproduce
 - Expected vs actual behavior
@@ -302,6 +306,7 @@ Include:
 ### Feature Requests
 
 Include:
+
 - Clear description of the feature
 - Use case / why it's needed
 - Any implementation ideas
@@ -309,6 +314,7 @@ Include:
 ## Recognition
 
 Contributors will be recognized in:
+
 - GitHub contributors list
 - Release notes for significant contributions
 - Special thanks in documentation for major features
@@ -322,4 +328,3 @@ Contributors will be recognized in:
 ---
 
 Thank you for helping make OpenFacilitator the best x402 facilitator implementation. Your contributions make decentralized payments more accessible to everyone. 🚀
-

@@ -48,7 +48,10 @@ interface ClaimHistoryItem {
   paidAt?: string;
 }
 
-async function getClaimable(wallet: string, facilitator?: string): Promise<{ claims: ClaimableItem[] }> {
+async function getClaimable(
+  wallet: string,
+  facilitator?: string
+): Promise<{ claims: ClaimableItem[] }> {
   const params = new URLSearchParams({ wallet });
   if (facilitator) params.set('facilitator', facilitator);
   const response = await fetch(`${API_BASE}/api/claims?${params.toString()}`);
@@ -56,7 +59,10 @@ async function getClaimable(wallet: string, facilitator?: string): Promise<{ cla
   return response.json();
 }
 
-async function getClaimHistory(wallet: string, facilitator?: string): Promise<{ claims: ClaimHistoryItem[] }> {
+async function getClaimHistory(
+  wallet: string,
+  facilitator?: string
+): Promise<{ claims: ClaimHistoryItem[] }> {
   const params = new URLSearchParams({ wallet });
   if (facilitator) params.set('facilitator', facilitator);
   const response = await fetch(`${API_BASE}/api/claims/history?${params.toString()}`);
@@ -64,7 +70,9 @@ async function getClaimHistory(wallet: string, facilitator?: string): Promise<{ 
   return response.json();
 }
 
-async function executeClaim(claimId: string): Promise<{ success: boolean; transactionHash?: string; error?: string }> {
+async function executeClaim(
+  claimId: string
+): Promise<{ success: boolean; transactionHash?: string; error?: string }> {
   const response = await fetch(`${API_BASE}/api/claims/${claimId}/execute`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -79,13 +87,21 @@ export default function ClaimsPage() {
   const [searchedWallet, setSearchedWallet] = useState('');
   const [activeTab, setActiveTab] = useState<'claimable' | 'history'>('claimable');
 
-  const { data: claimableData, isLoading: claimableLoading, refetch: refetchClaimable } = useQuery({
+  const {
+    data: claimableData,
+    isLoading: claimableLoading,
+    refetch: refetchClaimable,
+  } = useQuery({
     queryKey: ['claimable', searchedWallet, facilitatorSubdomain],
     queryFn: () => getClaimable(searchedWallet, facilitatorSubdomain || undefined),
     enabled: !!searchedWallet,
   });
 
-  const { data: historyData, isLoading: historyLoading, refetch: refetchHistory } = useQuery({
+  const {
+    data: historyData,
+    isLoading: historyLoading,
+    refetch: refetchHistory,
+  } = useQuery({
     queryKey: ['claimHistory', searchedWallet, facilitatorSubdomain],
     queryFn: () => getClaimHistory(searchedWallet, facilitatorSubdomain || undefined),
     enabled: !!searchedWallet,
@@ -140,9 +156,7 @@ export default function ClaimsPage() {
               <Wallet className="h-5 w-5" />
               Find Your Claims
             </CardTitle>
-            <CardDescription>
-              Enter your wallet address to see available refunds.
-            </CardDescription>
+            <CardDescription>Enter your wallet address to see available refunds.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -269,7 +283,9 @@ export default function ClaimsPage() {
                               )}
                               <p className="text-xs text-muted-foreground">
                                 Original transaction:{' '}
-                                <code className="font-mono">{formatAddress(claim.originalTxHash)}</code>
+                                <code className="font-mono">
+                                  {formatAddress(claim.originalTxHash)}
+                                </code>
                               </p>
                               {claim.expiresAt && (
                                 <p className="text-xs text-muted-foreground">
@@ -315,9 +331,7 @@ export default function ClaimsPage() {
                     <CardContent className="py-12 text-center text-muted-foreground">
                       <Clock className="h-12 w-12 mx-auto mb-4 opacity-50" />
                       <p className="text-lg font-medium">No claim history</p>
-                      <p className="text-sm">
-                        Your claim history will appear here.
-                      </p>
+                      <p className="text-sm">Your claim history will appear here.</p>
                     </CardContent>
                   </Card>
                 ) : (
@@ -338,8 +352,8 @@ export default function ClaimsPage() {
                                       claim.status === 'paid'
                                         ? 'default'
                                         : claim.status === 'rejected'
-                                        ? 'destructive'
-                                        : 'secondary'
+                                          ? 'destructive'
+                                          : 'secondary'
                                     }
                                     className={claim.status === 'paid' ? 'bg-green-500' : ''}
                                   >
@@ -358,13 +372,9 @@ export default function ClaimsPage() {
                                   </p>
                                 )}
                                 <div className="text-xs text-muted-foreground space-y-1">
-                                  <p>
-                                    Reported: {new Date(claim.reportedAt).toLocaleDateString()}
-                                  </p>
+                                  <p>Reported: {new Date(claim.reportedAt).toLocaleDateString()}</p>
                                   {claim.paidAt && (
-                                    <p>
-                                      Paid: {new Date(claim.paidAt).toLocaleDateString()}
-                                    </p>
+                                    <p>Paid: {new Date(claim.paidAt).toLocaleDateString()}</p>
                                   )}
                                 </div>
                               </div>

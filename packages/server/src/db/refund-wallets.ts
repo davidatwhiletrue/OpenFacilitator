@@ -29,16 +29,23 @@ export function createRefundWallet(
  */
 export function getRefundWalletsByResourceOwner(resourceOwnerId: string): RefundWalletRecord[] {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM refund_wallets WHERE resource_owner_id = ? ORDER BY network');
+  const stmt = db.prepare(
+    'SELECT * FROM refund_wallets WHERE resource_owner_id = ? ORDER BY network'
+  );
   return stmt.all(resourceOwnerId) as RefundWalletRecord[];
 }
 
 /**
  * Get a specific refund wallet by resource owner and network
  */
-export function getRefundWallet(resourceOwnerId: string, network: string): RefundWalletRecord | null {
+export function getRefundWallet(
+  resourceOwnerId: string,
+  network: string
+): RefundWalletRecord | null {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM refund_wallets WHERE resource_owner_id = ? AND network = ?');
+  const stmt = db.prepare(
+    'SELECT * FROM refund_wallets WHERE resource_owner_id = ? AND network = ?'
+  );
   return (stmt.get(resourceOwnerId, network) as RefundWalletRecord) || null;
 }
 

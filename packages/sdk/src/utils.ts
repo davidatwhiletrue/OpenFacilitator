@@ -29,9 +29,7 @@ export function isPaymentPayload(value: unknown): value is PaymentPayload {
   const obj = value as Record<string, unknown>;
   if (obj.x402Version === 1) {
     return (
-      typeof obj.scheme === 'string' &&
-      typeof obj.network === 'string' &&
-      obj.payload !== undefined
+      typeof obj.scheme === 'string' && typeof obj.network === 'string' && obj.payload !== undefined
     );
   } else if (obj.x402Version === 2) {
     const accepted = obj.accepted as Record<string, unknown> | undefined;
@@ -90,9 +88,7 @@ export function isPaymentPayloadV2(value: unknown): value is PaymentPayloadV2 {
  * Type guard for PaymentRequirementsV1.
  * V1 requirements have maxAmountRequired field.
  */
-export function isPaymentRequirementsV1(
-  value: unknown
-): value is PaymentRequirementsV1 {
+export function isPaymentRequirementsV1(value: unknown): value is PaymentRequirementsV1 {
   if (!value || typeof value !== 'object') return false;
   return 'maxAmountRequired' in value;
 }
@@ -101,9 +97,7 @@ export function isPaymentRequirementsV1(
  * Type guard for PaymentRequirementsV2.
  * V2 requirements have amount but NOT maxAmountRequired.
  */
-export function isPaymentRequirementsV2(
-  value: unknown
-): value is PaymentRequirementsV2 {
+export function isPaymentRequirementsV2(value: unknown): value is PaymentRequirementsV2 {
   if (!value || typeof value !== 'object') return false;
   return 'amount' in value && !('maxAmountRequired' in value);
 }
@@ -158,9 +152,7 @@ export function getVersionSafe(payment: unknown): 1 | 2 {
   const version = obj.x402Version;
   if (version === undefined) return 1; // Backward compat
   if (version === 1 || version === 2) return version;
-  throw new Error(
-    `Unsupported x402 version: ${version}. SDK supports versions 1 and 2.`
-  );
+  throw new Error(`Unsupported x402 version: ${version}. SDK supports versions 1 and 2.`);
 }
 
 // ============ Exhaustiveness Checking ============
@@ -179,7 +171,5 @@ export function getVersionSafe(payment: unknown): 1 | 2 {
  * }
  */
 export function assertNever(value: never, message?: string): never {
-  throw new Error(
-    message ?? `Unhandled discriminated union member: ${JSON.stringify(value)}`
-  );
+  throw new Error(message ?? `Unhandled discriminated union member: ${JSON.stringify(value)}`);
 }

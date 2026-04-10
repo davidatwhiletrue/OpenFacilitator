@@ -4,10 +4,7 @@ import {
   getSubscriptionsExpiringInDays,
   isInGracePeriod,
 } from '../db/subscriptions.js';
-import {
-  createNotification,
-  hasRecentNotificationOfType,
-} from '../db/notifications.js';
+import { createNotification, hasRecentNotificationOfType } from '../db/notifications.js';
 import { processSubscriptionPayment } from './subscription-billing.js';
 
 /**
@@ -16,17 +13,21 @@ import { processSubscriptionPayment } from './subscription-billing.js';
  */
 export function initializeBillingCron(): void {
   // Run at midnight UTC every day
-  cron.schedule('0 0 * * *', async () => {
-    console.log('[Billing Cron] Starting daily billing process');
-    try {
-      await runBillingCycle();
-    } catch (error) {
-      console.error('[Billing Cron] CRITICAL: Billing cycle failed with unhandled error:', error);
-      // Don't rethrow - prevent crashing the server
+  cron.schedule(
+    '0 0 * * *',
+    async () => {
+      console.log('[Billing Cron] Starting daily billing process');
+      try {
+        await runBillingCycle();
+      } catch (error) {
+        console.error('[Billing Cron] CRITICAL: Billing cycle failed with unhandled error:', error);
+        // Don't rethrow - prevent crashing the server
+      }
+    },
+    {
+      timezone: 'UTC',
     }
-  }, {
-    timezone: 'UTC',
-  });
+  );
 
   console.log('📅 Billing cron initialized (runs daily at midnight UTC)');
 }
@@ -74,7 +75,9 @@ export async function runBillingCycle(): Promise<{
 
   // Process each due subscription
   for (const subscription of dueSubscriptions) {
-    console.log(`[Billing Cron] Processing subscription ${subscription.id} for user ${subscription.user_id}`);
+    console.log(
+      `[Billing Cron] Processing subscription ${subscription.id} for user ${subscription.user_id}`
+    );
 
     try {
       const result = await processSubscriptionPayment(subscription.user_id);
@@ -87,11 +90,17 @@ export async function runBillingCycle(): Promise<{
         console.log(`[Billing Cron] ⚠ Insufficient balance for user ${subscription.user_id}`);
       } else {
         failed++;
-        console.error(`[Billing Cron] ✗ Payment failed for user ${subscription.user_id}:`, result.error);
+        console.error(
+          `[Billing Cron] ✗ Payment failed for user ${subscription.user_id}:`,
+          result.error
+        );
       }
     } catch (error) {
       failed++;
-      console.error(`[Billing Cron] ✗ Error processing subscription for user ${subscription.user_id}:`, error);
+      console.error(
+        `[Billing Cron] ✗ Error processing subscription for user ${subscription.user_id}:`,
+        error
+      );
     }
   }
 

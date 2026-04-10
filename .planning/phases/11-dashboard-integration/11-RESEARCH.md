@@ -19,24 +19,27 @@ This phase integrates the complete rewards program (built in phases 3-10) into t
 The established libraries/tools for this domain:
 
 ### Core (Already Installed)
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
-| @radix-ui/react-tabs | 1.1.2 | Accessible tabbed interface | Project already uses Radix UI for all primitives |
-| lucide-react | 0.468.0 | Icons (Trophy, Gift, etc.) | Already project standard |
-| @tanstack/react-query | 5.62.7 | Data fetching and caching | Already used for all API calls |
-| class-variance-authority | 0.7.1 | Component variants | Already used for badges, buttons |
+
+| Library                  | Version | Purpose                     | Why Standard                                     |
+| ------------------------ | ------- | --------------------------- | ------------------------------------------------ |
+| @radix-ui/react-tabs     | 1.1.2   | Accessible tabbed interface | Project already uses Radix UI for all primitives |
+| lucide-react             | 0.468.0 | Icons (Trophy, Gift, etc.)  | Already project standard                         |
+| @tanstack/react-query    | 5.62.7  | Data fetching and caching   | Already used for all API calls                   |
+| class-variance-authority | 0.7.1   | Component variants          | Already used for badges, buttons                 |
 
 ### Supporting (Already Available)
-| Library | Version | Purpose | When to Use |
-|---------|---------|---------|-------------|
-| tailwind-merge | 2.5.5 | Merge Tailwind classes | Already via `cn()` utility |
-| date-fns | 4.1.0 | Date formatting | Already used in history components |
-| canvas-confetti | 1.9.4 | Celebration effects | Available for claim success |
+
+| Library         | Version | Purpose                | When to Use                        |
+| --------------- | ------- | ---------------------- | ---------------------------------- |
+| tailwind-merge  | 2.5.5   | Merge Tailwind classes | Already via `cn()` utility         |
+| date-fns        | 4.1.0   | Date formatting        | Already used in history components |
+| canvas-confetti | 1.9.4   | Celebration effects    | Available for claim success        |
 
 ### Alternatives Considered
-| Instead of | Could Use | Tradeoff |
-|------------|-----------|----------|
-| Custom tabs | Radix Tabs | Already have Radix installed, use it |
+
+| Instead of            | Could Use             | Tradeoff                                  |
+| --------------------- | --------------------- | ----------------------------------------- |
+| Custom tabs           | Radix Tabs            | Already have Radix installed, use it      |
 | New navigation system | Extend WalletDropdown | Keep navigation minimal per user decision |
 
 **Installation:**
@@ -45,6 +48,7 @@ No new packages needed - all dependencies already installed.
 ## Architecture Patterns
 
 ### Recommended Project Structure
+
 ```
 apps/dashboard/src/
 ├── app/
@@ -66,9 +70,11 @@ apps/dashboard/src/
 ```
 
 ### Pattern 1: Conditional Page Rendering
+
 **What:** Page renders landing page or tabbed dashboard based on enrollment status
 **When to use:** Root rewards page needs to handle enrolled vs non-enrolled state
 **Example:**
+
 ```typescript
 // Source: Pattern from existing rewards-info-banner.tsx
 export default function RewardsPage() {
@@ -85,9 +91,11 @@ export default function RewardsPage() {
 ```
 
 ### Pattern 2: Tabbed Interface with URL State
+
 **What:** Tabs sync with URL for shareable links and browser history
 **When to use:** Multi-view interfaces where users might want to link to specific tabs
 **Example:**
+
 ```typescript
 // Source: Standard Next.js pattern
 'use client';
@@ -117,9 +125,11 @@ export function RewardsDashboard() {
 ```
 
 ### Pattern 3: Badge with API-Driven State
+
 **What:** Navigation badge shows when rewards are claimable
 **When to use:** Persistent notification that updates based on server state
 **Example:**
+
 ```typescript
 // Source: Derived from existing useAuth pattern
 // Add to AuthProvider - fetch includes claimable status
@@ -136,6 +146,7 @@ interface RewardsStatus {
 ```
 
 ### Anti-Patterns to Avoid
+
 - **Creating Settings page:** User decided rewards lives in WalletDropdown as "Rewards" link, NOT a full Settings page
 - **Separating claims tab:** User decided claim button is on Progress tab when eligible, NOT a separate Claims tab
 - **Making landing page accessible after enrollment:** Per Claude's discretion, keep it simple - once enrolled, no need to see landing page
@@ -144,36 +155,40 @@ interface RewardsStatus {
 
 Problems that look simple but have existing solutions:
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Tabbed interface | Custom div switching | Radix Tabs | Accessibility, keyboard nav, ARIA |
-| Notification badge | Custom polling | Extend existing getRewardsStatus API | Already fetched on auth |
-| Enrollment check | New API call | useAuth().isEnrolled | Already available in context |
-| Claim eligibility | Client-side logic | api.getClaimEligibility() | Already implemented |
+| Problem            | Don't Build          | Use Instead                          | Why                               |
+| ------------------ | -------------------- | ------------------------------------ | --------------------------------- |
+| Tabbed interface   | Custom div switching | Radix Tabs                           | Accessibility, keyboard nav, ARIA |
+| Notification badge | Custom polling       | Extend existing getRewardsStatus API | Already fetched on auth           |
+| Enrollment check   | New API call         | useAuth().isEnrolled                 | Already available in context      |
+| Claim eligibility  | Client-side logic    | api.getClaimEligibility()            | Already implemented               |
 
 **Key insight:** Most functionality already exists. This phase is reorganization and UI polish, not new features.
 
 ## Common Pitfalls
 
 ### Pitfall 1: Duplicate Data Fetching
+
 **What goes wrong:** Each tab component fetches its own data independently, causing unnecessary API calls
 **Why it happens:** Components written in isolation without considering shared data
 **How to avoid:** Lift data fetching to RewardsDashboard container, pass as props to tabs
 **Warning signs:** Multiple loading spinners, data inconsistency between tabs
 
 ### Pitfall 2: Enrollment Modal State Leak
+
 **What goes wrong:** Opening enrollment modal from landing page doesn't properly update isEnrolled state
 **Why it happens:** Modal manages local state but auth context not refreshed
 **How to avoid:** Modal already calls refetchRewardsStatus() on success - ensure page responds to context change
 **Warning signs:** User enrolls but stays on landing page
 
 ### Pitfall 3: Badge State Staleness
+
 **What goes wrong:** Badge shows "claimable" but user already claimed
 **Why it happens:** Badge state cached, not invalidated after claim
 **How to avoid:** Invalidate relevant queries after claim success (already done via queryClient.invalidateQueries)
 **Warning signs:** Badge persists after claiming
 
 ### Pitfall 4: Tab State Lost on Navigation
+
 **What goes wrong:** User clicks away and returns to rewards, tab resets to Progress
 **Why it happens:** Tab state stored only in component state, not URL
 **How to avoid:** Use URL query param for tab state as shown in Pattern 2
@@ -184,6 +199,7 @@ Problems that look simple but have existing solutions:
 Verified patterns from existing codebase:
 
 ### Creating Radix Tabs UI Component
+
 ```typescript
 // Source: Standard shadcn/ui pattern matching existing components
 // File: apps/dashboard/src/components/ui/tabs.tsx
@@ -244,6 +260,7 @@ export { Tabs, TabsList, TabsTrigger, TabsContent };
 ```
 
 ### Adding Rewards Link to WalletDropdown
+
 ```typescript
 // Source: Existing WalletDropdown pattern (wallet-dropdown.tsx line 85-98)
 // Add after Dashboard link, before Billing Wallet section
@@ -267,6 +284,7 @@ export { Tabs, TabsList, TabsTrigger, TabsContent };
 ```
 
 ### Landing Page Structure
+
 ```typescript
 // Source: Derived from existing page patterns
 // Professional/clean tone per user decision
@@ -316,36 +334,37 @@ export function RewardsLandingPage({ onEnroll }: { onEnroll: () => void }) {
 
 ## Existing Components to Reuse
 
-| Component | Location | Use For | Modifications Needed |
-|-----------|----------|---------|---------------------|
-| ProgressDashboard | `rewards/progress-dashboard.tsx` | Progress tab | Extract from current page, minimal changes |
-| AddressList | `rewards/address-list.tsx` | Addresses tab | None - use as-is |
-| ClaimHistory | `rewards/claim-history.tsx` | History tab | None - use as-is |
-| CampaignHistory | `campaigns/campaign-history.tsx` | History tab | None - combine with ClaimHistory |
-| EnrollmentModal | `rewards/enrollment-modal.tsx` | Landing page enrollment | None - use as-is |
-| ProgressBar | `rewards/progress-bar.tsx` | Landing page preview | None - use as-is |
+| Component         | Location                         | Use For                 | Modifications Needed                       |
+| ----------------- | -------------------------------- | ----------------------- | ------------------------------------------ |
+| ProgressDashboard | `rewards/progress-dashboard.tsx` | Progress tab            | Extract from current page, minimal changes |
+| AddressList       | `rewards/address-list.tsx`       | Addresses tab           | None - use as-is                           |
+| ClaimHistory      | `rewards/claim-history.tsx`      | History tab             | None - use as-is                           |
+| CampaignHistory   | `campaigns/campaign-history.tsx` | History tab             | None - combine with ClaimHistory           |
+| EnrollmentModal   | `rewards/enrollment-modal.tsx`   | Landing page enrollment | None - use as-is                           |
+| ProgressBar       | `rewards/progress-bar.tsx`       | Landing page preview    | None - use as-is                           |
 
 ## Existing APIs to Use
 
-| API Method | Purpose | Used For |
-|------------|---------|----------|
-| api.getRewardsStatus() | Enrollment + addresses | Auth context, badge state |
-| api.getActiveCampaign() | Current campaign data | Progress tab |
-| api.getRewardsVolume(campaignId) | User's volume | Progress tab |
-| api.getVolumeBreakdown(campaignId) | Per-address breakdown | Progress tab |
-| api.getCampaignHistory() | Past campaigns | History tab |
-| api.getClaimHistory() | Past claims | History tab |
-| api.getMyClaim(campaignId) | Current claim status | Progress tab claim button |
+| API Method                         | Purpose                | Used For                  |
+| ---------------------------------- | ---------------------- | ------------------------- |
+| api.getRewardsStatus()             | Enrollment + addresses | Auth context, badge state |
+| api.getActiveCampaign()            | Current campaign data  | Progress tab              |
+| api.getRewardsVolume(campaignId)   | User's volume          | Progress tab              |
+| api.getVolumeBreakdown(campaignId) | Per-address breakdown  | Progress tab              |
+| api.getCampaignHistory()           | Past campaigns         | History tab               |
+| api.getClaimHistory()              | Past claims            | History tab               |
+| api.getMyClaim(campaignId)         | Current claim status   | Progress tab claim button |
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Separate /rewards page with all views | Tabbed interface within rewards | This phase | Better organization |
-| RewardsInfoBanner on dashboard | Dedicated rewards section in nav | This phase | Cleaner dashboard |
-| Ad-hoc enrollment flow | Structured landing page | This phase | Better onboarding |
+| Old Approach                          | Current Approach                 | When Changed | Impact              |
+| ------------------------------------- | -------------------------------- | ------------ | ------------------- |
+| Separate /rewards page with all views | Tabbed interface within rewards  | This phase   | Better organization |
+| RewardsInfoBanner on dashboard        | Dedicated rewards section in nav | This phase   | Cleaner dashboard   |
+| Ad-hoc enrollment flow                | Structured landing page          | This phase   | Better onboarding   |
 
 **Deprecated/outdated:**
+
 - RewardsInfoBanner: Will remain for now but rewards entry point moves to nav
 
 ## Open Questions
@@ -370,23 +389,27 @@ Things that couldn't be fully resolved:
 ## Sources
 
 ### Primary (HIGH confidence)
+
 - Codebase analysis of existing components
-- apps/dashboard/src/components/rewards/*.tsx - All existing implementations
+- apps/dashboard/src/components/rewards/\*.tsx - All existing implementations
 - apps/dashboard/src/components/navbar.tsx - Current navigation
 - apps/dashboard/src/components/wallet-dropdown.tsx - Settings location
 - apps/dashboard/src/lib/api.ts - All available API methods
 - apps/dashboard/src/components/auth/auth-provider.tsx - Auth context structure
 
 ### Secondary (MEDIUM confidence)
+
 - @radix-ui/react-tabs package documentation
 - shadcn/ui tabs component pattern (standard implementation)
 
 ### Tertiary (LOW confidence)
+
 - None - all findings verified against codebase
 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - all packages already installed and used
 - Architecture: HIGH - follows existing patterns in codebase
 - Pitfalls: HIGH - based on direct code analysis

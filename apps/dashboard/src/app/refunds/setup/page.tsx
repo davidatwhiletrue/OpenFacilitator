@@ -223,7 +223,9 @@ function ClaimsSetupContent() {
       const [walletsRes, serversRes, claimsRes] = await Promise.all([
         apiCall(`/api/resource-owners/${resourceOwner.id}/wallets`),
         apiCall(`/api/resource-owners/${resourceOwner.id}/servers`),
-        apiCall(`/api/resource-owners/${resourceOwner.id}/claims${statusFilter !== 'all' ? `?status=${statusFilter}` : ''}`),
+        apiCall(
+          `/api/resource-owners/${resourceOwner.id}/claims${statusFilter !== 'all' ? `?status=${statusFilter}` : ''}`
+        ),
       ]);
 
       setWallets(walletsRes.wallets || []);
@@ -333,9 +335,12 @@ function ClaimsSetupContent() {
   // Regenerate API key
   const regenerateApiKey = async (serverId: string) => {
     try {
-      const result = await apiCall(`/api/resource-owners/${resourceOwner!.id}/servers/${serverId}/regenerate-key`, {
-        method: 'POST',
-      });
+      const result = await apiCall(
+        `/api/resource-owners/${resourceOwner!.id}/servers/${serverId}/regenerate-key`,
+        {
+          method: 'POST',
+        }
+      );
       setNewApiKey(result.apiKey);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to regenerate API key');
@@ -449,8 +454,8 @@ function ClaimsSetupContent() {
   };
 
   // Available networks (ones that don't have wallets yet)
-  const existingWalletNetworks = new Set(wallets.map(w => w.network));
-  const availableNetworks = supportedNetworks.filter(n => !existingWalletNetworks.has(n));
+  const existingWalletNetworks = new Set(wallets.map((w) => w.network));
+  const availableNetworks = supportedNetworks.filter((n) => !existingWalletNetworks.has(n));
 
   // Determine current step
   const getCurrentStep = () => {
@@ -481,7 +486,8 @@ function ClaimsSetupContent() {
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold tracking-tight mb-4">Refund Protection Setup</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Automatically refund users when your API fails. Register your server, fund a wallet, and you&apos;re set.
+            Automatically refund users when your API fails. Register your server, fund a wallet, and
+            you&apos;re set.
           </p>
           <a
             href="/docs/sdk/refunds"
@@ -500,12 +506,12 @@ function ClaimsSetupContent() {
               <div key={step} className="flex items-center">
                 <div
                   className={cn(
-                    "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors",
+                    'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors',
                     step === currentStep
-                      ? "bg-primary text-primary-foreground"
+                      ? 'bg-primary text-primary-foreground'
                       : step < currentStep
-                      ? "bg-primary/20 text-primary"
-                      : "bg-muted text-muted-foreground"
+                        ? 'bg-primary/20 text-primary'
+                        : 'bg-muted text-muted-foreground'
                   )}
                 >
                   {step < currentStep ? <Check className="h-4 w-4" /> : step}
@@ -513,8 +519,8 @@ function ClaimsSetupContent() {
                 {step < 3 && (
                   <div
                     className={cn(
-                      "w-12 h-0.5 mx-1",
-                      step < currentStep ? "bg-primary/50" : "bg-muted"
+                      'w-12 h-0.5 mx-1',
+                      step < currentStep ? 'bg-primary/50' : 'bg-muted'
                     )}
                   />
                 )}
@@ -530,7 +536,12 @@ function ClaimsSetupContent() {
               <div className="flex items-center gap-2 text-destructive">
                 <AlertCircle className="h-5 w-5" />
                 <p>{error}</p>
-                <Button variant="ghost" size="sm" onClick={() => setError(null)} className="ml-auto">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setError(null)}
+                  className="ml-auto"
+                >
                   Dismiss
                 </Button>
               </div>
@@ -577,7 +588,11 @@ function ClaimsSetupContent() {
               )}
 
               <Button
-                onClick={() => router.push(`/auth/signin?callbackUrl=${encodeURIComponent(`/refunds/setup?facilitator=${facilitator}`)}`)}
+                onClick={() =>
+                  router.push(
+                    `/auth/signin?callbackUrl=${encodeURIComponent(`/refunds/setup?facilitator=${facilitator}`)}`
+                  )
+                }
                 disabled={!facilitator}
                 className="w-full"
               >
@@ -636,11 +651,7 @@ function ClaimsSetupContent() {
                 </ul>
               </div>
 
-              <Button
-                onClick={register}
-                disabled={isRegistering}
-                className="w-full"
-              >
+              <Button onClick={register} disabled={isRegistering} className="w-full">
                 {isRegistering ? (
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
                 ) : (
@@ -665,12 +676,18 @@ function ClaimsSetupContent() {
                       {resourceOwner.name || user?.email}
                       {' | '}Facilitator: <strong>{facilitator}</strong>
                       {resourceOwner.refundAddress && (
-                        <> | Refund Address: <code className="font-mono">{formatAddress(resourceOwner.refundAddress)}</code></>
+                        <>
+                          {' '}
+                          | Refund Address:{' '}
+                          <code className="font-mono">
+                            {formatAddress(resourceOwner.refundAddress)}
+                          </code>
+                        </>
                       )}
                     </CardDescription>
                   </div>
                   <Button variant="outline" size="sm" onClick={loadData} disabled={isLoading}>
-                    <RefreshCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
+                    <RefreshCw className={cn('h-4 w-4', isLoading && 'animate-spin')} />
                   </Button>
                 </div>
               </CardHeader>
@@ -690,7 +707,9 @@ function ClaimsSetupContent() {
                 <Card>
                   <CardContent className="pt-6">
                     <div className="text-center">
-                      <p className="text-2xl font-bold text-yellow-600">{claimStats.pendingClaims}</p>
+                      <p className="text-2xl font-bold text-yellow-600">
+                        {claimStats.pendingClaims}
+                      </p>
                       <p className="text-sm text-muted-foreground">Pending</p>
                     </div>
                   </CardContent>
@@ -706,7 +725,9 @@ function ClaimsSetupContent() {
                 <Card>
                   <CardContent className="pt-6">
                     <div className="text-center">
-                      <p className="text-2xl font-bold text-green-600">${claimStats.totalPaidAmount}</p>
+                      <p className="text-2xl font-bold text-green-600">
+                        ${claimStats.totalPaidAmount}
+                      </p>
                       <p className="text-sm text-muted-foreground">Total Paid</p>
                     </div>
                   </CardContent>
@@ -730,7 +751,9 @@ function ClaimsSetupContent() {
                   {wallets.map((wallet) => (
                     <div key={wallet.network} className="p-4 rounded-lg border bg-card">
                       <div className="flex items-center justify-between mb-2">
-                        <Badge variant="outline" className="capitalize">{wallet.network}</Badge>
+                        <Badge variant="outline" className="capitalize">
+                          {wallet.network}
+                        </Badge>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm">
@@ -802,7 +825,8 @@ function ClaimsSetupContent() {
                       API Keys
                     </CardTitle>
                     <CardDescription>
-                      API keys authenticate your servers to report failures. One key works for all your resources.
+                      API keys authenticate your servers to report failures. One key works for all
+                      your resources.
                     </CardDescription>
                   </div>
                   <Button onClick={() => setIsAddServerOpen(true)} size="sm">
@@ -816,7 +840,9 @@ function ClaimsSetupContent() {
                   <div className="text-center py-8 text-muted-foreground">
                     <Shield className="h-12 w-12 mx-auto mb-4 opacity-50" />
                     <p>No API keys created</p>
-                    <p className="text-sm">Create an API key to enable failure reporting from your servers.</p>
+                    <p className="text-sm">
+                      Create an API key to enable failure reporting from your servers.
+                    </p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -824,15 +850,17 @@ function ClaimsSetupContent() {
                       <div
                         key={server.id}
                         className={cn(
-                          "flex items-center justify-between p-4 rounded-lg border",
-                          !server.active && "opacity-60"
+                          'flex items-center justify-between p-4 rounded-lg border',
+                          !server.active && 'opacity-60'
                         )}
                       >
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <Shield className="h-4 w-4 text-muted-foreground" />
-                            <span className="font-medium truncate">{server.name || server.url || 'API Key'}</span>
-                            <Badge variant={server.active ? "default" : "secondary"}>
+                            <span className="font-medium truncate">
+                              {server.name || server.url || 'API Key'}
+                            </span>
+                            <Badge variant={server.active ? 'default' : 'secondary'}>
                               {server.active ? 'Active' : 'Revoked'}
                             </Badge>
                           </div>
@@ -938,8 +966,9 @@ function ClaimsSetupContent() {
                       </div>
                     </div>
                     <CodeBlock
-                      code={sdkFramework === 'hono'
-                        ? `import { honoPaymentMiddleware } from '@openfacilitator/sdk';
+                      code={
+                        sdkFramework === 'hono'
+                          ? `import { honoPaymentMiddleware } from '@openfacilitator/sdk';
 
 app.post('/api/resource', honoPaymentMiddleware({
   facilitator: '${facilitator}',
@@ -957,8 +986,8 @@ app.post('/api/resource', honoPaymentMiddleware({
   // Your handler - failures auto-reported
   return c.json({ success: true });
 });`
-                        : sdkFramework === 'express'
-                        ? `import { createPaymentMiddleware } from '@openfacilitator/sdk';
+                          : sdkFramework === 'express'
+                            ? `import { createPaymentMiddleware } from '@openfacilitator/sdk';
 
 const paymentMiddleware = createPaymentMiddleware({
   facilitator: '${facilitator}',
@@ -978,7 +1007,7 @@ app.post('/api/resource', paymentMiddleware, async (req, res) => {
   // Your handler - failures auto-reported
   res.json({ success: true });
 });`
-                        : `import { OpenFacilitator, reportFailure } from '@openfacilitator/sdk';
+                            : `import { OpenFacilitator, reportFailure } from '@openfacilitator/sdk';
 
 const facilitator = new OpenFacilitator({
   url: 'https://${facilitator}'
@@ -1012,7 +1041,8 @@ async function handleRequest(paymentPayload, requirements) {
 
     throw error;
   }
-}`}
+}`
+                      }
                       language="typescript"
                     />
                   </div>
@@ -1087,33 +1117,47 @@ async function handleRequest(paymentPayload, requirements) {
                             <div className="flex items-center gap-2 flex-wrap">
                               <Badge
                                 variant={
-                                  claim.status === 'paid' ? 'default' :
-                                  claim.status === 'approved' ? 'default' :
-                                  claim.status === 'pending' ? 'secondary' :
-                                  'destructive'
+                                  claim.status === 'paid'
+                                    ? 'default'
+                                    : claim.status === 'approved'
+                                      ? 'default'
+                                      : claim.status === 'pending'
+                                        ? 'secondary'
+                                        : 'destructive'
                                 }
                                 className={cn(
                                   claim.status === 'paid' && 'bg-green-500',
-                                  claim.status === 'approved' && 'bg-blue-500',
+                                  claim.status === 'approved' && 'bg-blue-500'
                                 )}
                               >
                                 {claim.status === 'pending' && <Clock className="h-3 w-3 mr-1" />}
-                                {claim.status === 'approved' && <CheckCircle2 className="h-3 w-3 mr-1" />}
+                                {claim.status === 'approved' && (
+                                  <CheckCircle2 className="h-3 w-3 mr-1" />
+                                )}
                                 {claim.status === 'paid' && <DollarSign className="h-3 w-3 mr-1" />}
-                                {claim.status === 'rejected' && <XCircle className="h-3 w-3 mr-1" />}
+                                {claim.status === 'rejected' && (
+                                  <XCircle className="h-3 w-3 mr-1" />
+                                )}
                                 {claim.status.charAt(0).toUpperCase() + claim.status.slice(1)}
                               </Badge>
-                              <Badge variant="outline" className="capitalize">{claim.network}</Badge>
-                              <span className="text-lg font-semibold">{formatAmount(claim.amount)}</span>
+                              <Badge variant="outline" className="capitalize">
+                                {claim.network}
+                              </Badge>
+                              <span className="text-lg font-semibold">
+                                {formatAmount(claim.amount)}
+                              </span>
                             </div>
                             <div className="space-y-1 text-sm">
                               <div>
                                 <span className="text-muted-foreground">User:</span>{' '}
-                                <code className="font-mono text-xs">{formatAddress(claim.userWallet)}</code>
+                                <code className="font-mono text-xs">
+                                  {formatAddress(claim.userWallet)}
+                                </code>
                               </div>
                               {claim.reason && (
                                 <div>
-                                  <span className="text-muted-foreground">Reason:</span> {claim.reason}
+                                  <span className="text-muted-foreground">Reason:</span>{' '}
+                                  {claim.reason}
                                 </div>
                               )}
                               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs pt-1">
@@ -1123,7 +1167,10 @@ async function handleRequest(paymentPayload, requirements) {
                                   rel="noopener noreferrer"
                                   className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
                                 >
-                                  Original: <code className="font-mono">{formatAddress(claim.originalTxHash)}</code>
+                                  Original:{' '}
+                                  <code className="font-mono">
+                                    {formatAddress(claim.originalTxHash)}
+                                  </code>
                                   <ExternalLink className="h-3 w-3" />
                                 </a>
                                 {claim.status === 'paid' && claim.payoutTxHash && (
@@ -1133,7 +1180,10 @@ async function handleRequest(paymentPayload, requirements) {
                                     rel="noopener noreferrer"
                                     className="text-green-600 hover:text-green-700 inline-flex items-center gap-1"
                                   >
-                                    Refund: <code className="font-mono">{formatAddress(claim.payoutTxHash)}</code>
+                                    Refund:{' '}
+                                    <code className="font-mono">
+                                      {formatAddress(claim.payoutTxHash)}
+                                    </code>
                                     <ExternalLink className="h-3 w-3" />
                                   </a>
                                 )}
@@ -1197,7 +1247,8 @@ async function handleRequest(paymentPayload, requirements) {
             <DialogHeader>
               <DialogTitle>Create API Key</DialogTitle>
               <DialogDescription>
-                Create an API key to authenticate failure reports from your servers. One key works for all your resources.
+                Create an API key to authenticate failure reports from your servers. One key works
+                for all your resources.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -1210,7 +1261,8 @@ async function handleRequest(paymentPayload, requirements) {
                   placeholder="Production API"
                 />
                 <p className="text-xs text-muted-foreground">
-                  A name to help you identify this key (e.g., &ldquo;Production&rdquo;, &ldquo;Staging&rdquo;)
+                  A name to help you identify this key (e.g., &ldquo;Production&rdquo;,
+                  &ldquo;Staging&rdquo;)
                 </p>
               </div>
               <div className="grid gap-2">
@@ -1238,20 +1290,21 @@ async function handleRequest(paymentPayload, requirements) {
         </Dialog>
 
         {/* Edit API Key Dialog */}
-        <Dialog open={isEditServerOpen} onOpenChange={(open) => {
-          setIsEditServerOpen(open);
-          if (!open) {
-            setEditingServer(null);
-            setServerName('');
-            setServerUrl('');
-          }
-        }}>
+        <Dialog
+          open={isEditServerOpen}
+          onOpenChange={(open) => {
+            setIsEditServerOpen(open);
+            if (!open) {
+              setEditingServer(null);
+              setServerName('');
+              setServerUrl('');
+            }
+          }}
+        >
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
               <DialogTitle>Edit API Key</DialogTitle>
-              <DialogDescription>
-                Update the label or URL for this API key.
-              </DialogDescription>
+              <DialogDescription>Update the label or URL for this API key.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
@@ -1274,17 +1327,18 @@ async function handleRequest(paymentPayload, requirements) {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => {
-                setIsEditServerOpen(false);
-                setEditingServer(null);
-                setServerName('');
-                setServerUrl('');
-              }}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setIsEditServerOpen(false);
+                  setEditingServer(null);
+                  setServerName('');
+                  setServerUrl('');
+                }}
+              >
                 Cancel
               </Button>
-              <Button onClick={updateServer}>
-                Save Changes
-              </Button>
+              <Button onClick={updateServer}>Save Changes</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -1305,11 +1359,7 @@ async function handleRequest(paymentPayload, requirements) {
                   value={showApiKey ? newApiKey || '' : '***********************************'}
                   className="font-mono text-sm"
                 />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowApiKey(!showApiKey)}
-                >
+                <Button variant="ghost" size="sm" onClick={() => setShowApiKey(!showApiKey)}>
                   {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
                 <Button
@@ -1330,7 +1380,14 @@ async function handleRequest(paymentPayload, requirements) {
               </p>
             </div>
             <DialogFooter>
-              <Button onClick={() => { setNewApiKey(null); setShowApiKey(false); }}>Done</Button>
+              <Button
+                onClick={() => {
+                  setNewApiKey(null);
+                  setShowApiKey(false);
+                }}
+              >
+                Done
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -1341,11 +1398,13 @@ async function handleRequest(paymentPayload, requirements) {
 
 export default function ClaimsSetupPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
       <ClaimsSetupContent />
     </Suspense>
   );

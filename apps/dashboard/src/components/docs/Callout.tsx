@@ -46,12 +46,8 @@ export function Callout({ type = 'info', title, children }: CalloutProps) {
       <div className="flex gap-3">
         <Icon className={cn('w-5 h-5 shrink-0 mt-0.5', style.icon)} />
         <div>
-          {title && (
-            <p className={cn('font-semibold mb-1', style.title)}>{title}</p>
-          )}
-          <div className="text-sm text-gray-700 dark:text-gray-300">
-            {children}
-          </div>
+          {title && <p className={cn('font-semibold mb-1', style.title)}>{title}</p>}
+          <div className="text-sm text-gray-700 dark:text-gray-300">{children}</div>
         </div>
       </div>
     </div>

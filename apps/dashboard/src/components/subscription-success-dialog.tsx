@@ -41,9 +41,7 @@ export function SubscriptionSuccessDialog({
               <PartyPopper className="w-8 h-8 text-primary" />
             </div>
           </div>
-          <DialogTitle className="text-center text-xl">
-            Welcome to OpenFacilitator!
-          </DialogTitle>
+          <DialogTitle className="text-center text-xl">Welcome to OpenFacilitator!</DialogTitle>
         </DialogHeader>
 
         <div className="text-center text-muted-foreground text-sm mb-4">

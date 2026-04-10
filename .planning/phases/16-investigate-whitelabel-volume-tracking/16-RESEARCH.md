@@ -9,6 +9,7 @@
 Investigated the reported bug where users with white-labeled facilitators see no volume tracked on rewards page. Through code analysis, identified the root cause: **facilitator owners are missing the required `reward_addresses` record with `chain_type='facilitator'`**, which is used as an enrollment marker to enable facilitator-based volume tracking.
 
 The system architecture expects two parallel volume tracking paths:
+
 1. Pay-to addresses (chain_type='solana'/'evm') - tracks volume sent TO specific addresses
 2. Facilitator ownership (chain_type='facilitator' marker) - tracks volume processed BY owned facilitators
 
@@ -21,18 +22,20 @@ The volume aggregation code (`volume-aggregation.ts`) queries for facilitator ma
 This is a bug investigation in an existing SQLite + Express + TypeScript codebase. No new libraries needed.
 
 ### Core Dependencies (Already in Use)
-| Library | Version | Purpose | Why Standard |
-|---------|---------|---------|--------------|
+
+| Library        | Version | Purpose                            | Why Standard                                         |
+| -------------- | ------- | ---------------------------------- | ---------------------------------------------------- |
 | better-sqlite3 | Current | Synchronous SQLite database driver | Standard for Node.js SQLite, used throughout project |
-| Express | Current | HTTP server | Project's existing server framework |
-| TypeScript | 5.9.3 | Type safety | Project language |
+| Express        | Current | HTTP server                        | Project's existing server framework                  |
+| TypeScript     | 5.9.3   | Type safety                        | Project language                                     |
 
 ### Debugging Tools Available
-| Tool | Purpose | When to Use |
-|------|---------|-------------|
-| SQLite CLI | Query database directly, run EXPLAIN | Verify data exists, test queries |
-| Console logging | Trace execution flow | Understand query results |
-| TypeScript compiler | Catch type errors early | Before runtime testing |
+
+| Tool                | Purpose                              | When to Use                      |
+| ------------------- | ------------------------------------ | -------------------------------- |
+| SQLite CLI          | Query database directly, run EXPLAIN | Verify data exists, test queries |
+| Console logging     | Trace execution flow                 | Understand query results         |
+| TypeScript compiler | Catch type errors early              | Before runtime testing           |
 
 ## Architecture Patterns
 
@@ -67,6 +70,7 @@ Facilitator-Based:
 ### The Missing Marker Problem
 
 **Expected database state:**
+
 ```sql
 -- User owns facilitator
 SELECT * FROM facilitators WHERE owner_address = 'user123';
@@ -106,11 +110,11 @@ The UI logic was simplified to avoid creating marker records, but the volume tra
 
 ## Don't Hand-Roll
 
-| Problem | Don't Build | Use Instead | Why |
-|---------|-------------|-------------|-----|
-| Data migration script | Custom migration system | Simple TypeScript function called via API route | One-time fix, no need for migration framework |
-| Volume debugging | Manual SQL queries in production | Local database inspection + logging | Safer, reproducible |
-| Transaction validation | Custom query builder | Existing volume aggregation functions | Already handles edge cases |
+| Problem                | Don't Build                      | Use Instead                                     | Why                                           |
+| ---------------------- | -------------------------------- | ----------------------------------------------- | --------------------------------------------- |
+| Data migration script  | Custom migration system          | Simple TypeScript function called via API route | One-time fix, no need for migration framework |
+| Volume debugging       | Manual SQL queries in production | Local database inspection + logging             | Safer, reproducible                           |
+| Transaction validation | Custom query builder             | Existing volume aggregation functions           | Already handles edge cases                    |
 
 **Key insight:** This is a data consistency issue, not a code logic issue. Fix the data, not the algorithm.
 
@@ -123,11 +127,13 @@ The UI logic was simplified to avoid creating marker records, but the volume tra
 **Why it happens:** Code looks correct (it is), query logic looks correct (it is), but data assumptions are violated
 
 **How to avoid:**
+
 1. Verify data exists before debugging queries
 2. Check for NULL results from JOIN operations
 3. Trace execution with console.log to see intermediate results
 
 **Warning signs:**
+
 - `isFacilitatorOwner()` returns true but volume is 0
 - Facilitator exists in `facilitators` table
 - No matching record in `reward_addresses` with `chain_type='facilitator'`
@@ -141,6 +147,7 @@ The UI logic was simplified to avoid creating marker records, but the volume tra
 **How to avoid:** When creating missing markers, use the facilitator's `created_at` as the enrollment date
 
 **Implementation:**
+
 ```typescript
 // CORRECT: Use facilitator creation date
 const facilitator = getFacilitatorById(facilitatorId);
@@ -162,10 +169,12 @@ createRewardAddress({
 **Why it happens:** Multiple code paths display volume (total endpoint vs breakdown endpoint)
 
 **How to avoid:** Test both endpoints:
+
 - `GET /api/rewards/volume?campaignId=X` - total volume
 - `GET /api/rewards/volume/breakdown?campaignId=X` - per-address breakdown
 
 **Verification checklist:**
+
 - [ ] Total volume includes facilitator transactions
 - [ ] Breakdown shows "Facilitator Ownership" entry with volume > 0
 - [ ] Percentage calculation doesn't divide by zero
@@ -178,6 +187,7 @@ createRewardAddress({
 **Why it happens:** No hook in facilitator creation flow to create the marker
 
 **How to avoid:**
+
 1. Add marker creation to facilitator creation endpoint
 2. OR: Document that this is expected (markers created on first rewards page visit)
 3. OR: Add background job to create missing markers
@@ -222,7 +232,7 @@ function createMissingFacilitatorMarkers(userId: string): void {
 
   // Check if marker already exists
   const existing = getRewardAddressesByUser(userId).find(
-    addr => addr.chain_type === 'facilitator'
+    (addr) => addr.chain_type === 'facilitator'
   );
 
   if (existing) return; // Already has marker
@@ -243,11 +253,13 @@ function createMissingFacilitatorMarkers(userId: string): void {
     // Manually set created_at to facilitator creation date
     // (This requires direct SQL since createRewardAddress uses NOW())
     const db = getDatabase();
-    db.prepare(`
+    db.prepare(
+      `
       UPDATE reward_addresses
       SET created_at = ?
       WHERE id = ?
-    `).run(earliestFacilitator.created_at, marker.id);
+    `
+    ).run(earliestFacilitator.created_at, marker.id);
 
     // Mark as verified immediately
     verifyRewardAddress(marker.id);
@@ -293,6 +305,7 @@ router.post('/debug/fix-facilitator-markers', requireAuth, async (req, res) => {
 
 1. Identify a user with white-labeled facilitator who reports missing volume
 2. Query database to verify:
+
    ```sql
    -- User owns facilitator?
    SELECT * FROM facilitators WHERE owner_address = 'USER_ID';
@@ -339,6 +352,7 @@ Based on findings, create markers for all affected users (see Code Examples).
 ### Step 5: Verify in Production
 
 After deployment:
+
 1. Check specific user who reported the issue
 2. Verify volume breakdown shows "Facilitator Ownership"
 3. Confirm total volume matches expected value
@@ -355,6 +369,7 @@ After deployment:
 **Recommendation:** Add marker creation to facilitator creation endpoint for consistency. Future facilitator owners should get markers automatically.
 
 **Implementation approach:**
+
 ```typescript
 // In packages/server/src/routes/facilitator.ts (hypothetical location)
 // After creating facilitator:
@@ -384,19 +399,22 @@ verifyRewardAddress(/* marker id */);
 
 ## State of the Art
 
-| Old Approach | Current Approach | When Changed | Impact |
-|--------------|------------------|--------------|--------|
-| Create facilitator markers via `/enroll-facilitator` endpoint | Boolean logic only (`isFacilitatorOwner` function) | Phase 3 (Jan 2026) | Simplified UI flow but broke volume tracking assumption |
-| Both enrollment paths create database records | Pay-to enrollment creates records, facilitator enrollment uses pure logic | Phase 3 (Jan 2026) | Mismatch between UI state and database requirements |
+| Old Approach                                                  | Current Approach                                                          | When Changed       | Impact                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------- |
+| Create facilitator markers via `/enroll-facilitator` endpoint | Boolean logic only (`isFacilitatorOwner` function)                        | Phase 3 (Jan 2026) | Simplified UI flow but broke volume tracking assumption |
+| Both enrollment paths create database records                 | Pay-to enrollment creates records, facilitator enrollment uses pure logic | Phase 3 (Jan 2026) | Mismatch between UI state and database requirements     |
 
 **Deprecated/outdated:**
+
 - `/enroll-facilitator` endpoint - removed in Phase 3, was correct approach for database consistency
 
 **Current standard:**
+
 - Facilitator ownership checked via `isFacilitatorOwner()` function
 - No automatic marker creation for new facilitator owners
 
 **Needed update:**
+
 - Restore marker creation, but do it automatically during facilitator creation, not as separate enrollment step
 
 ## Debugging Tools Reference
@@ -406,12 +424,14 @@ verifyRewardAddress(/* marker id */);
 From [SQLite Official Debugging Guide](https://sqlite.org/debugging.html):
 
 **Explain Query Plan:**
+
 ```sql
 EXPLAIN QUERY PLAN
 SELECT /* your query */;
 ```
 
 **Enable detailed tracing:**
+
 ```sql
 .eqp full  -- Show execution plan for every query
 .eqp trace -- Combine with VDBE tracing
@@ -437,6 +457,7 @@ console.log('Result:', result);
 From [CockroachDB Foreign Key Mistakes](https://www.cockroachlabs.com/blog/common-foreign-key-mistakes/):
 
 **Find orphaned records:**
+
 ```sql
 -- Find users with no matching marker
 SELECT f.owner_address, COUNT(*) as facilitator_count
@@ -449,6 +470,7 @@ GROUP BY f.owner_address;
 ```
 
 **Check for missing parent records:**
+
 ```sql
 -- Find transactions with invalid facilitator_id
 SELECT COUNT(*)
@@ -484,6 +506,7 @@ WHERE f.id IS NULL AND t.facilitator_id IS NOT NULL;
 ## Metadata
 
 **Confidence breakdown:**
+
 - Root cause identification: HIGH - Code analysis clearly shows missing marker records
 - Volume aggregation logic: HIGH - Verified in volume-aggregation.ts, matches expected behavior
 - Fix approach: HIGH - Creating markers matches original design intent (Phase 3 docs confirm)

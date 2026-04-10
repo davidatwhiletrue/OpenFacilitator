@@ -79,14 +79,11 @@ const ALLOWED_PROGRAM_IDS = new Set([
 ]);
 
 /** Token programs that require instruction type validation */
-const TOKEN_PROGRAM_IDS = new Set([
-  TOKEN_PROGRAM_ID.toBase58(),
-  TOKEN_2022_PROGRAM_ID.toBase58(),
-]);
+const TOKEN_PROGRAM_IDS = new Set([TOKEN_PROGRAM_ID.toBase58(), TOKEN_2022_PROGRAM_ID.toBase58()]);
 
 /** Allowed SPL Token instruction types */
 const ALLOWED_TOKEN_INSTRUCTION_TYPES = new Set([
-  3,  // Transfer
+  3, // Transfer
   12, // TransferChecked
 ]);
 
@@ -99,7 +96,7 @@ const ALLOWED_TOKEN_INSTRUCTION_TYPES = new Set([
  * Tries VersionedTransaction first, then falls back to legacy Transaction.
  */
 export function deserializeSolanaTransaction(
-  signedTransaction: string,
+  signedTransaction: string
 ): Transaction | VersionedTransaction {
   // Try base64 first
   try {
@@ -123,7 +120,7 @@ export function deserializeSolanaTransaction(
     }
   } catch (e) {
     throw new Error(
-      `Failed to decode transaction: ${e instanceof Error ? e.message : 'Unknown error'}`,
+      `Failed to decode transaction: ${e instanceof Error ? e.message : 'Unknown error'}`
     );
   }
 }
@@ -135,7 +132,7 @@ export function deserializeSolanaTransaction(
  * Legacy Transaction has resolved TransactionInstruction objects.
  */
 export function extractInstructions(
-  transaction: Transaction | VersionedTransaction,
+  transaction: Transaction | VersionedTransaction
 ): NormalizedInstruction[] {
   if (transaction instanceof VersionedTransaction) {
     const message = transaction.message;
@@ -147,7 +144,7 @@ export function extractInstructions(
       const lookups = (message as any).addressTableLookups;
       if (Array.isArray(lookups) && lookups.length > 0) {
         throw new Error(
-          'Transactions with address lookup tables are not supported — cannot validate accounts without RPC',
+          'Transactions with address lookup tables are not supported — cannot validate accounts without RPC'
         );
       }
     }
@@ -195,11 +192,11 @@ export function extractInstructions(
 function deriveATA(
   owner: PublicKey,
   mint: PublicKey,
-  tokenProgramId: PublicKey = TOKEN_PROGRAM_ID,
+  tokenProgramId: PublicKey = TOKEN_PROGRAM_ID
 ): PublicKey {
   const [ata] = PublicKey.findProgramAddressSync(
     [owner.toBuffer(), tokenProgramId.toBuffer(), mint.toBuffer()],
-    ASSOCIATED_TOKEN_PROGRAM_ID,
+    ASSOCIATED_TOKEN_PROGRAM_ID
   );
   return ata;
 }
@@ -219,7 +216,7 @@ export function verifyDestinationMatchesPayTo(
   destinationAccount: PublicKey,
   payTo: string,
   mint: PublicKey,
-  tokenProgramId: PublicKey = TOKEN_PROGRAM_ID,
+  tokenProgramId: PublicKey = TOKEN_PROGRAM_ID
 ): boolean {
   const payToPubkey = new PublicKey(payTo);
   const expectedATA = deriveATA(payToPubkey, mint, tokenProgramId);
@@ -239,7 +236,7 @@ export function verifyDestinationMatchesPayTo(
 export function validateSolanaTransaction(
   transaction: Transaction | VersionedTransaction,
   facilitatorPublicKey: PublicKey,
-  requirements?: SolanaPaymentRequirements,
+  requirements?: SolanaPaymentRequirements
 ): SolanaValidationResult {
   let instructions: NormalizedInstruction[];
   try {
@@ -371,7 +368,14 @@ export function validateSolanaTransaction(
       // Check destination matches payTo ATA
       if (requirements.payTo) {
         const expectedMint = t.mint ?? new PublicKey(requirements.asset);
-        if (!verifyDestinationMatchesPayTo(t.destination, requirements.payTo, expectedMint, t.tokenProgramId)) {
+        if (
+          !verifyDestinationMatchesPayTo(
+            t.destination,
+            requirements.payTo,
+            expectedMint,
+            t.tokenProgramId
+          )
+        ) {
           errors.push('destination does not match expected payTo ATA');
           continue;
         }

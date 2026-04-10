@@ -30,12 +30,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible';
-import { api, type Facilitator, type ResourceOwner, type ResourceOwnerDetail, type MyResourceOwner } from '@/lib/api';
+  api,
+  type Facilitator,
+  type ResourceOwner,
+  type ResourceOwnerDetail,
+  type MyResourceOwner,
+} from '@/lib/api';
 import { cn, formatAddress } from '@/lib/utils';
 import {
   RefundWallets,
@@ -86,7 +88,7 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
 
   const { data: ownerDetail, isLoading: detailLoading } = useQuery({
     queryKey: ['resourceOwner', facilitatorId, selectedOwner],
-    queryFn: () => selectedOwner ? api.getResourceOwner(facilitatorId, selectedOwner) : null,
+    queryFn: () => (selectedOwner ? api.getResourceOwner(facilitatorId, selectedOwner) : null),
     enabled: !!selectedOwner,
   });
 
@@ -100,19 +102,19 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
   // My wallets, servers, and claims
   const { data: myWalletsData, isLoading: myWalletsLoading } = useQuery({
     queryKey: ['myWallets', myResourceOwner?.id],
-    queryFn: () => myResourceOwner ? api.getMyWallets(myResourceOwner.id) : null,
+    queryFn: () => (myResourceOwner ? api.getMyWallets(myResourceOwner.id) : null),
     enabled: !!myResourceOwner,
   });
 
   const { data: myServersData, isLoading: myServersLoading } = useQuery({
     queryKey: ['myServers', myResourceOwner?.id],
-    queryFn: () => myResourceOwner ? api.getMyServers(myResourceOwner.id) : null,
+    queryFn: () => (myResourceOwner ? api.getMyServers(myResourceOwner.id) : null),
     enabled: !!myResourceOwner,
   });
 
   const { data: myClaimsData, isLoading: myClaimsLoading } = useQuery({
     queryKey: ['myClaims', myResourceOwner?.id, statusFilter],
-    queryFn: () => myResourceOwner ? api.getMyClaims(myResourceOwner.id, statusFilter) : null,
+    queryFn: () => (myResourceOwner ? api.getMyClaims(myResourceOwner.id, statusFilter) : null),
     enabled: !!myResourceOwner,
   });
 
@@ -144,67 +146,93 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
   };
 
   // Wallet handlers
-  const handleGenerateWallet = useCallback(async (network: string) => {
-    if (!myResourceOwner) return;
-    await api.generateMyWallet(myResourceOwner.id, network);
-    queryClient.invalidateQueries({ queryKey: ['myWallets', myResourceOwner.id] });
-  }, [myResourceOwner, queryClient]);
+  const handleGenerateWallet = useCallback(
+    async (network: string) => {
+      if (!myResourceOwner) return;
+      await api.generateMyWallet(myResourceOwner.id, network);
+      queryClient.invalidateQueries({ queryKey: ['myWallets', myResourceOwner.id] });
+    },
+    [myResourceOwner, queryClient]
+  );
 
-  const handleDeleteWallet = useCallback(async (network: string) => {
-    if (!myResourceOwner) return;
-    await api.deleteMyWallet(myResourceOwner.id, network);
-    queryClient.invalidateQueries({ queryKey: ['myWallets', myResourceOwner.id] });
-  }, [myResourceOwner, queryClient]);
+  const handleDeleteWallet = useCallback(
+    async (network: string) => {
+      if (!myResourceOwner) return;
+      await api.deleteMyWallet(myResourceOwner.id, network);
+      queryClient.invalidateQueries({ queryKey: ['myWallets', myResourceOwner.id] });
+    },
+    [myResourceOwner, queryClient]
+  );
 
   // Server handlers
-  const handleRegisterServer = useCallback(async (name: string) => {
-    if (!myResourceOwner) return { apiKey: undefined };
-    const result = await api.registerMyServer(myResourceOwner.id, { name });
-    queryClient.invalidateQueries({ queryKey: ['myServers', myResourceOwner.id] });
-    return { apiKey: result.apiKey };
-  }, [myResourceOwner, queryClient]);
+  const handleRegisterServer = useCallback(
+    async (name: string) => {
+      if (!myResourceOwner) return { apiKey: undefined };
+      const result = await api.registerMyServer(myResourceOwner.id, { name });
+      queryClient.invalidateQueries({ queryKey: ['myServers', myResourceOwner.id] });
+      return { apiKey: result.apiKey };
+    },
+    [myResourceOwner, queryClient]
+  );
 
-  const handleDeleteServer = useCallback(async (serverId: string) => {
-    if (!myResourceOwner) return;
-    await api.deleteMyServer(myResourceOwner.id, serverId);
-    queryClient.invalidateQueries({ queryKey: ['myServers', myResourceOwner.id] });
-  }, [myResourceOwner, queryClient]);
+  const handleDeleteServer = useCallback(
+    async (serverId: string) => {
+      if (!myResourceOwner) return;
+      await api.deleteMyServer(myResourceOwner.id, serverId);
+      queryClient.invalidateQueries({ queryKey: ['myServers', myResourceOwner.id] });
+    },
+    [myResourceOwner, queryClient]
+  );
 
-  const handleRegenerateApiKey = useCallback(async (serverId: string) => {
-    if (!myResourceOwner) return { apiKey: undefined };
-    const result = await api.regenerateMyServerApiKey(myResourceOwner.id, serverId);
-    return { apiKey: result.apiKey };
-  }, [myResourceOwner]);
+  const handleRegenerateApiKey = useCallback(
+    async (serverId: string) => {
+      if (!myResourceOwner) return { apiKey: undefined };
+      const result = await api.regenerateMyServerApiKey(myResourceOwner.id, serverId);
+      return { apiKey: result.apiKey };
+    },
+    [myResourceOwner]
+  );
 
-  const handleRenameServer = useCallback(async (serverId: string, name: string) => {
-    if (!myResourceOwner) return;
-    await api.renameMyServer(myResourceOwner.id, serverId, name);
-    queryClient.invalidateQueries({ queryKey: ['myServers', myResourceOwner.id] });
-  }, [myResourceOwner, queryClient]);
+  const handleRenameServer = useCallback(
+    async (serverId: string, name: string) => {
+      if (!myResourceOwner) return;
+      await api.renameMyServer(myResourceOwner.id, serverId, name);
+      queryClient.invalidateQueries({ queryKey: ['myServers', myResourceOwner.id] });
+    },
+    [myResourceOwner, queryClient]
+  );
 
   // Claim handlers
-  const handleApproveClaim = useCallback(async (claimId: string) => {
-    if (!myResourceOwner) return;
-    await api.approveMyClaim(myResourceOwner.id, claimId);
-    queryClient.invalidateQueries({ queryKey: ['myClaims', myResourceOwner.id] });
-  }, [myResourceOwner, queryClient]);
+  const handleApproveClaim = useCallback(
+    async (claimId: string) => {
+      if (!myResourceOwner) return;
+      await api.approveMyClaim(myResourceOwner.id, claimId);
+      queryClient.invalidateQueries({ queryKey: ['myClaims', myResourceOwner.id] });
+    },
+    [myResourceOwner, queryClient]
+  );
 
-  const handleRejectClaim = useCallback(async (claimId: string) => {
-    if (!myResourceOwner) return;
-    await api.rejectMyClaim(myResourceOwner.id, claimId);
-    queryClient.invalidateQueries({ queryKey: ['myClaims', myResourceOwner.id] });
-  }, [myResourceOwner, queryClient]);
+  const handleRejectClaim = useCallback(
+    async (claimId: string) => {
+      if (!myResourceOwner) return;
+      await api.rejectMyClaim(myResourceOwner.id, claimId);
+      queryClient.invalidateQueries({ queryKey: ['myClaims', myResourceOwner.id] });
+    },
+    [myResourceOwner, queryClient]
+  );
 
-  const handleExecutePayout = useCallback(async (claimId: string) => {
-    if (!myResourceOwner) return;
-    await api.executeMyClaimPayout(myResourceOwner.id, claimId);
-    queryClient.invalidateQueries({ queryKey: ['myClaims', myResourceOwner.id] });
-  }, [myResourceOwner, queryClient]);
+  const handleExecutePayout = useCallback(
+    async (claimId: string) => {
+      if (!myResourceOwner) return;
+      await api.executeMyClaimPayout(myResourceOwner.id, claimId);
+      queryClient.invalidateQueries({ queryKey: ['myClaims', myResourceOwner.id] });
+    },
+    [myResourceOwner, queryClient]
+  );
 
   // Count third-party resource owners (excluding current user)
-  const thirdPartyOwners = resourceOwnersData?.resourceOwners.filter(
-    (owner) => owner.id !== myResourceOwner?.id
-  ) || [];
+  const thirdPartyOwners =
+    resourceOwnersData?.resourceOwners.filter((owner) => owner.id !== myResourceOwner?.id) || [];
 
   return (
     <div className="space-y-6">
@@ -381,7 +409,8 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
                       <div className="space-y-2">
                         <p className="text-sm font-medium">Share with Resource Owners</p>
                         <p className="text-xs text-muted-foreground">
-                          Third-party API owners can set up their own refund protection using this link:
+                          Third-party API owners can set up their own refund protection using this
+                          link:
                         </p>
                         <code className="text-xs bg-background px-2 py-1 rounded border block overflow-x-auto">
                           {setupUrl}
@@ -441,7 +470,9 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
                     <div className="text-center py-8 text-muted-foreground">
                       <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
                       <p>No third-party resource owners registered yet</p>
-                      <p className="text-sm">Share the setup URL with API owners who want refund protection.</p>
+                      <p className="text-sm">
+                        Share the setup URL with API owners who want refund protection.
+                      </p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -471,7 +502,8 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
                                 <Clock className="h-3 w-3" /> {owner.stats.pendingClaims} pending
                               </span>
                               <span className="flex items-center gap-1">
-                                <DollarSign className="h-3 w-3" /> ${owner.stats.totalPaidAmount} paid
+                                <DollarSign className="h-3 w-3" /> ${owner.stats.totalPaidAmount}{' '}
+                                paid
                               </span>
                             </div>
                           </div>
@@ -495,7 +527,11 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
             <DialogDescription>
               {ownerDetail?.name || 'Unnamed'}
               {ownerDetail?.refundAddress && (
-                <> · Refund Address: <code className="font-mono">{formatAddress(ownerDetail.refundAddress)}</code></>
+                <>
+                  {' '}
+                  · Refund Address:{' '}
+                  <code className="font-mono">{formatAddress(ownerDetail.refundAddress)}</code>
+                </>
               )}
             </DialogDescription>
           </DialogHeader>
@@ -512,15 +548,21 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
                   <p className="text-xs text-muted-foreground">Total Claims</p>
                 </div>
                 <div className="text-center p-3 rounded-lg bg-yellow-500/10">
-                  <p className="text-xl font-bold text-yellow-600">{ownerDetail.claimStats.pendingClaims}</p>
+                  <p className="text-xl font-bold text-yellow-600">
+                    {ownerDetail.claimStats.pendingClaims}
+                  </p>
                   <p className="text-xs text-muted-foreground">Pending</p>
                 </div>
                 <div className="text-center p-3 rounded-lg bg-green-500/10">
-                  <p className="text-xl font-bold text-green-600">{ownerDetail.claimStats.paidClaims}</p>
+                  <p className="text-xl font-bold text-green-600">
+                    {ownerDetail.claimStats.paidClaims}
+                  </p>
                   <p className="text-xs text-muted-foreground">Paid</p>
                 </div>
                 <div className="text-center p-3 rounded-lg bg-green-500/10">
-                  <p className="text-xl font-bold text-green-600">${ownerDetail.claimStats.totalPaidAmount}</p>
+                  <p className="text-xl font-bold text-green-600">
+                    ${ownerDetail.claimStats.totalPaidAmount}
+                  </p>
                   <p className="text-xs text-muted-foreground">Total Paid</p>
                 </div>
               </div>
@@ -533,10 +575,17 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
                 ) : (
                   <div className="space-y-2">
                     {ownerDetail.wallets.map((wallet) => (
-                      <div key={wallet.network} className="flex items-center justify-between p-3 rounded-lg border">
+                      <div
+                        key={wallet.network}
+                        className="flex items-center justify-between p-3 rounded-lg border"
+                      >
                         <div>
-                          <Badge variant="outline" className="capitalize">{wallet.network}</Badge>
-                          <code className="text-xs ml-2 font-mono">{formatAddress(wallet.address)}</code>
+                          <Badge variant="outline" className="capitalize">
+                            {wallet.network}
+                          </Badge>
+                          <code className="text-xs ml-2 font-mono">
+                            {formatAddress(wallet.address)}
+                          </code>
                         </div>
                         <span className="font-medium">${wallet.balance}</span>
                       </div>
@@ -553,7 +602,10 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
                 ) : (
                   <div className="space-y-2">
                     {ownerDetail.servers.map((server) => (
-                      <div key={server.id} className="flex items-center justify-between p-3 rounded-lg border">
+                      <div
+                        key={server.id}
+                        className="flex items-center justify-between p-3 rounded-lg border"
+                      >
                         <div>
                           <span className="font-medium">{server.name || 'Unnamed'}</span>
                           <p className="text-xs text-muted-foreground truncate">{server.url}</p>
@@ -575,24 +627,32 @@ export function RefundsSection({ facilitatorId, facilitator }: RefundsSectionPro
                 ) : (
                   <div className="space-y-2">
                     {ownerDetail.recentClaims.slice(0, 5).map((claim) => (
-                      <div key={claim.id} className="flex items-center justify-between p-3 rounded-lg border">
+                      <div
+                        key={claim.id}
+                        className="flex items-center justify-between p-3 rounded-lg border"
+                      >
                         <div>
                           <div className="flex items-center gap-2">
                             <Badge
                               variant={
-                                claim.status === 'paid' ? 'default' :
-                                claim.status === 'approved' ? 'default' :
-                                claim.status === 'pending' ? 'secondary' :
-                                'destructive'
+                                claim.status === 'paid'
+                                  ? 'default'
+                                  : claim.status === 'approved'
+                                    ? 'default'
+                                    : claim.status === 'pending'
+                                      ? 'secondary'
+                                      : 'destructive'
                               }
                               className={cn(
                                 claim.status === 'paid' && 'bg-green-500',
-                                claim.status === 'approved' && 'bg-blue-500',
+                                claim.status === 'approved' && 'bg-blue-500'
                               )}
                             >
                               {claim.status}
                             </Badge>
-                            <span className="font-medium">${(Number(claim.amount) / 1_000_000).toFixed(2)}</span>
+                            <span className="font-medium">
+                              ${(Number(claim.amount) / 1_000_000).toFixed(2)}
+                            </span>
                           </div>
                           <p className="text-xs text-muted-foreground mt-1">
                             To: {formatAddress(claim.userWallet)}

@@ -49,7 +49,8 @@ function PendingOnlyBanner({ onVerify }: { onVerify: () => void }) {
       <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-500 flex-shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
         <p className="text-sm text-amber-800 dark:text-amber-200">
-          Your addresses are pending verification. Rewards won't be tracked until you verify at least one address.
+          Your addresses are pending verification. Rewards won't be tracked until you verify at
+          least one address.
         </p>
         <Button
           variant="outline"
@@ -75,7 +76,7 @@ export function AddressList({
   const [isRemoving, setIsRemoving] = useState(false);
 
   // Calculate if the address being removed is the last verified one
-  const verifiedCount = addresses.filter(a => a.verification_status === 'verified').length;
+  const verifiedCount = addresses.filter((a) => a.verification_status === 'verified').length;
   const isLastVerified = addressToRemove?.verification_status === 'verified' && verifiedCount === 1;
 
   // Pending-only state: addresses exist but none are verified
@@ -166,9 +167,7 @@ export function AddressList({
         </p>
       )}
 
-      {isPendingOnly && (
-        <PendingOnlyBanner onVerify={handleVerify} />
-      )}
+      {isPendingOnly && <PendingOnlyBanner onVerify={handleVerify} />}
 
       <div className="space-y-4">
         {/* Solana Section */}

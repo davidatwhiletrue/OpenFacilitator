@@ -54,9 +54,7 @@ const NETWORK_OPTIONS = [
 ];
 
 const TOKEN_OPTIONS: Record<string, { address: string; symbol: string; decimals: number }[]> = {
-  base: [
-    { address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', decimals: 6 },
-  ],
+  base: [{ address: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', symbol: 'USDC', decimals: 6 }],
   solana: [
     { address: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', symbol: 'USDC', decimals: 6 },
   ],
@@ -193,9 +191,7 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>Create URL</DialogTitle>
-              <DialogDescription>
-                Set up a paid proxy to your API endpoint.
-              </DialogDescription>
+              <DialogDescription>Set up a paid proxy to your API endpoint.</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4">
@@ -214,7 +210,9 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
                     id="slug"
                     placeholder="my-api"
                     value={slug}
-                    onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                    onChange={(e) =>
+                      setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
+                    }
                   />
                   <p className="text-xs text-muted-foreground">/u/{slug || 'my-api'}</p>
                 </div>
@@ -228,7 +226,9 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
                   value={targetUrl}
                   onChange={(e) => setTargetUrl(e.target.value)}
                 />
-                <p className="text-xs text-muted-foreground">Requests will be forwarded here after payment</p>
+                <p className="text-xs text-muted-foreground">
+                  Requests will be forwarded here after payment
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -240,7 +240,9 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
                     </SelectTrigger>
                     <SelectContent>
                       {METHOD_OPTIONS.map((m) => (
-                        <SelectItem key={m} value={m}>{m}</SelectItem>
+                        <SelectItem key={m} value={m}>
+                          {m}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -267,7 +269,9 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
                     </SelectTrigger>
                     <SelectContent>
                       {NETWORK_OPTIONS.map((n) => (
-                        <SelectItem key={n.value} value={n.value}>{n.label}</SelectItem>
+                        <SelectItem key={n.value} value={n.value}>
+                          {n.label}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -280,7 +284,9 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
                     </SelectTrigger>
                     <SelectContent>
                       {(TOKEN_OPTIONS[network] || []).map((t) => (
-                        <SelectItem key={t.address} value={t.address}>{t.symbol}</SelectItem>
+                        <SelectItem key={t.address} value={t.address}>
+                          {t.symbol}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -303,7 +309,14 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
               </Button>
               <Button
                 onClick={() => createMutation.mutate()}
-                disabled={!name || !slug || !targetUrl || !amount || !payToAddress || createMutation.isPending}
+                disabled={
+                  !name ||
+                  !slug ||
+                  !targetUrl ||
+                  !amount ||
+                  !payToAddress ||
+                  createMutation.isPending
+                }
               >
                 {createMutation.isPending ? (
                   <>
@@ -368,7 +381,8 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
                     </a>
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
-                    ${formatAmount(url.priceAmount)} per request → {url.targetUrl.substring(0, 50)}...
+                    ${formatAmount(url.priceAmount)} per request → {url.targetUrl.substring(0, 50)}
+                    ...
                   </p>
                 </div>
                 <DropdownMenu>
@@ -427,11 +441,7 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="edit-name">Name</Label>
-                <Input
-                  id="edit-name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
+                <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-slug">Slug</Label>
@@ -461,7 +471,9 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
                   </SelectTrigger>
                   <SelectContent>
                     {METHOD_OPTIONS.map((m) => (
-                      <SelectItem key={m} value={m}>{m}</SelectItem>
+                      <SelectItem key={m} value={m}>
+                        {m}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -479,10 +491,7 @@ export function UrlsSection({ facilitatorId, facilitator }: UrlsSectionProps) {
 
             <div className="space-y-2">
               <Label>Pay To Address</Label>
-              <Input
-                value={payToAddress}
-                onChange={(e) => setPayToAddress(e.target.value)}
-              />
+              <Input value={payToAddress} onChange={(e) => setPayToAddress(e.target.value)} />
             </div>
           </div>
           <DialogFooter>

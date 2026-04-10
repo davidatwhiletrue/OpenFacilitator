@@ -50,9 +50,7 @@ export function SubscriptionConfirmDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            Subscribe to Starter
-          </DialogTitle>
+          <DialogTitle>Subscribe to Starter</DialogTitle>
         </DialogHeader>
 
         {/* Benefits */}
@@ -66,22 +64,19 @@ export function SubscriptionConfirmDialog({
         </ul>
 
         {/* Price and balance - inline */}
-        <div className={`text-sm ${hasInsufficientBalance ? 'text-orange-500' : 'text-muted-foreground'}`}>
-          ${PRICE}/month · {hasInsufficientBalance ? 'Insufficient balance' : 'Paying from your wallet'} (${balance ?? '0.00'} available)
+        <div
+          className={`text-sm ${hasInsufficientBalance ? 'text-orange-500' : 'text-muted-foreground'}`}
+        >
+          ${PRICE}/month ·{' '}
+          {hasInsufficientBalance ? 'Insufficient balance' : 'Paying from your wallet'} ($
+          {balance ?? '0.00'} available)
         </div>
 
         <DialogFooter className="mt-4">
-          <Button
-            variant="ghost"
-            onClick={() => onOpenChange(false)}
-            disabled={isPurchasing}
-          >
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isPurchasing}>
             Cancel
           </Button>
-          <Button
-            onClick={handleConfirm}
-            disabled={hasInsufficientBalance || isPurchasing}
-          >
+          <Button onClick={handleConfirm} disabled={hasInsufficientBalance || isPurchasing}>
             {isPurchasing ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />

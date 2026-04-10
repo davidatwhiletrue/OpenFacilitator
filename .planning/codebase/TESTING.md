@@ -5,6 +5,7 @@
 ## Test Framework
 
 **Runner:**
+
 - Vitest (multiple versions across packages)
 - Server: vitest ^4.0.16
 - SDK: vitest ^1.0.0
@@ -12,9 +13,11 @@
 - Config files: `vitest.config.ts` in each package
 
 **Assertion Library:**
+
 - Vitest built-in (`expect` from vitest)
 
 **Run Commands:**
+
 ```bash
 # Server package
 pnpm --filter @openfacilitator/server test       # Run all tests
@@ -31,14 +34,17 @@ pnpm --filter @openfacilitator/integration-tests test:base   # Real Base tests
 ## Test File Organization
 
 **Location:**
+
 - Co-located with source in server: `packages/server/src/server.test.ts`
 - Dedicated test package for integration: `packages/integration-tests/src/*.test.ts`
 
 **Naming:**
+
 - Unit/integration tests: `*.test.ts`
 - Real network tests: `*-real.test.ts` (excluded by default)
 
 **Structure:**
+
 ```
 packages/
 ├── server/
@@ -55,6 +61,7 @@ packages/
 ## Test Structure
 
 **Suite Organization:**
+
 ```typescript
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 
@@ -88,6 +95,7 @@ describe('Feature Name', () => {
 ```
 
 **Patterns:**
+
 - Use nested `describe` blocks for grouping related tests
 - Use `beforeAll`/`afterAll` for expensive setup (not `beforeEach`)
 - Descriptive test names with "should" prefix
@@ -98,8 +106,10 @@ describe('Feature Name', () => {
 **Framework:** Vitest built-in (vi.mock not heavily used)
 
 **Patterns:**
+
 - Prefer real instances over mocks where possible
 - Use test database for server tests:
+
   ```typescript
   beforeAll(() => {
     process.env.DATABASE_PATH = testDbPath;
@@ -115,11 +125,13 @@ describe('Feature Name', () => {
   ```
 
 **What to Mock:**
+
 - External APIs when testing in isolation
 - Time-dependent operations
 - Random/UUID generation for deterministic tests
 
 **What NOT to Mock:**
+
 - Database operations (use test database instead)
 - Internal business logic
 - HTTP handling (use supertest for request simulation)
@@ -127,6 +139,7 @@ describe('Feature Name', () => {
 ## Fixtures and Factories
 
 **Test Data:**
+
 ```typescript
 // Direct object creation (preferred for simple cases)
 const invalidPayment = {
@@ -153,10 +166,12 @@ const requirements = {
 ```
 
 **Location:**
+
 - Inline in test files for simple fixtures
 - Setup file for shared configuration: `packages/integration-tests/src/setup.ts`
 
 **Configuration Pattern:**
+
 ```typescript
 // setup.ts
 import { config } from 'dotenv';
@@ -187,6 +202,7 @@ export async function validateEndpoint(url: string): Promise<boolean> {
 **Requirements:** None enforced
 
 **View Coverage:**
+
 ```bash
 # Not configured - no coverage scripts defined
 ```
@@ -194,18 +210,21 @@ export async function validateEndpoint(url: string): Promise<boolean> {
 ## Test Types
 
 **Unit Tests:**
+
 - Location: `packages/server/src/server.test.ts`
 - Scope: Individual functions, route handlers
 - Uses: Real test database, supertest for HTTP
 - Example: Auth routes, health check
 
 **Integration Tests:**
+
 - Location: `packages/integration-tests/src/endpoints.test.ts`
 - Scope: End-to-end API testing against live endpoints
 - Uses: SDK client, real HTTP requests
 - Tests: verify, settle, supported endpoints
 
 **E2E/Real Network Tests:**
+
 - Location: `packages/integration-tests/src/*-real.test.ts`
 - Scope: Actual blockchain transactions
 - Excluded by default: `--exclude='**/*-real*'`
@@ -214,6 +233,7 @@ export async function validateEndpoint(url: string): Promise<boolean> {
 ## Common Patterns
 
 **Async Testing:**
+
 ```typescript
 it('should handle async operation', async () => {
   const result = await facilitator.verify(payment, requirements);
@@ -222,9 +242,12 @@ it('should handle async operation', async () => {
 ```
 
 **Error Testing:**
+
 ```typescript
 it('should reject invalid payment payload', async () => {
-  const invalidPayment = { /* ... */ };
+  const invalidPayment = {
+    /* ... */
+  };
   const result = await facilitator.verify(invalidPayment, requirements);
 
   expect(result.isValid).toBe(false);
@@ -233,6 +256,7 @@ it('should reject invalid payment payload', async () => {
 ```
 
 **Conditional Test Execution:**
+
 ```typescript
 it('should be reachable', async () => {
   if (!isAvailable) {
@@ -246,6 +270,7 @@ it('should be reachable', async () => {
 ```
 
 **HTTP Testing with Supertest:**
+
 ```typescript
 import request from 'supertest';
 
@@ -264,6 +289,7 @@ it('POST /api/auth/sign-up/email should not return 404', async () => {
 ```
 
 **Test Database Management:**
+
 ```typescript
 const testDbPath = './data/test-openfacilitator.db';
 
@@ -287,22 +313,24 @@ afterAll(() => {
 ## Vitest Configuration
 
 **Server Package:**
+
 ```typescript
 // packages/server/vitest.config.ts - implied by package.json scripts
 // Uses default vitest configuration
 ```
 
 **Integration Tests:**
+
 ```typescript
 // packages/integration-tests/vitest.config.ts
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    globals: true,                // Enable global test functions
-    environment: 'node',          // Node.js environment
-    testTimeout: 30000,           // 30s timeout for network calls
-    hookTimeout: 30000,           // 30s timeout for hooks
+    globals: true, // Enable global test functions
+    environment: 'node', // Node.js environment
+    testTimeout: 30000, // 30s timeout for network calls
+    hookTimeout: 30000, // 30s timeout for hooks
     setupFiles: ['./src/setup.ts'], // Run setup before tests
   },
 });
@@ -311,6 +339,7 @@ export default defineConfig({
 ## Test Naming Conventions
 
 **Test Scripts:**
+
 ```json
 {
   "test": "vitest run --exclude='**/*-real*'",
@@ -325,10 +354,11 @@ export default defineConfig({
 ```
 
 **Pattern-Based Filtering:**
+
 - Use `--testNamePattern` for running specific test groups
 - Use file paths for running specific test files
 - Use `--exclude` pattern for default exclusions
 
 ---
 
-*Testing analysis: 2026-01-19*
+_Testing analysis: 2026-01-19_

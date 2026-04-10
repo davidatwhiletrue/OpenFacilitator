@@ -14,12 +14,14 @@ Link rewards functionality to existing Better Auth accounts. New users register 
 ## Implementation Decisions
 
 ### Registration Flow
+
 - Email-first registration (email + password, then optionally add Solana address later)
 - Solana address is optional at signup — can be added from dashboard
 - Email verification required before account is active (verify-first)
 - Post-registration lands on main dashboard with CTA to rewards (not dedicated rewards landing)
 
 ### Account Linking
+
 - Two user types with different flows:
   - **Free users**: See prompt/banner on dashboard inviting them to join rewards; must add and verify pay-to addresses
   - **Facilitator owners**: Identified via existing database flag; volume under their domain auto-counts toward rewards
@@ -27,18 +29,21 @@ Link rewards functionality to existing Better Auth accounts. New users register 
 - Discovery via dashboard prompt/banner for existing Better Auth users
 
 ### Admin Experience
+
 - Same UI with elevated controls — admins see extra tabs/buttons regular users don't see
 - Admin identification via ADMIN_USER_IDS environment variable (comma-separated user IDs)
 - Subtle "Admin" badge visible in header or profile area
 - Admin API protection: Claude's discretion (rate limiting, audit logging, etc.)
 
 ### Error States
+
 - Duplicate email at registration: Generic error message (doesn't reveal email exists for privacy)
 - Already enrolled in rewards: Friendly message "You're already enrolled!" then show dashboard
 - Expired/invalid verification link: Claude's discretion (follow Better Auth patterns)
 - Error message tone: User-friendly, plain language, no technical codes
 
 ### Claude's Discretion
+
 - Facilitator owner auto-enrollment vs explicit one-click join
 - Expired verification link handling (follow Better Auth patterns)
 - Admin API protection level (rate limits, audit logging)
@@ -63,5 +68,5 @@ None — discussion stayed within phase scope
 
 ---
 
-*Phase: 02-auth-integration*
-*Context gathered: 2026-01-19*
+_Phase: 02-auth-integration_
+_Context gathered: 2026-01-19_

@@ -11,8 +11,20 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Copy, Check, ExternalLink, LogOut, LayoutDashboard, ChevronDown, Trophy } from 'lucide-react';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+  Copy,
+  Check,
+  ExternalLink,
+  LogOut,
+  LayoutDashboard,
+  ChevronDown,
+  Trophy,
+} from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { api } from '@/lib/api';
 import { useAuth } from '@/components/auth/auth-provider';
 
@@ -27,7 +39,11 @@ export function WalletDropdown() {
   const pathname = usePathname();
   const { user, signOut, hasClaimable } = useAuth();
 
-  const { data: wallet, isLoading, error } = useQuery({
+  const {
+    data: wallet,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ['billingWallet'],
     queryFn: async () => {
       try {
@@ -64,9 +80,7 @@ export function WalletDropdown() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const explorerUrl = wallet?.address
-    ? `https://solscan.io/account/${wallet.address}`
-    : null;
+  const explorerUrl = wallet?.address ? `https://solscan.io/account/${wallet.address}` : null;
 
   const displayBalance = wallet?.balance || '0.00';
   const isOnDashboard = pathname === '/dashboard';
@@ -74,9 +88,7 @@ export function WalletDropdown() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button
-          className="group inline-flex items-center gap-1 text-sm font-mono text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 focus:outline-none transition-colors"
-        >
+        <button className="group inline-flex items-center gap-1 text-sm font-mono text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 focus:outline-none transition-colors">
           <span className="text-primary">$</span>
           <span>{displayBalance}</span>
           <ChevronDown className="w-3 h-3 text-gray-400 dark:text-gray-500 transition-transform group-data-[state=open]:rotate-180" />
@@ -126,7 +138,8 @@ export function WalletDropdown() {
             Billing Wallet
           </div>
           <div className="text-2xl font-bold mt-2">
-            ${displayBalance} <span className="text-sm font-normal text-muted-foreground">USDC</span>
+            ${displayBalance}{' '}
+            <span className="text-sm font-normal text-muted-foreground">USDC</span>
           </div>
         </div>
 

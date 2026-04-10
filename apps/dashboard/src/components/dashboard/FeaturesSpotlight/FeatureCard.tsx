@@ -42,14 +42,10 @@ export function FeatureCard({
       <h3 className="font-semibold text-foreground mt-4">{headline}</h3>
 
       {/* Description */}
-      <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-        {description}
-      </p>
+      <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{description}</p>
 
       {/* CTA */}
-      <span className="text-sm font-medium text-primary mt-4 inline-block">
-        {ctaText}
-      </span>
+      <span className="text-sm font-medium text-primary mt-4 inline-block">{ctaText}</span>
     </>
   );
 
